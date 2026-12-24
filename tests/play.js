@@ -1,26 +1,56 @@
 // ทดสอบการเล่นอัตโนมัติ: npm install && npx playwright install chromium && npm test
+// แต่ละชุดเปิดหน้าใหม่ของตัวเองและรันพร้อมกัน จึงไม่กระทบกัน
 const { chromium } = require('playwright'), path = require('path');
+const url = 'file://' + path.resolve(__dirname, '..', process.env.PAGE || 'index.html').replace(/\\/g, '/').replace(/^([A-Za-z]:)/, '/$1');
+const load = (p, s) => p.evaluate(s => { demo.ui.open(null); demo.L.start({ v: 1, cp: 0, q: 0, round: 0, first: 0, tried: 0, gems: [], stars: [], pure: [], ...s }); Bot.run(5); }, s);
+const suites = {
+  // เล่นตั้งแต่ลานฝึกจนชนะบอสด้วยปุ่มจริง
+  async fullRun(p) {
+    await p.click('#new'); return p.evaluate(() => { const o = {}; for (const k of ['train', 'field', 'machine', 'village', 'toGate', 'gate', 'rest', 'boss']) { Bot.parts[k](); o[k] = true; } const s = demo.L; o.score = s.tried === 6 && s.first === 5; o.doneSaved = JSON.parse(localStorage.getItem('linlin-level1')).done === true; o.cards = document.querySelectorAll('#cards article').length === 2; return o; });
+  },
+  async moves(p) {
+    await load(p, { cp: 1, q: 7 }); return p.evaluate(() => {
+      const { P, keys, press, mons, L } = demo, { run } = Bot, o = {}, set = (x, y) => { P.x = x; P.y = y; P.vx = P.vy = 0; P.inv = 99; keys.clear(); run(5); }, m = mons[0], far = () => mons.forEach((q, i) => { if (i) q.x = q.home = 500; }); far();
+      set(m.x - 4, 1.3); P.inv = 0; P.hp = 5; m.home = m.x; run(600, () => { P.x = m.x - 1.4; return P.hp === 4; }); o.hitCosts1 = P.hp === 4; const i0 = P.inv; o.safe1_5s = i0 > 1.4 && i0 <= 1.5; run(80); o.noRepeat = P.hp === 4;
+      set(m.x - 1.5, 1.3); P.inv = 0; P.hurt = 0; m.st = 'warn'; m.tm = .3; const hp = P.hp; let dd = false; run(40, () => { if (m.st === 'attack' && !dd) { dd = true; press.add('d'); } }); o.dodge = dd && P.hp === hp;
+      run(40); m.st = 'idle'; m.tm = 9; set(m.x - 4, 1.3); P.face = 1; keys.add('a'); run(85); keys.delete('a'); run(60); o.chargedShot = m.st === 'pure';
+      P.hp = 3; set(61.7, 0); run(150, () => P.ground && P.y >= 0); o.waterNoDamage = P.hp === 3 && P.y >= 0; set(70, 0); run(5); o.fruitHeals1 = P.hp === 4; set(71.8, 0); run(5); o.checkpointFull = P.hp === 5;
+      set(66, 0); P.hp = 1; P.inv = 0; m.st = 'idle'; m.hp = 3; m.x = m.home = 67.2; run(900, () => { if (L.down <= 0) P.x = 66; return P.hp === 0; }); const fell = P.hp === 0; run(120); o.faintToCheckpoint = fell && P.hp === 5 && Math.abs(P.x - 71.9) < 1 && L.down <= 0; return o;
+    });
+  },
+  async lesson(p) {
+    await load(p, { cp: 2, q: 8, gems: [1, 1, 0] }); return p.evaluate(() => {
+      const { L, P, ui } = demo, B = Bot, o = {}, over = []; // ทุกข้อความต้องไม่เกิน 2 บรรทัด
+      const line = document.getElementById('line'), chk = s => { ui.talk([['ภูตแสง', s]]); if (line.offsetHeight > parseFloat(getComputedStyle(line).lineHeight) * 2 + 2) over.push(s); B.read(); }, S = Content.say;
+      for (const v of Object.values(S)) if (Array.isArray(v)) v.forEach(q => chk(q[1])); Content.ok.forEach(q => chk(`${S.wrong} ${q[1]} ลองหาฟองอื่นนะ`)); Content.types.forEach((t, i) => { chk(`${S.right}${t.full}`); chk(`แบบที่ ${i + 1}: หาข้อความที่${t.full}`); }); o.maxTwoLines = !over.length; if (over.length) console.error(over.join('\n'));
+      o.bubbleLines = [...Content.bad.flat(), ...Content.ok.map(q => q[0])].every(s => s.split('|').length <= 3); o.bubbleCount = Content.bad.every(b => b.length === 4) && Content.ok.length === 12; return o;
+    });
+  },
+  async bossRetry(p) {
+    await load(p, { cp: 5, q: 12, round: 1, gems: [1, 1, 1], pure: Array(8).fill(1) }); return p.evaluate(() => {
+      const { L, P } = demo, B = Bot, o = {}; B.walk(151); B.parts.dodge(); const hp = P.hp; B.bubble(false); B.read(); o.wrongNoDamage = P.hp === hp && L.boss.phase === 'shield' && !!L.wave; B.bubble(true); B.read(); o.stun6s = Math.abs(L.boss.stun - 6) < .5;
+      B.run(400, () => L.boss.phase === 'dodge'); o.sameRound = L.boss.round === 1; P.hp = 1; P.inv = 0; B.run(900, () => L.down > 0); B.run(120); o.faint = P.hp === 5 && Math.abs(P.x - 135) < 1 && L.boss.phase === 'wait' && L.boss.round === 1; return o;
+    });
+  },
+  async saveLoad(p) {
+    await p.click('#new'); await p.evaluate(() => { Bot.parts.train(); Bot.parts.field(); }); const a = await p.evaluate(() => localStorage.getItem('linlin-level1')); await p.reload(); await ready(p); await p.click('#cont');
+    const o = await p.evaluate(a => { const s = JSON.parse(a), { L, P } = demo; return { quest: L.q === s.q && L.q === 8, place: Math.abs(P.x - World1.cps[s.cp]) < 1, gems: L.gems.every(g => g.got) }; }, a);
+    await p.evaluate(() => localStorage.setItem('linlin-level1', '{เสีย')); await p.reload(); await ready(p); o.brokenSaveOk = await p.locator('#cont').isHidden(); return o;
+  },
+  // โหมดเวลาจริง: กดปุ่มผ่านคีย์บอร์ด หยุดเกม และหน้าดูตัวละคร
+  async realtime(p) {
+    const o = {}; await p.click('#new'); await p.waitForFunction(() => demo.ui.talking); for (let i = 0; i < 40 && await p.evaluate(() => demo.ui.talking); i++) { await p.keyboard.press('KeyE'); await p.waitForTimeout(250); } o.talkEnds = !await p.evaluate(() => demo.ui.talking);
+    await p.keyboard.down('KeyD'); o.walks = await p.waitForFunction(() => demo.P.x > 1, null, { timeout: 60000 }).then(() => true); await p.keyboard.up('KeyD'); await p.keyboard.press('Escape'); o.pauses = await p.locator('#pause').isVisible(); const x = await p.evaluate(() => demo.P.x); await p.waitForTimeout(500); o.frozen = x === await p.evaluate(() => demo.P.x); await p.click('#resume'); o.resumes = await p.locator('#pause').isHidden();
+    await p.reload(); await p.click('[data-m=vfx]'); o.gallery = await p.locator('#who').isVisible(); await p.click('#home'); o.home = await p.locator('#title').isVisible(); return o;
+  }
+};
+const ready = async p => { await p.waitForFunction('window.READY'); await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); };
 (async () => {
   const opt = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }; if (process.env.CHROME) opt.executablePath = process.env.CHROME;
-  const b = await chromium.launch(opt), errs = [], url = 'file://' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/').replace(/^([A-Za-z]:)/, '/$1');
-  const open = async shot => { const p = await b.newPage({ viewport: { width: 960, height: 540 } }); p.on('pageerror', e => errs.push(e.message)); if (shot) await p.addInitScript(() => window.SHOT = 1); await p.goto(url); return p; };
-  let p = await open(true);
-  const r = await p.evaluate(() => {
-    const d = demo, P = d.P, out = {}; let t = 0; d.setMode('play');
-    const run = (n, f) => { for (let i = 0; i < n; i++) { if (f && f(i) === true) return i; d.step(1 / 60, t += 1 / 60); } return -1; };
-    const set = (x, y) => { P.x = x; P.y = y; P.vx = P.vy = 0; P.inv = 99; d.keys.clear(); run(5); };
-    const steer = tx => { const e = tx - P.x; d.keys.delete('l'); d.keys.delete('r'); if (Math.abs(e) > .25) d.keys.add(e > 0 ? 'r' : 'l'); return Math.abs(e); };
-    const hop = (tx, ty) => { d.press.add('j'); d.keys.add('j'); return run(110, () => { P.inv = 9; return steer(tx) < 1.2 && P.ground && Math.abs(P.y - ty) < .02; }) >= 0; };
-    set(6, 0); out.pad1 = hop(8, 1.75); d.keys.clear(); out.pad2 = hop(11.6, 3.3);
-    set(26, 0); d.press.add('j'); d.keys.add('j'); out.bounce = run(260, () => { P.inv = 9; steer(P.y > 3.4 || P.vy > 9 ? 31 : 27.5); return P.ground && Math.abs(P.y - 4.5) < .02; }) >= 0;
-    set(31.5, 0); d.keys.add('r'); out.gap = run(140, () => { P.inv = 9; if (P.x > 32.7 && P.ground && P.x < 33.2) { d.press.add('j'); d.keys.add('j'); } return P.x > 37.2 && P.ground; }) >= 0;
-    const m = d.mons[4]; set(m.x - 1.2, 0); run(200, i => { if (m.st === 'pure') return true; if (i % 18 === 0) d.press.add('a'); }); out.combo = m.st === 'pure';
-    const c = d.mons[0]; set(c.x - 4, 0); d.keys.add('a'); run(85); d.keys.delete('a'); run(60); out.chargedShot = c.st === 'pure';
-    d.mons[6].x = d.mons[6].home = 95; const q = d.mons[5]; set(q.x - 1.5, 0); P.inv = 0; out.takesHit = run(400, () => P.hurt > 0) >= 0;
-    set(q.x - 1.5, 0); P.inv = 0; P.hurt = 0; q.st = 'warn'; q.tm = .3; let h = false, dd = false; run(40, () => { if (q.st === 'attack' && !dd) { dd = true; d.press.add('d'); } if (P.hurt > 0) h = true; }); out.dodge = dd && !h;
-    set(34.7, 0); out.respawn = run(120, () => P.y >= 0 && Math.abs(P.x - 34.7) > 1.7 && P.ground) >= 0; return out;
-  }); await p.close();
-  p = await open(false); await p.waitForTimeout(2500); await p.locator('[data-m=vfx]').click();
-  for (const k of await p.evaluate(() => Object.keys(demo.VF))) { await p.locator(`#who [data-c=${k}]`).click(); await p.waitForTimeout(250); }
-  await b.close(); r.noPageErrors = !errs.length; console.log(r, errs); process.exit(Object.values(r).every(Boolean) ? 0 : 1);
+  const b = await chromium.launch(opt), only = process.argv.slice(2); let bad = 0;
+  await Promise.all(Object.entries(suites).filter(([k]) => !only.length || only.includes(k)).map(async ([name, fn]) => {
+    const c = await b.newContext({ viewport: name === 'lesson' ? { width: 1024, height: 768 } : { width: 960, height: 540 } }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); let r = {};
+    try { if (name !== 'realtime') await p.addInitScript(() => window.SHOT = 1); await p.goto(url); if (name !== 'realtime') await ready(p); r = await fn(p); } catch (e) { errs.push(e.message.split('\n')[0]); }
+    const ok = !errs.length && Object.values(r).every(Boolean); if (!ok) bad++; console.log(ok ? 'ผ่าน  ' : 'ไม่ผ่าน', name, r, errs); await c.close();
+  })); await b.close(); process.exit(bad ? 1 : 0);
 })();
