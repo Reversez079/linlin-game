@@ -61,5 +61,5 @@ function makeUI() {
   document.querySelectorAll('#keys kbd').forEach(k => k.outerHTML = keyed(`[${k.textContent}]`));
   $('talk').onclick = $('explain').onclick = () => ui.next(); document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { if (b.dataset.open === 'book') snd('page'); ui.open(b.dataset.open); }); document.querySelectorAll('.backBtn').forEach(b => b.onclick = () => ui.back());
   addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tabs') && !b.classList.contains('backBtn') && b.dataset.open !== 'book') snd('click'); });
-  for (const k of ['music', 'sfx']) $(k + 'V').oninput = e => Sound.change({ [k]: e.target.value / 100, mute: false }); $('sfxV').onchange = () => snd('star'); $('mute').onclick = $('spk').onclick = () => Sound.change({ mute: !Sound.set.mute }); Sound.onchange = sound; sound(); return ui;
+  for (const k of ['music', 'sfx']) $(k + 'V').oninput = e => Sound.change({ [k]: e.target.value / 100, mute: false }); $('sfxV').onchange = () => snd('star'); $('mute').onclick = $('spk').onclick = () => Sound.change({ mute: !Sound.set.mute }); $('sndTest').onclick = () => { const M = Content.soundTest, z = !Sound.set.sfx; put('sndMsg', z ? M.zero : M.wait); if (!z) Sound.test().then(ok => put('sndMsg', ok ? M.ok : M.no)); }; Sound.onchange = sound; sound(); return ui;
 }
