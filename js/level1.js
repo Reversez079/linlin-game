@@ -3,7 +3,7 @@
 function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   const { T, G, B, tor, lathe, mat } = Clay, S = Math.sin, C = Math.cos, PI = Math.PI, say = Content.say, KEY = 'linlin-level1', DONE = 'linlin-progress', snd = Sound.play, { zones, gateX, npcX, VILLAGE } = World1;
   const near = (x, r) => Math.abs(P.x - x) < r, friends = mons.filter(m => !m.extra), crowd = mons.filter(m => m.extra), folk = friends.slice(VILLAGE), timers = [], later = (s, f) => timers.push({ s, f }), shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const targets = [], L = { targets, cp: 0, q: 0, score: Array(5).fill(null), down: 0, over: false }; // score: 1 = ถูกในครั้งแรก, 0 = เคยผิด
+  const targets = [], L = { targets, cp: 0, q: 0, score: Array(6).fill(null), down: 0, over: false }; // score: 1 = ถูกในครั้งแรก, 0 = เคยผิด
 
   // ── บันทึกเกม: ถ้าเครื่องไม่ให้บันทึกหรือไฟล์เสีย เกมยังเล่นได้ตามปกติ ──
   /* เกมที่บันทึกก่อนเพิ่มช่วง platform (v1): เลื่อนลำดับภารกิจ จุดพัก และศัตรูให้ตรงกับผังใหม่ */
@@ -12,12 +12,14 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   const renew = s => { const c = [0, 1, 2, 3, 3, 4, 5, 6], r = { ...s, v: 3, stars: [], q: s.q > 12 ? 12 : s.q, cp: c[s.cp] || 0, used: [] }; (s.used || []).forEach((v, i) => r.used[c[i]] = r.used[c[i]] || v); r.pure = s.pure && s.pure.length === 13 ? [1, 4, 5, 6, 9, 12].map(i => s.pure[i]) : []; return r; };
   /* v3: เห็ดโล่ 2 ตัว บอส 3 รอบ */
   const renew3 = s => { const c = s.score || []; return { ...s, v: 4, stars: [], round: Math.min(1, s.round || 0), bt: null, score: [0, 1, 2, 3].map(i => c[i] === undefined ? null : c[i]).concat(null), pure: s.pure && s.pure.length === 6 ? [0, 1, 2, 3, 5].map(i => s.pure[i]) : [] }; };
-  const read = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v > 0 && s.v < 5 ? [renew2, renew, renew3].slice(s.v - 1).reduce((a, f) => f(a), s) : null; } catch (e) { return null; } };
+  /* v4: ศัตรู 5 ตัว บอส 2 รอบ */
+  const renew4 = s => { const c = s.score || [], p = s.pure || []; const { bt, ...r } = s; return { ...r, v: 5, score: Array.from({ length: 6 }, (_, i) => c[i] === undefined ? null : c[i]), pure: p.length === 5 ? [p[0], 0, 0, p[1], p[2], p[3], 0, 0, p[4]] : [] }; };
+  const read = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v > 0 && s.v < 6 ? [renew2, renew, renew3, renew4].slice(s.v - 1).reduce((a, f) => f(a), s) : null; } catch (e) { return null; } };
   const write = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } };
-  const save = () => write({ v: 4, cp: L.cp, q: L.q, round: boss.round, bt: boss.types, score: L.score, news: gateN, gems: gems.map(g => g.got), stars: W.stars.map(s => s.visible ? 0 : 1), used: W.cps.map(c => c.used ? 1 : 0), pure: friends.map(m => m.st === 'pure' ? 1 : 0), done: false });
+  const save = () => write({ v: 5, cp: L.cp, q: L.q, round: boss.round, score: L.score, news: gateN, gems: gems.map(g => g.got), stars: W.stars.map(s => s.visible ? 0 : 1), used: W.cps.map(c => c.used ? 1 : 0), pure: friends.map(m => m.st === 'pure' ? 1 : 0), done: false });
   /* ด่านที่ผ่านแล้วเก็บแยกจากเกมที่เล่นค้าง เริ่มเล่นใหม่แล้วความรู้จึงไม่หาย */
   L.progress = () => { let d = null; try { d = JSON.parse(localStorage.getItem(DONE)); } catch (e) { } const r = d && d.v === 1 && Array.isArray(d.passed) ? d : { v: 1, passed: [], medal: {} }; if (!r.medal) r.medal = {}; const s = read(); if (s && s.done && !r.passed.includes(1)) r.passed.push(1); return r; };
-  const MEDAL = ['bronze', 'silver', 'gold'], medalOf = n => n === 5 ? 'gold' : n >= 3 ? 'silver' : 'bronze';
+  const MEDAL = ['bronze', 'silver', 'gold'], medalOf = n => n === 6 ? 'gold' : n >= 4 ? 'silver' : 'bronze';
   const pass = m => { const r = L.progress(), isNew = !r.passed.includes(1); if (isNew) r.passed.push(1); if (MEDAL.indexOf(m) > MEDAL.indexOf(r.medal[1])) r.medal[1] = m; try { localStorage.setItem(DONE, JSON.stringify(r)); } catch (e) { } return isNew; };
   L.saved = read; L.erase = () => { try { localStorage.removeItem(KEY); } catch (e) { } };
 
@@ -78,7 +80,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   // ── เป้าของลานฝึกและกระดานโหวต ──
   let dummyHp = 3, dummyT = 0, shot = 0; const at = k => quests[L.q] && quests[L.q].id === k;
   targets.push({ x: 22, y: 1, r: 1.9, on: () => dummyHp > 0, hit(n) { dummyHp -= at('hit') ? n > 1 ? 1 : n : 0; dummyT = .4; fx.hit(22, 1, P.face); snd('hit'); } });
-  targets.push({ x: 31, y: 1, r: 0, ball: .7, on: () => !shot, hit() { shot = 1; fx.gem(31, 1.1, '#ffd23f'); snd('gem'); } });
+  targets.push({ x: 29.4, y: 1, r: 0, ball: .7, on: () => !shot, hit() { shot = 1; fx.gem(29.4, 1.1, '#ffd23f'); snd('gem'); } });
   let ran = false; targets.push({ x: W.machine.x, y: 1, r: 2.2, on: () => !ran && !ui.talking, hit() { W.machine.btn.press(); snd('press'); fx.hit(W.machine.x, 1.8, P.face); if (!at('machine')) { if (L.q < 9) ui.talk([['ลุงเห็ด', say.needMore]]); return; } ran = true; W.machine.run(); snd('bars'); } });
 
   // ── ผลโหวต ──
@@ -86,13 +88,11 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   const nPure = () => folk.filter(m => m.st === 'pure').length, heal = n => { if (P.hp < 5) { P.hp = Math.min(5, P.hp + n); ui.hp(P.hp, P.arm); } };
 
   // ── บอสราชาดอกลำโพง ──
-  const BX = 217, XS = [205.1, 208.8, 212.5], HP = 5, ROUNDS = 2, STUN = [6, 5], king = Cast.make('flower'); king.root.position.set(BX, 0, 0); scene.add(king.root);
+  const BX = 217, XS = [205.1, 208.8, 212.5], HP = 5, ROUNDS = 3, STUN = [6, 5, 5], king = Cast.make('flower'); king.root.position.set(BX, 0, 0); scene.add(king.root);
   const shell = G(scene, BX, 1.9, 0); { const m = new T.MeshBasicMaterial({ color: '#b07cff', transparent: true, opacity: .26, depthWrite: false }); const q = Clay.put(shell, new T.SphereGeometry(2.35, 32, 24), m); q.castShadow = q.receiveShadow = false; for (let i = 0; i < 3; i++) { const r = tor(shell, 2.38, .05, mat('#e3c8ff', { glow: .6 }), 0, 0, 0, i * 1.05, i * .8); r.castShadow = false; } }
-  const boss = { m: king, phase: 'wait', round: 0, hp: 5, t: 0, stun: 0, st: 'idle', plan: [], shots: [], flash: 0, thick: 0, types: null };
-  // บอสถาม 2 จาก 3 แบบ โดยหยิบแบบที่เคยตอบผิดที่กระดานข่าวมาทบทวนก่อน
-  const bossType = () => { if (!boss.types) boss.types = shuffle([0, 1, 2]).sort((a, b) => (L.score[b] === 0) - (L.score[a] === 0)).slice(0, ROUNDS); return boss.types[Math.min(ROUNDS - 1, boss.round)]; };
-  // รอบ 1 คลื่นอย่างเดียว / รอบ 2 เร็วขึ้นและมีดอกตูมตก; warn = เวลาเตือน gap = เวลาพัก v = ความเร็วคลื่น fall = เวลาที่ดอกตูมตก
-  const PLAN = [['wave', 'wave', 'wave'], ['drop', 'wave', 'drop', 'drop']], PACE = [{ warn: .8, gap: 1.05, v: 5.4, fall: 1.25 }, { warn: .7, gap: .85, v: 6.2, fall: 1.1 }], pace = () => PACE[Math.min(ROUNDS - 1, boss.round)];
+  const boss = { m: king, phase: 'wait', round: 0, hp: 5, t: 0, stun: 0, st: 'idle', plan: [], shots: [], flash: 0, thick: 0 };
+  // รอบ 1 คลื่นอย่างเดียว / รอบ 2 เร็วขึ้นและมีดอกตูมตก / รอบ 3 สองท่าต่อกัน; warn = เวลาเตือน gap = เวลาพัก v = ความเร็วคลื่น fall = เวลาที่ดอกตูมตก
+  const PLAN = [['wave', 'wave', 'wave'], ['drop', 'wave', 'drop', 'drop'], [['wave', 'drop'], ['wave', 'wave'], ['drop', 'wave']]], PACE = [{ warn: .8, gap: 1.05, v: 5.4, fall: 1.25 }, { warn: .7, gap: .85, v: 6.2, fall: 1.1 }, { warn: .7, gap: 1.4, v: 6.2, fall: 1.1 }], pace = () => PACE[Math.min(ROUNDS - 1, boss.round)];
   targets.push({ get x() { return BX; }, y: 1, r: 2.3, ball: 1.3, on: () => ['dodge', 'shield', 'stun'].includes(boss.phase) && !ui.talking, hit(n, big) {
     if (boss.phase !== 'stun') { fx.djump(BX - 1.8, 1); snd('block'); ui.toast('ราชายังมีเกราะอยู่'); return; }
     boss.hp -= n; boss.flash = .15; fx.hit(BX - .9, 1.5, P.face, big); snd('hit'); snd('king'); if (boss.hp <= 0) nextRound();
@@ -116,10 +116,10 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
       if (dead) { scene.remove(s.g); b.shots.splice(i, 1); }
     }
     if (b.phase === 'dodge') {
-      b.t -= dt; if (b.next && b.t <= 0) { fire(b.next); snd(b.next); b.next = null; b.st = 'attack'; b.t = pace().gap; } else if (b.t <= 0 && b.plan.length) { b.next = b.plan.shift(); b.st = 'warn'; snd('warn'); b.t = pace().warn; } else if (b.t <= 0) { b.st = 'idle'; if (!b.shots.length) { b.phase = 'shield'; const type = bossType(); pose(type, 1, () => ask(type, XS, 1, () => { b.phase = 'stun'; b.thick = 0; b.stun = STUN[b.round]; b.st = 'hurt'; snd('shatter'); snd('stun'); fx.slam(BX - .6, 0); fx.win(BX - 1, .6); })); } }
+      b.t -= dt; if (b.next && b.t <= 0) { [].concat(b.next).forEach((k, i) => { const f = () => { if (b.phase === 'dodge') { fire(k); snd(k); } }; i ? later(.55, f) : f(); }); b.next = null; b.st = 'attack'; b.t = pace().gap; } else if (b.t <= 0 && b.plan.length) { b.next = b.plan.shift(); b.st = 'warn'; snd('warn'); b.t = pace().warn; } else if (b.t <= 0) { b.st = 'idle'; if (!b.shots.length) { b.phase = 'shield'; const type = b.round; pose(type, 1, () => ask(type, XS, 1, () => { b.phase = 'stun'; b.thick = 0; b.stun = STUN[b.round]; b.st = 'hurt'; snd('shatter'); snd('stun'); fx.slam(BX - .6, 0); fx.win(BX - 1, .6); })); } }
     }
     if (b.phase === 'stun') { b.stun -= dt; if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) fx.charge(BX, 3.9, 1); if (b.stun <= 0) { ui.toast('ราชาหายมึนแล้ว ลองอีกครั้งนะ'); startRound(true); } } // พลังที่ลดไปแล้วไม่คืน แต่ต้องหาใบประกาศแบบเดิมอีกครั้ง
-    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; ui.talk(say.bossEnd, () => { L.over = true; complete(); L.erase(); const first = L.score.filter(v => v === 1).length, medal = medalOf(first), isNew = pass(medal); snd('unlock'); ui.end({ medal, isNew, stars: W.stars.filter(s => !s.visible).length, starsAll: W.stars.length, saved: friends.filter(m => m.st === 'pure').length, savedAll: friends.length, first, all: 5 }); }); }
+    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; ui.talk(say.bossEnd, () => { L.over = true; complete(); L.erase(); const first = L.score.filter(v => v === 1).length, medal = medalOf(first), isNew = pass(medal); snd('unlock'); ui.end({ medal, isNew, stars: W.stars.filter(s => !s.visible).length, starsAll: W.stars.length, saved: friends.filter(m => m.st === 'pure').length, savedAll: friends.length, first, all: 6 }); }); }
   }
 
   // ── ลำดับภารกิจ ──
@@ -131,7 +131,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     { id: 'glide', gx: 19, done: () => P.x > 18 && P.ground },
     { id: 'hit', gx: 22, done: () => dummyHp <= 0, n: () => [3 - Math.max(0, dummyHp), 3], apply: now => { dummyHp = 0; W.openGate('dummy', now); } },
     { id: 'shoot', gx: 26.5, done: () => shot, apply: now => { shot = 1; W.target.visible = false; W.openGate('shoot', now); } },
-    { id: 'roll', gx: 33.5, done: () => P.x > 35.2, apply: () => { W.curtains[0].visible = false; } },
+    { id: 'roll', gx: 30.4, done: () => P.x > 32, apply: () => { W.curtains[0].visible = false; } },
     { id: 'dash', gx: 43.5, done: () => P.x > 43.6 && P.ground, apply: () => { W.curtains[1].visible = false; } },
     { id: 'talk', gx: npcX.elder, done: () => L.talked === 'talk', apply: open('talk') },
     { id: 'field', gx: () => { const r = gems.filter(g => !g.got).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; return r ? r.x : P.x; }, n: () => [nGems(), 3], done: () => nGems() === 3, hint: () => P.x > 61 && P.x < 68 },
@@ -150,7 +150,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   const miss = { thorn: 0, wind: 0 }; L.miss = k => { if (k && ++miss[k] === 2) { W.ease[k] = true; later(1.6, () => { ui.toast(say.ease[k], 4); snd('unlock'); }); } };
   L.faint = () => { if (fell.cp !== L.cp) Object.assign(fell, { cp: L.cp, n: 0 }); fell.n++; L.down = 1.3; snd('faint'); ui.toast(say.down, 3); };
   L.start = s => {
-    if (s && !s.done) { L.cp = s.cp; if (Array.isArray(s.score) && s.score.length === 5) L.score = s.score.map(v => v === 1 || v === 0 ? v : null); if (s.news > 0) gateN = Math.min(3, s.news); boss.round = Math.min(ROUNDS - 1, s.round || 0); if (Array.isArray(s.bt) && s.bt.length === ROUNDS && s.bt.every(v => v >= 0 && v < 3)) boss.types = s.bt; for (; L.q < s.q; L.q++) if (quests[L.q].apply) quests[L.q].apply(true); (s.gems || []).forEach((v, i) => { if (v && gems[i]) take(gems[i], i); }); (s.used || []).forEach((v, i) => { if (W.cps[i]) W.cps[i].used = !!v; }); (s.stars && s.stars.length === W.stars.length ? s.stars : []).forEach((v, i) => { if (v && W.stars[i]) W.stars[i].visible = false; }); (s.pure && s.pure.length === friends.length ? s.pure : []).forEach((v, i) => { if (v && friends[i]) friends[i].st = 'pure'; }); W.cps.forEach((c, i) => c.on = i <= L.cp); L.respawn(); }
+    if (s && !s.done) { L.cp = s.cp; if (Array.isArray(s.score) && s.score.length === 6) L.score = s.score.map(v => v === 1 || v === 0 ? v : null); if (s.news > 0) gateN = Math.min(3, s.news); boss.round = Math.min(ROUNDS - 1, s.round || 0); for (; L.q < s.q; L.q++) if (quests[L.q].apply) quests[L.q].apply(true); (s.gems || []).forEach((v, i) => { if (v && gems[i]) take(gems[i], i); }); (s.used || []).forEach((v, i) => { if (W.cps[i]) W.cps[i].used = !!v; }); (s.stars && s.stars.length === W.stars.length ? s.stars : []).forEach((v, i) => { if (v && W.stars[i]) W.stars[i].visible = false; }); (s.pure && s.pure.length === friends.length ? s.pure : []).forEach((v, i) => { if (v && friends[i]) friends[i].st = 'pure'; }); W.cps.forEach((c, i) => c.on = i <= L.cp); L.respawn(); }
     else ui.talk(say.intro);
     W.cps[0].on = true; hud();
   };
@@ -159,8 +159,10 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
 
   // ── กล้องและกำแพง ──
   L.quiet = () => !!wave || near(W.machine.x, 5); // ช่วงที่มีข้อความให้อ่าน ภูตจะบินต่ำด้านหลัง ไม่บังตัวหนังสือ
-  L.cam = () => boss.phase !== 'wait' && at('boss') || L.over ? [210.7, 17.6] : at('gate') && P.x > 179 && P.x < 191 ? [185, 15.5] : null;
+  L.cam = () => boss.phase !== 'wait' && at('boss') || L.over ? W.tall && wave ? [208.8, 15.5, 1.38] : [210.7, 17.6, 1.7] : at('gate') && P.x > 179 && P.x < 191 ? [185, 15.5, 1.38] : null;
   L.walls = ox => {
+    // ลานฝึก: กลิ้งบนพื้นแล้วไม่ตกขอบน้ำ จนกว่าจะปล่อยปุ่มเดินหรือกระโดด
+    if (P.rl && (!P.ground || P.dodge <= 0 && !keys.has('l') && !keys.has('r'))) P.rl = false; if (P.rl && topAt(P.x) < -9) { P.x = ox; P.vx = 0; }
     for (const g of W.gates) if (!g.open && ox < g.x && P.x > g.x - .5) { P.x = g.x - .5; P.vx = 0; }
     for (const c of W.curtains) { const x = c.position.x; if (c.visible && P.dodge <= 0 && P.x > x - .8 && P.x < x) { P.x = Math.min(ox, x - .8); P.vx = -4; } }
     if (at('boss') && boss.phase !== 'wait') P.x = Math.max(201.6, P.x); if (!L.over) P.x = Math.min(P.x, BX - 1.7);
@@ -194,7 +196,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     let g = null, hint = '', gx; if (q) { g = Content.goal[q.id]; gx = typeof q.gx === 'function' ? q.gx() : q.gx; hint = q.hint && !q.hint() ? '' : g && g[1]; if (q.id === 'boss') { g = boss.phase === 'dodge' ? Content.goal.dodge : boss.phase === 'shield' ? ['', Content.goal.pickHint] : boss.phase === 'stun' ? Content.goal.stun : boss.phase === 'wait' ? Content.goal.enter : null; hint = boss.phase === 'dodge' ? Content.bossTips[boss.round] : g ? g[1] : ''; } else if (q.id === 'gate' && spread) { g = Content.goal.spread; hint = g[1]; } else if (q.id === 'gate' && wave) { g = ['']; hint = Content.goal.pickHint; } else if (q.id === 'machine' && !asked) { g = Content.goal.bring; hint = ''; } }
     // คำใบ้ตามสิ่งที่อยู่ใกล้: ศัตรูตัวที่ใกล้ที่สุด บันไดเมฆ หนาม หุบเขา
     if (q && ['field', 'village', 'gate'].includes(q.id) && !wave) { const m = mons.filter(m => m.st !== 'pure' && (m.up || m.extra) && near(m.x, 6.5)).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0], high = P.y > 1.5 && P.x > 68.6 && P.x < 83, tip = high ? 'cloud' : m ? m.id : P.x > 68 && P.x < 80 && !gems[2].got ? 'cloud' : P.x > 118.5 && P.x < 128.6 ? 'spike' : P.x > 129.5 && P.x < 158 ? 'wind' : ''; if (tip) hint = Content.tips[tip]; }
-    const asking = !!wave && !wave.lock && !ui.talking; ui.banner(asking ? { n: wave.part ? `รอบ ${boss.round + 1}/${ROUNDS}` : `ข้อ ${wave.type + 1}/3`, text: Content.types[wave.type].ask, low: wave.part } : null); W.news.visible = !(asking && !wave.part);
+    const asking = !!wave && !wave.lock && !ui.talking, on = asking && bubbles.find(b => b.st === 'near'); ui.pick(on ? { by: Content.posters[on.by], text: on.text, hint: on.hint } : null); ui.banner(asking ? { n: wave.part ? `รอบ ${boss.round + 1}/${ROUNDS}` : `ข้อ ${wave.type + 1}/3`, text: Content.types[wave.type].ask, low: wave.part } : null); W.news.visible = !(asking && !wave.part);
     if (g && g[0]) { const n = q.n && q.n(); ui.goal(g[0] + (n && spread ? '' : n && q.id !== 'hit' ? ` ${n[0]}/${n[1]}` : n ? ` (${n[0]}/${n[1]})` : ''), Math.abs(gx - P.x) > 2.5 && !(q.id === 'boss' && boss.phase !== 'wait') && !wave && !spread ? Math.sign(gx - P.x) : 0); } else ui.goal('');
     ui.hint(hint); let z = zones.length - 2; while (z > 0 && P.x < zones[z]) z--; ui.zone(z, Math.max(0, Math.min(1, (P.x - Math.max(0, zones[z])) / (zones[z + 1] - Math.max(0, zones[z])))));
   };

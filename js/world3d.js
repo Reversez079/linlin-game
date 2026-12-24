@@ -17,9 +17,11 @@ const World1 = (() => {
   const ease = { thorn: false, wind: false }; // ตัวช่วยเมื่อพลาดจุดเดิม 2 ครั้ง (ตั้งค่าโดย level1.js)
   const gateX = { dummy: 24, shoot: 28, talk: 48, machine: 96.2, village: 173.4, bubble: 191.5 }, cps = [0, 50.5, 88.6, 105.6, 136, 177, 193.4], npcX = { elder: 46, vote: 90.3, kid: 107, guide: 201.1 };
   // มอนสเตอร์: [ชนิด, x, ขอบซ้าย, ขอบขวาของเขตตัวเอง] เขตไม่ทับกัน; app.js ให้ออกมาพร้อมกันไม่เกิน 2 ตัวต่อจอ
-  const mons = [['mushroom', 58.8, 56.5, 60.6], ['bee', 85, 83.4, 86.8],
+  const mons = [['mushroom', 58.8, 56.5, 60.6], ['bee', 75.6, 73.8, 77.6], // ทุ่งผลึก: ผึ้งบินอยู่ใต้บันไดเมฆ
+    ['mushroom', 82.8, 81, 84], ['bee', 86.4, 85, 87.6], // ก่อนถึงกระดานโหวต
     ['mushroom', 110.6, 109.6, 112], ['bee', 114, 112.6, 115.6], // ลานหน้าหมู่บ้าน
-    ['chief', 169.6, 165.8, 172.2]], VILLAGE = 2; // ประตูหมู่บ้าน
+    ['mushroom', 124.8, 123.6, 125.9], // ระหว่างแปลงหนาม
+    ['bee', 165.4, 164, 167], ['chief', 169.6, 165.8, 172.2]], VILLAGE = 4; // ลงจากหุบเขา แล้วประตูหมู่บ้าน
   // ชาวเห็ดที่ยืนดูกระดานข่าว: โดนคำสาปเมื่อเลือกใบประกาศผิด
   const extras = [['mushroom', 179.2], ['mushroom', 190.1]];
   const heals = [[69.2, .95], [116.8, .95], [160, 5.15]];
@@ -81,9 +83,9 @@ const World1 = (() => {
     // ── ลานฝึก: วงแสง หุ่นฝึก เป้า ม่านฟองสบู่ ──
     const ring = G(p, 4, 0, 0); [[.95, '#ffd23f'], [.62, '#ffffff']].forEach(([r, c]) => tor(ring, r, .06, mat(c, { glow: .5 }), 0, .06, 0, PI / 2)); glow(ring, 2.6, '#ffe98a', 0, .7, -.2, .6);
     const dummy = G(p, 22, 0, 0); { cap(dummy, .09, .9, '#b0764a', 0, .45, 0); cap(dummy, .08, 1.0, '#b0764a', 0, .95, 0, 0, 0, PI / 2); B(dummy, .42, '#f3cf86', 0, .95, 0, 1, 1.1, .8); B(dummy, .34, '#f7dc9e', 0, 1.62, 0); tor(dummy, .36, .07, '#ff7fb0', 0, 1.3, 0, PI / 2); Clay.bakeVC(dummy); const f = Clay.face(dummy, .34, 0, 1.62, 0, 1, 1, 1, { s: 36, gap: 1.4, dy: 8 }); f.mood('cute'); }
-    const target = G(p, 31, 0, 0); { cap(target, .08, .7, '#b0764a', 0, .3, -.1); const t = G(target, 0, 1.0, 0); t.rotation.y = -.75; [[.72, '#ff6f91', 0], [.52, '#ffffff', .05], [.32, '#5fc8ff', .1], [.14, '#ffd23f', .15]].forEach(([r, c, z]) => put(t, new T.CylinderGeometry(r, r, .16, 36), c, 0, 0, z, PI / 2)); }
+    const target = G(p, 29.4, 0, 0); { cap(target, .08, .7, '#b0764a', 0, .3, -.1); const t = G(target, 0, 1.0, 0); t.rotation.y = -.75; [[.72, '#ff6f91', 0], [.52, '#ffffff', .05], [.32, '#5fc8ff', .1], [.14, '#ffd23f', .15]].forEach(([r, c, z]) => put(t, new T.CylinderGeometry(r, r, .16, 36), c, 0, 0, z, PI / 2)); }
     // ม่านฟองสบู่ในลานฝึก 2 จุด: กลิ้งทะลุ และพุ่งกลางอากาศเหนือน้ำ
-    const curtains = [34.5, 40.5].map(x => G(p, x, 0, 0)), foam = curtains.flatMap(cg => Array.from({ length: 22 }, (_, i) => { const b = B(cg, .24 + (i % 3) * .07, mat(['#aee8ff', '#ffd0ea', '#e4d8ff'][i % 3], { op: .7, rough: .1, glow: .15 }), (i % 3 - 1) * .3, i * .26, ((i * 7) % 5 - 2) * .4); return b; }));
+    const curtains = [31.2, 40.5].map(x => G(p, x, 0, 0)), foam = curtains.flatMap(cg => Array.from({ length: 22 }, (_, i) => { const b = B(cg, .24 + (i % 3) * .07, mat(['#aee8ff', '#ffd0ea', '#e4d8ff'][i % 3], { op: .7, rough: .1, glow: .15 }), (i % 3 - 1) * .3, i * .26, ((i * 7) % 5 - 2) * .4); return b; }));
     // ── ปุ่มแดงบนเสา: ใช้ทั้งกระดานโหวตและใบประกาศ เด็กจึงรู้ว่าต้องฟาดตรงไหน ──
     const button = (par, w, y, label) => { const g = G(par, 0, y, 0); puff(g, Clay.rrect(w + .16, .66, .3), .1, .06, '#fff1f8', 0, 0, -.12, 0, 0, 0, false); const cap2 = G(g), face = puff(cap2, Clay.rrect(w, .5, .22), .14, .07, '#ff3b4e', 0, 0, .06, 0, 0, 0, false); const b = { g, cap: cap2, face, hot: false, k: 0 }; b.label = board(cap2, w, .5, 0, 0, .3, (c, W2, H2) => { const key = b.hot, px = 62; c.font = `500 ${px}px Mitr, sans-serif`; const tw = c.measureText(label).width, all = tw + (key ? 86 : 0), x0 = (W2 - all) / 2; if (key) { c.fillStyle = '#ffd23f'; c.beginPath(); c.roundRect(x0, H2 / 2 - 35, 66, 70, 14); c.fill(); txt(c, touch() ? 'ตี' : 'J', x0 + 33, H2 / 2 + 5, touch() ? 44 : 56, '#4a2c6e'); } txt(c, label, x0 + (key ? 86 : 0) + tw / 2, H2 / 2 + 4, px, '#ffffff'); }); b.set = h => { if (b.hot !== h) { b.hot = h; b.label.draw(); } }; b.press = () => { b.k = 1; }; b.tick = dt => { b.k = Math.max(0, b.k - dt * 4); cap2.position.z = -.16 * S(b.k * PI); g.scale.setScalar(b.hot ? 1.1 : 1); }; return b; };
     // ── กระดานผลโหวตและสะพาน ──
