@@ -1,0 +1,6 @@
+{
+  "name": "linlin-game",
+  "private": true,
+  "scripts": { "test": "node tests/play.js", "build": "python3 build.py" },
+  "devDependencies": { "playwright": "1.63.0" }
+}
