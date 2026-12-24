@@ -101,7 +101,8 @@
     const ox = P.x; let oy = P.y; const was = P.ground, fv = P.vy; P.x = cl(P.x + P.vx * dt, -6, 220); L.walls(ox); oy = cliff(ox, oy, dir);
     P.y += P.vy * dt; P.ground = false; const g = topAt(P.x);
     if (P.vy <= 0 && P.y <= g && oy >= g - .35) { P.y = g; P.vy = 0; P.ground = true; if ([-1.3, 1.3].every(d => topAt(P.x + d) > -9)) P.safe = P.x; }
-    if (P.vy <= 0) World1.pads.forEach((q, i) => { if (!q.off && Math.abs(P.x - q[0]) < q[2] * 1.02 && oy >= q[1] - .02 && P.y <= q[1]) { P.y = q[1]; if (q[4]) { P.vy = 13.5; P.jumps = 1; P.gt = 1.3; P.bounced = true; P.ad = false; fx.bounce(P.x, P.y); W.squash(i); } else { P.vy = 0; if (!was) W.squash(i); P.ground = true; P.on = i; if (q[5] === 'leaf' && !q.k) q.k = .001; } } });
+    if (P.ground && P.y < .01 && P.dodge <= 0) World1.pads.forEach((q, i) => { if (q[4] && q[1] < .5 && Math.abs(P.x - q[0]) < q[2] * .75) { P.y = q[1]; P.ground = false; P.vy = -1; } });
+    if (P.vy <= 0) World1.pads.forEach((q, i) => { if (!q.off && Math.abs(P.x - q[0]) < q[2] * 1.02 && (oy >= q[1] - .02 || q[4] && P.y === q[1]) && P.y <= q[1]) { P.y = q[1]; if (q[4]) { P.vy = q[4]; P.jumps = 1; P.gt = 1.3; P.bounced = true; P.ad = false; fx.bounce(P.x, P.y); W.squash(i); } else { P.vy = 0; if (!was) W.squash(i); P.ground = true; P.on = i; if (q[5] === 'leaf' && !q.k) q.k = .001; } } });
     if (!was && P.ground) fx.land(P.x, P.y, fv < -11); if (P.y < -1.3 && oy >= -1.3) fx.splash(P.x, -1.15); if (P.y < -4) { const wet = inWater(P.x); P.x = P.safe; P.y = topAt(P.safe); P.vx = P.vy = 0; fx.spawn(P.x, P.y); if (L.down <= 0 && wet) L.fell(harm); P.kn = 0; } thorns();
     W.stars.forEach(s => { if (s.visible && Math.hypot(s.position.x - P.x, s.position.y - P.y - .8) < .85) { s.visible = false; fx.star(s.position.x, s.position.y); L.hud(); } });
     const kk = P.atk > 0 ? 1 - P.atk / P.dur : 0; if (P.kind === 3 && kk > .5 && !P.slam) { P.slam = true; fx.slam(P.x + P.face * .5, P.y); }
