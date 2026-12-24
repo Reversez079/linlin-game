@@ -47,6 +47,8 @@ const Sound = (() => {
     heal: (b, t) => b.run(t, ['F5', 'A5', 'C6'], .09, .17, .45),
     bounce: (b, t) => { b.tone(t, { f: 180, to: 760, d: .3, v: .28, w: 'triangle', vib: 18 }); },
     checkpoint: (b, t) => b.run(t, ['C5', 'G5', 'E5', 'C6', 'E6'], .09, .15, .7),
+    wind: (b, t) => b.noise(t, { f: 500, to: 1500, d: .5, v: .09, q: .7, a: .18 }),
+    spike: (b, t) => { b.tone(t, { f: 900, to: 1700, d: .09, v: .07, w: 'triangle' }); b.noise(t, { f: 4200, d: .06, v: .07 }); },
     gate: (b, t) => { b.noise(t, { f: 300, to: 1800, d: .6, v: .12, a: .2 }); b.run(t, ['D5', 'A5', 'D6'], .11, .13, .7); },
     bridge: (b, t) => ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'].forEach((n, i) => { b.bell(t, hz(n), .13, .35, i * .11); b.tone(t, { f: 190, to: 110, d: .07, v: .12, dt: i * .11 }); }),
     quest: (b, t) => b.run(t, ['E5', 'A5'], .08, .13, .35),
@@ -80,7 +82,7 @@ const Sound = (() => {
     unlock: (b, t) => { b.noise(t, { f: 2600, d: .04, v: .2 }); b.run(t + .1, ['C5', 'F5', 'A5', 'C6', 'F6'], .08, .17, .8); },
     fanfare: (b, t) => { [['C5', 0], ['C5', .16], ['C5', .32], ['G5', .48], ['E5', .8], ['G5', .96], ['C6', 1.12]].forEach(([n, d]) => { b.tone(t, { f: hz(n), d: .3, v: .16, w: 'triangle', dt: d }); b.bell(t, hz(n) * 2, .08, .4, d); }); }
   };
-  const GAP = { step: .1, glide: .24, charge: .1, star: .03, land: .08, talk: .1, warn: .5, king: .08, hit: .04 };
+  const GAP = { step: .1, glide: .24, wind: .32, spike: .1, charge: .1, star: .03, land: .08, talk: .1, warn: .5, king: .08, hit: .04 };
 
   /* ── เพลง: 1 ช่อง = โน้ตเขบ็ตหนึ่งชั้น 8 ช่องต่อห้อง; "-" ลากเสียง "." เงียบ ── */
   const SONGS = {
