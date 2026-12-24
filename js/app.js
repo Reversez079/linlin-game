@@ -62,6 +62,12 @@
   // โล่ของเห็ดหัวหน้ากันการฟาดจากด้านหน้า ยกเว้นตอนเหนื่อย; ดาวทะลุโล่ได้
   const guarded = m => m.id === 'chief' && m.st !== 'rest' && m.st !== 'hurt' && (P.x - m.x) * m.dir > 0; let guardT = 0;
   L.clear = () => { clearWaves(); mons.forEach(m => { if (m.st !== 'pure') Object.assign(m, { st: 'idle', tm: 1, x: m.home, alt: 0, up: false }); }); };
+  /* ข้างเนิน: ตรวจทุกเฟรมว่าตัวเกยเนินที่สูงกว่าเท้าไหม (ไม่ใช่แค่ตอนเริ่มแตะ ไม่งั้นเกยมุมแล้วเดินทะลุตกแมพ)
+     เท้าใกล้ขอบบน = ดันขึ้นไปยืน; นอกนั้นดันออกมาข้างผนัง BODY = ระยะจากกลางตัวถึงผนัง */
+  const BODY = .6, cliff = (ox, oy, dir) => { for (const [a, b, h] of World1.grounds) { if (h <= P.y + .3 || P.x + BODY <= a - .15 || P.x - BODY >= b + .15) continue;
+    const left = ox <= a ? true : ox >= b ? false : P.x - a < b - P.x, s = left ? 1 : -1; if (P.vy <= 0 && h - P.y < .6 && dir === s && P.hurt <= 0) { P.x = left ? Math.max(P.x, a + .05) : Math.min(P.x, b - .05); P.y = h; P.vy = 0; return h; }
+    P.x = left ? a - .15 - BODY : b + .15 + BODY; if (P.vx * s > 0) P.vx = 0; } return oy; };
+  const inWater = x => World1.gaps.some(([a, b]) => x > a - 1 && x < b + 1);
   function step(dt, t) {
     if (stop > 0) { stop -= dt; fx.update(dt * .3); return; }
     // ระหว่างบทพูดหรือตอนล้ม ผู้เล่นหยุดและศัตรูไม่โจมตี
@@ -80,11 +86,11 @@
     // ลำลม: ลอยอยู่ในลำลมแล้วกด Space ค้าง ลมจะยกตัวขึ้น และร่อนต่อได้เต็มเวลา
     const wd = !P.ground && P.dodge <= 0 && P.hurt <= 0 && keys.has('j') && W.winds.find(w => Math.abs(P.x - w.x) < w.r + .15 && P.y > w.y0 && P.y < w.y1 + .3); if (wd) { P.jumps = 2; P.gt = 1.3; P.ad = false; P.vy += (cl((wd.y1 - P.y) * 3, 0, 6) - P.vy) * Math.min(1, dt * 7); Sound.play('wind'); }
     if (P.ground) P.gt = 1.3; P.gl = !!wd || keys.has('j') && P.vy < 0 && !P.ground && P.jumps >= 2 && P.gt > 0; if (P.gl && !wd) P.gt -= dt; if (!keys.has('j') && P.vy > 4 && P.jumps && !P.bounced) P.vy = 4; if (P.vy < 0) P.bounced = false; if (P.dodge <= 0 && !wd) P.vy -= (P.gl ? 5 : 24) * dt; P.vy = Math.max(P.vy, P.gl ? -1.6 : -15);
-    const ox = P.x, oy = P.y, was = P.ground, fv = P.vy; P.x = cl(P.x + P.vx * dt, -6, 220); L.walls(ox); for (const s of [-1, 1]) { const q = P.x + s * .3; if (topAt(q) > P.y + .3 && topAt(ox + s * .3) <= P.y + .3) { P.x = ox; P.vx = 0; } }
+    const ox = P.x; let oy = P.y; const was = P.ground, fv = P.vy; P.x = cl(P.x + P.vx * dt, -6, 220); L.walls(ox); oy = cliff(ox, oy, dir);
     P.y += P.vy * dt; P.ground = false; const g = topAt(P.x);
     if (P.vy <= 0 && P.y <= g && oy >= g - .35) { P.y = g; P.vy = 0; P.ground = true; if ([-1.3, 1.3].every(d => topAt(P.x + d) > -9)) P.safe = P.x; }
     if (P.vy <= 0) World1.pads.forEach((q, i) => { if (!q.off && Math.abs(P.x - q[0]) < q[2] * 1.02 && oy >= q[1] - .02 && P.y <= q[1]) { P.y = q[1]; if (q[4]) { P.vy = 13.5; P.jumps = 1; P.gt = 1.3; P.bounced = true; P.ad = false; fx.bounce(P.x, P.y); W.squash(i); } else { P.vy = 0; if (!was) W.squash(i); P.ground = true; P.on = i; if (q[5] === 'leaf' && !q.k) q.k = .001; } } });
-    if (!was && P.ground) fx.land(P.x, P.y, fv < -11); if (P.y < -1.3 && oy >= -1.3) fx.splash(P.x, -1.15); if (P.y < -4) { P.x = P.safe; P.y = topAt(P.safe); P.vx = P.vy = 0; fx.spawn(P.x, P.y); if (L.down <= 0) L.fell(harm); P.kn = 0; } thorns();
+    if (!was && P.ground) fx.land(P.x, P.y, fv < -11); if (P.y < -1.3 && oy >= -1.3) fx.splash(P.x, -1.15); if (P.y < -4) { const wet = inWater(P.x); P.x = P.safe; P.y = topAt(P.safe); P.vx = P.vy = 0; fx.spawn(P.x, P.y); if (L.down <= 0 && wet) L.fell(harm); P.kn = 0; } thorns();
     W.stars.forEach(s => { if (s.visible && Math.hypot(s.position.x - P.x, s.position.y - P.y - .8) < .85) { s.visible = false; fx.star(s.position.x, s.position.y); L.hud(); } });
     const kk = P.atk > 0 ? 1 - P.atk / P.dur : 0; if (P.kind === 3 && kk > .5 && !P.slam) { P.slam = true; fx.slam(P.x + P.face * .5, P.y); }
     // สิ่งของในด่านที่ฟาดหรือยิงได้ (หุ่นฝึก กระดานโหวต ใบประกาศ บอส): ฟาด 1 ครั้งโดนใบประกาศได้ใบเดียว คือใบที่ใกล้ที่สุด

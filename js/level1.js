@@ -134,7 +134,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     { id: 'roll', gx: 30.4, done: () => P.x > 32, apply: () => { W.curtains[0].visible = false; } },
     { id: 'dash', gx: 43.5, done: () => P.x > 43.6 && P.ground, apply: () => { W.curtains[1].visible = false; } },
     { id: 'talk', gx: npcX.elder, done: () => L.talked === 'talk', apply: open('talk') },
-    { id: 'field', gx: () => { const r = gems.filter(g => !g.got).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; return r ? r.x : P.x; }, n: () => [nGems(), 3], done: () => nGems() === 3, hint: () => P.x > 61 && P.x < 68 },
+    { id: 'field', gx: () => { const r = gems.filter(g => !g.got).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; return r ? r.x : P.x; }, n: () => [nGems(), 3], done: () => nGems() === 3, hint: () => P.x > 61.5 && P.x < 68.5 },
     { id: 'machine', gx: () => asked ? W.machine.x : npcX.vote, done: () => L.talked === 'machine', tick() { if (!asked && P.ground && P.x > npcX.vote - 1.4) ui.talk(say.voteA, () => asked = true); if (ran && W.machine.done && !ui.talking) ui.talk(say.voteB, () => L.talked = 'machine'); }, apply: now => { ran = true; if (now) W.machine.finish(); else snd('bridge'); W.openBridge(now); W.openGate('machine', now); } },
     { id: 'village', gx: () => { if (!met && nPure() < 1) return npcX.kid; const r = folk.filter(m => m.st !== 'pure').sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; return r ? r.x : P.x; }, n: () => [nPure(), folk.length], tick() { if (!met && P.x > npcX.kid - 1.2) { met = true; if (nPure() < 1) ui.talk(say.village); } }, done: () => nPure() === folk.length, end: () => ui.talk(say.saved), apply: now => { if (now) folk.forEach(m => m.st = 'pure'); open('village')(now); } },
     { id: 'gate', gx: 185, n: () => [Math.max(0, gateN), 3], tick() { if (!wave && !spread && !ui.talking && P.x > 180.5) { if (gateN < 0) ui.talk(say.gate, introWave); else if (gateN < 3) introWave(); } }, done: () => gateN === 3 && !ui.talking, apply: open('bubble') },
@@ -158,7 +158,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   L.onPure = save;
 
   // ── กล้องและกำแพง ──
-  L.quiet = () => !!wave || near(W.machine.x, 5); // ช่วงที่มีข้อความให้อ่าน ภูตจะบินต่ำด้านหลัง ไม่บังตัวหนังสือ
+  L.quiet = () => !!wave || near(W.machine.x, 5) || near(197.4, 4) || gems.some(g => !g.got && near(g.x, 4)); // ช่วงที่มีข้อความให้อ่าน ภูตจะบินต่ำด้านหลัง ไม่บังตัวหนังสือ
   L.cam = () => boss.phase !== 'wait' && at('boss') || L.over ? W.tall && wave ? [208.8, 15.5, 1.38] : [210.7, 17.6, 1.7] : at('gate') && P.x > 179 && P.x < 191 ? [185, 15.5, 1.38] : null;
   L.walls = ox => {
     // ลานฝึก: กลิ้งบนพื้นแล้วไม่ตกขอบน้ำ จนกว่าจะปล่อยปุ่มเดินหรือกระโดด
