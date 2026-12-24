@@ -25,11 +25,20 @@ const suites = {
   // ผึ้ง เห็ดหัวหน้า และแท่นข้ามน้ำ
   async foes(p) {
     await load(p, { cp: 3, q: 9, gems: [1, 1, 1] }); return p.evaluate(() => {
-      const { P, keys, press, mons, L, ui } = demo, { run } = Bot, o = {}; Bot.walk(99.5, { fight: false }); Bot.read(); const only = m => mons.forEach(q => { q.x = q === m ? q.home : 500; if (q !== m) q.lo = q.hi = q.home = 500; }), set = x => { P.x = x; P.y = World1.topOf(x); P.vx = P.vy = 0; keys.clear(); }, bee = mons.find(m => m.id === 'bee' && m.home === 105.8), chief = mons.find(m => m.id === 'chief'), keep = mons.map(m => [m, m.x, m.home, m.lo, m.hi]);
-      o.count = mons.filter(m => !m.extra).length === 13; only(bee); set(103); P.inv = 0; P.hp = 5; bee.tm = 0; run(400, () => P.hp === 4); o.beeHits = P.hp === 4; bee.st = 'idle'; bee.tm = 0; P.inv = 99; let dives = 0, was = ''; run(500, () => { if (bee.st === 'attack' && was !== 'attack') dives++; was = bee.st; return bee.st === 'rest'; }); o.beeTwoDivesThenRest = dives === 2 && bee.st === 'rest'; run(20); o.beeLow = bee.alt < .3;
-      P.inv = 0; P.hp = 5; bee.st = 'idle'; bee.tm = 0; bee.hp = 3; set(103); run(400, () => { if (bee.st === 'attack' && P.dcd <= 0 && Math.abs(bee.x - P.x) < 2) { keys.add(bee.x > P.x ? 'r' : 'l'); press.add('d'); } else keys.clear(); return bee.st === 'rest'; }); o.beeDodge = P.hp === 5;
-      keep.forEach(([m, x, h, l, r]) => { m.x = x; m.home = h; m.lo = l; m.hi = r; }); only(chief); keys.clear(); P.inv = 99; set(chief.x - 1.5); chief.dir = -1; chief.tm = 9; chief.st = 'idle'; const hp = chief.hp; run(3); press.add('a'); run(20); o.shieldBlocks = chief.hp === hp; set(chief.x + 1); chief.dir = -1; chief.turn = 0; run(2); press.add('a'); run(15); o.behindHurts = chief.hp < hp;
-      set(116); chief.st = 'idle'; chief.tm = 9; chief.x = 120; chief.dir = -1; const h2 = chief.hp; P.face = 1; keys.add('a'); run(80); keys.clear(); run(60); o.starThroughShield = chief.hp <= h2 - 3; return o;
+      const { P, keys, press, mons, L, ui } = demo, { run } = Bot, o = {}; Bot.walk(107.5, { fight: false }); Bot.read(); const only = m => mons.forEach(q => { q.x = q === m ? q.home : 500; if (q !== m) q.lo = q.hi = q.home = 500; }), set = x => { P.x = x; P.y = World1.topOf(x); P.vx = P.vy = 0; keys.clear(); }, bee = mons.find(m => m.id === 'bee' && m.home === 115), chief = mons.find(m => m.id === 'chief'), keep = mons.map(m => [m, m.x, m.home, m.lo, m.hi]);
+      o.count = mons.filter(m => !m.extra).length === 13; only(bee); set(112.6); run(8); P.inv = 0; P.hp = 5; bee.tm = 0; run(400, () => P.hp === 4); o.beeHits = P.hp === 4; bee.st = 'idle'; bee.tm = 0; P.inv = 99; let dives = 0, was = ''; run(500, () => { if (bee.st === 'attack' && was !== 'attack') dives++; was = bee.st; return bee.st === 'rest'; }); o.beeTwoDivesThenRest = dives === 2 && bee.st === 'rest'; run(20); o.beeLow = bee.alt < .3;
+      P.inv = 0; P.hp = 5; bee.st = 'idle'; bee.tm = 0; bee.hp = 3; set(112.6); run(8); run(400, () => { if (bee.st === 'attack' && P.dcd <= 0 && Math.abs(bee.x - P.x) < 2) { keys.add(bee.x > P.x ? 'r' : 'l'); press.add('d'); } else keys.clear(); return bee.st === 'rest'; }); o.beeDodge = P.hp === 5;
+      keep.forEach(([m, x, h, l, r]) => { m.x = x; m.home = h; m.lo = l; m.hi = r; }); only(chief); keys.clear(); P.inv = 99; set(146); run(90); set(chief.x - 1.5); chief.dir = -1; chief.tm = 9; chief.st = 'idle'; const hp = chief.hp; run(3); press.add('a'); run(20); o.shieldBlocks = chief.hp === hp; set(chief.x + 1); chief.dir = -1; chief.turn = 0; run(2); press.add('a'); run(15); o.behindHurts = chief.hp < hp;
+      set(147); chief.st = 'idle'; chief.tm = 9; chief.x = 151; chief.dir = -1; const h2 = chief.hp; P.face = 1; keys.add('a'); run(80); keys.clear(); run(60); o.starThroughShield = chief.hp <= h2 - 3; return o;
+    });
+  },
+  // ไม่แออัด: เดินตลอดด่านแล้วศัตรูที่ยังสู้ได้ในจอไม่เกิน 2 ตัว ทุกตัวได้ออกมา และเห็ดหัวหน้าอยู่ตัวเดียว
+  async crowd(p) {
+    await load(p, { cp: 1, q: 7 }); return p.evaluate(() => {
+      const { P, mons, cam, W } = demo, { run } = Bot, o = {}, foes = mons.filter(m => !m.extra); let max = 0, solo = true; const seen = new Set(); W.gates.forEach(g => g.open = true); P.hp = 5;
+      const look = () => { const v = foes.filter(m => { if (m.st === 'pure' || !m.root.visible) return false; const q = m.root.position.clone().setY(1).project(cam); return Math.abs(q.x) < 1; }); v.forEach(m => seen.add(m.id + m.home)); max = Math.max(max, v.length); if (v.some(m => m.id === 'chief') && v.length > 1) solo = false; };
+      for (let x = 43; x < 154; x += .5) { if (World1.topOf(x) < -9) continue; P.inv = 99; P.x = x; P.y = World1.topOf(x); P.vx = P.vy = 0; run(6, () => { look(); }); if (demo.ui.talking) Bot.read(); const near = foes.filter(m => m.st !== 'pure' && m.up && m.hi < x - .5); near.forEach(m => m.st = 'pure'); }
+      o.max2 = max === 2; o.all = seen.size === 13; o.chiefAlone = solo; if (!o.all || !o.max2) console.error(max, [...seen].join()); const z = foes.filter(m => m.st === 'pure'); run(60); o.friendsStepBack = z.slice(-1)[0].z < -1.3; return o;
     });
   },
   // วัดความยาก: บอตที่ไม่ทำอะไรเลยต้องหมดหัวใจ และแท่นใบไม้ยุบแล้วงอกใหม่
@@ -51,15 +60,15 @@ const suites = {
   },
   async bossRetry(p) {
     await load(p, { cp: 5, q: 12, round: 1, gems: [1, 1, 1], pure: Array(13).fill(1) }); return p.evaluate(() => {
-      const { L, P } = demo, B = Bot, o = {}; B.walk(175); B.parts.dodge(); o.asked = !!document.querySelector('.ask #exBox .q'); B.read(); B.run(5); o.banner = !document.getElementById('banner').hidden && document.getElementById('goal').hidden; P.hp = 5; const first = L.bubbles.map(b => b.text).join(); B.bubble(false); B.read(); o.wrong1 = P.hp === 5 && L.boss.phase === 'dodge' && !L.wave; B.parts.dodge(); o.newCards = L.bubbles.map(b => b.text).join() !== first; P.hp = 5; B.bubble(false); B.read(); o.wrong2Heart = P.hp === 4 && L.boss.phase === 'dodge'; B.parts.dodge(); B.bubble(true); B.read(); o.stun5s = Math.abs(L.boss.stun - 5) < .5;
-      B.run(400, () => L.boss.phase === 'dodge'); o.sameRound = L.boss.round === 1; P.hp = 1; P.inv = 0; B.parts.real = 1; B.run(1200, () => L.down > 0); B.run(120); o.faint = P.hp === 5 && Math.abs(P.x - 159) < 1 && L.boss.phase === 'wait' && L.boss.round === 1; return o;
+      const { L, P } = demo, B = Bot, o = {}; B.walk(207); B.parts.dodge(); o.asked = !!document.querySelector('.ask #exBox .q'); B.read(); B.run(5); o.banner = !document.getElementById('banner').hidden && document.getElementById('goal').hidden; P.hp = 5; const first = L.bubbles.map(b => b.text).join(); B.bubble(false); B.read(); o.wrong1 = P.hp === 5 && L.boss.phase === 'dodge' && !L.wave; B.parts.dodge(); o.newCards = L.bubbles.map(b => b.text).join() !== first; P.hp = 5; B.bubble(false); B.read(); o.wrong2Heart = P.hp === 4 && L.boss.phase === 'dodge'; B.parts.dodge(); B.bubble(true); B.read(); o.stun5s = Math.abs(L.boss.stun - 5) < .5;
+      B.run(400, () => L.boss.phase === 'dodge'); o.sameRound = L.boss.round === 1; P.hp = 1; P.inv = 0; B.parts.real = 1; B.run(1200, () => L.down > 0); B.run(120); o.faint = P.hp === 5 && Math.abs(P.x - 191) < 1 && L.boss.phase === 'wait' && L.boss.round === 1; return o;
     });
   },
   // บทลงโทษที่กระดานข่าว: หนักขึ้นทีละขั้น แต่ไม่ทำให้หัวใจดวงสุดท้ายหาย
   async penalty(p) {
     await load(p, { cp: 4, q: 10, gems: [1, 1, 1], pure: Array(13).fill(1) }); return p.evaluate(() => {
-      const { L, P } = demo, B = Bot, o = {}, cursed = () => { let n = 0; B.run(200, () => (n = Math.max(n, L.crowd.filter(m => m.st !== 'pure').length), !1)); return n; }; B.parts.toGate(); B.walk(149, { fight: false }); B.run(60); const lum = L.bubbles.map(b => b.m.material.color.r); o.cardsReadable = lum[1] > .95 && lum.every(v => v > .5); P.hp = 5; P.inv = 0;
-      const wrong = () => { B.bubble(false); B.read(); const hp = P.hp; P.inv = 99; const n = cursed(); B.rescue(); return [hp, n]; }; let r = wrong(); o.first = r[0] === 5 && r[1] === 1; P.hp = 5; r = wrong(); o.second = r[0] === 4 && r[1] === 2; P.x = 149; P.hp = 1; r = wrong(); o.lastHeartSafe = r[0] === 1 && r[1] === 2; o.hint = L.bubbles.every(b => b.hint); B.bubble(true); B.read(); o.next = L.wrongN === 0 && L.score[0] === 0; return o;
+      const { L, P } = demo, B = Bot, o = {}, cursed = () => { let n = 0; B.run(200, () => (n = Math.max(n, L.crowd.filter(m => m.st !== 'pure').length), !1)); return n; }; B.parts.toGate(); B.walk(181, { fight: false }); B.run(60); const lum = L.bubbles.map(b => b.m.material.color.r); o.cardsReadable = lum[1] > .95 && lum.every(v => v > .5); P.hp = 5; P.inv = 0;
+      const wrong = () => { B.bubble(false); B.read(); const hp = P.hp; P.inv = 99; const n = cursed(); B.rescue(); return [hp, n]; }; let r = wrong(); o.first = r[0] === 5 && r[1] === 1; P.hp = 5; r = wrong(); o.second = r[0] === 4 && r[1] === 2; P.x = 181; P.hp = 1; r = wrong(); o.lastHeartSafe = r[0] === 1 && r[1] === 2; o.hint = L.bubbles.every(b => b.hint); B.bubble(true); B.read(); o.next = L.wrongN === 0 && L.score[0] === 0; return o;
     });
   },
   // สมุดความรู้ล็อกจนกว่าจะผ่านด่าน และยังเปิดได้หลังเริ่มเล่นใหม่
