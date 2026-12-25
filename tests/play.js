@@ -192,7 +192,7 @@ const suites = {
   async book(p) {
     const o = {}, off = () => p.locator('#tabs .off').count(); await p.click('#title [data-open=book]'); o.lockedAtStart = await off() === Content.book.length && !(await p.locator('#page').innerText()).includes('ประมวลผล'); await p.click('#book .backBtn'); o.back = await p.locator('#title').isVisible();
     await p.evaluate(() => localStorage.setItem('linlin-progress', JSON.stringify({ v: 1, passed: [1], medal: { 1: 'gold' } }))); await p.reload(); await ready(p); await p.click('#new'); await p.reload(); await ready(p); await p.click('#title [data-open=book]'); o.level1Open = await off() === 4 && (await p.locator('#page').innerText()).includes('ประมวลผล'); o.tries = await p.locator('.try').count() === 2 && await p.locator('.try .res').first().isHidden(); await p.locator('[data-try]').first().click(); o.tryShows = await p.locator('.try .res').first().isVisible() && (await p.locator('.try .res').first().innerText()).includes('วันพุธร้อนที่สุด') && await p.locator('.try .res').nth(1).isHidden(); o.triesTrue = await p.evaluate(() => Content.tries.every(t => t.result.includes([...t.data].sort((a, b) => b[1] - a[1])[0][0]))); await p.locator('#tabs button').nth(4).click(); o.level4Locked = (await p.locator('#page').innerText()).includes('ผ่านด่าน 4');
-    await p.click('#book .backBtn'); await p.click('#title [data-open=levels]'); o.replay = (await p.locator('#lv1').innerText()) === 'เล่นอีกครั้ง'; await p.click('#lv1'); o.starts = await p.evaluate(() => demo.ui.screen === null && demo.ui.talking); o.noVfxButton = await p.locator('[data-m=vfx]').count() === 0; return o;
+    await p.click('#book .backBtn'); await p.click('#title [data-open=levels]'); o.replay = (await p.locator('#lv1').innerText()) === 'เล่นอีกครั้ง'; /* ผ่านด่าน 1 แล้วหน้าแรกเป็นด่าน 2 จึงโหลดหน้าใหม่เพื่อกลับไปด่าน 1 */ await Promise.all([p.waitForEvent('load'), p.click('#lv1')]); await ready(p); o.starts = await p.evaluate(() => demo.ui.screen === null && demo.ui.talking); o.noVfxButton = await p.locator('[data-m=vfx]').count() === 0; return o;
   },
   // ทุกเพลงและทุกเสียงต้องดังจริงและไม่แตก และเสียงที่เกมเรียกต้องมีอยู่
   async sound(p) {
@@ -245,11 +245,12 @@ const suites = {
   }
 };
 const ready = async p => { await p.waitForFunction('window.READY'); await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); };
+Object.assign(suites, require('./level2.js')({ ready, settle }));
 (async () => {
   const opt = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }; if (process.env.CHROME) opt.executablePath = process.env.CHROME;
   const b = await chromium.launch(opt), only = process.argv.slice(2); let bad = 0;
   await Promise.all(Object.entries(suites).filter(([k]) => !only.length || only.includes(k)).map(async ([name, fn]) => {
-    const c = await b.newContext(name === 'phone' ? devices['Pixel 7 landscape'] : name === 'upright' ? devices['Pixel 7'] : ['noZoom', 'soundTouch'].includes(name) ? { viewport: { width: 1180, height: 682 }, hasTouch: true, isMobile: true } : { viewport: name === 'lesson' ? { width: 1024, height: 768 } : { width: 960, height: 540 } }), p = await c.newPage(), errs = []; p.setDefaultTimeout(15000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' ? errs.push(m.text()) : process.env.LOG && !/three|GL Driver/.test(m.text()) && console.log(name, m.text())); let r = {};
+    const c = await b.newContext(/^phone/.test(name) ? devices['Pixel 7 landscape'] : /^upright/.test(name) ? devices['Pixel 7'] : ['noZoom', 'soundTouch'].includes(name) ? { viewport: { width: 1180, height: 682 }, hasTouch: true, isMobile: true } : { viewport: name === 'lesson' ? { width: 1024, height: 768 } : { width: 960, height: 540 } }), p = await c.newPage(), errs = []; p.setDefaultTimeout(15000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' ? errs.push(m.text()) : process.env.LOG && !/three|GL Driver/.test(m.text()) && console.log(name, m.text())); let r = {};
     try { if (name !== 'realtime') await p.addInitScript(() => window.SHOT = 1); await p.goto(url); if (name !== 'realtime') await ready(p); r = await fn(p); } catch (e) { errs.push(e.message.split('\n')[0]); }
     if (p.expected) for (let i = errs.length; i--;) if (p.expected.test(errs[i])) errs.splice(i, 1);
     const ok = !errs.length && Object.values(r).every(Boolean); if (!ok) bad++; console.log(ok ? 'ผ่าน  ' : 'ไม่ผ่าน', name, r, errs); await c.close();
