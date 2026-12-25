@@ -3,7 +3,7 @@
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '2.3';
+const VERSION = '3.1';
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
@@ -37,7 +37,7 @@ const Dev = !window.demo ? null : (() => {
 
   // ── หน้าต่างและแผง ──
   const root = document.createElement('div'); root.id = 'dev';
-  root.innerHTML = '<canvas id="devView" hidden></canvas><button id="devTag" hidden></button><div id="devPanel" hidden></div><div id="devBox" role="dialog" aria-modal="true" hidden><div></div></div>';
+  root.innerHTML = '<canvas id="devView" hidden></canvas><button id="devTag" hidden></button><div id="devPanel" hidden></div><div id="devBar" hidden></div><div id="devBox" role="dialog" aria-modal="true" hidden><div></div></div>';
   document.body.append(root);
   const css = document.createElement('style');
   css.textContent = `#dev{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;z-index:60;pointer-events:none;color:#3d2360}#dev [hidden]{display:none}#dev>*{pointer-events:auto}
@@ -49,8 +49,12 @@ const Dev = !window.demo ? null : (() => {
 .touch #devPanel{right:8px;top:54px;max-height:calc(100% - 62px);width:330px}
 #devPanel h4{font-weight:500;font-size:14px;color:#c9b8ff;margin:10px 0 5px}#devPanel h4:first-child{margin-top:0}
 #devPanel div{display:flex;flex-wrap:wrap;gap:6px}
-#devPanel button{background:#3a2f5e;color:#fff;border-radius:9px;padding:6px 11px;font-size:15px;box-shadow:none}#devPanel button:active{transform:none}
-#devPanel button:hover{background:#51427f}#devPanel button[aria-pressed=true]{background:#1b8a4c}#devPanel .y{background:#ffd23f;color:#3d2360}
+#devPanel .ln{align-items:center;flex-wrap:nowrap;width:100%}#devPanel .ln span{color:#c9b8ff;font-size:14px;flex:0 0 88px}#devPanel .ln button{flex:1;padding:7px 4px;white-space:nowrap}
+#devPanel .tb{width:100%;border-top:1px solid #51427f;padding-top:8px}#devPanel .tb button{flex:1}
+#devBar{position:absolute;left:14px;bottom:50px;display:flex;gap:6px;background:#1f1836e6;border-radius:12px;padding:6px}
+.touch #devBar{bottom:auto;left:auto;top:80px;right:8px}@media(orientation:portrait){.touch #devBar{top:auto;right:auto;left:8px;bottom:calc(var(--panel) - 80px)}}
+#devPanel button,#devBar button{background:#3a2f5e;color:#fff;border-radius:9px;padding:6px 11px;font-size:15px;box-shadow:none}#devPanel button:active,#devBar button:active{transform:none}
+#devPanel button:hover{background:#51427f}#devPanel button[aria-pressed=true],#devBar button[aria-pressed=true]{background:#1b8a4c}#devPanel .y,#devBar .y{background:#ffd23f;color:#3d2360}
 #devPanel .hd{position:sticky;top:-12px;margin:-12px -14px 0;padding:12px 14px 8px;background:#1f1836;z-index:1}
 #devPanel p{margin:9px 0 0;background:#3a2f5e;border-radius:9px;padding:7px 11px;overflow-wrap:anywhere}#devPanel p.bad{background:#8c2340}
 #devPanel p.good{background:#1b6f40}
@@ -74,10 +78,10 @@ const Dev = !window.demo ? null : (() => {
 #ver{display:block;margin:12px auto 0;background:none;box-shadow:none;color:#9d8fb5;font-size:14px;padding:4px 14px}#ver:active{transform:none}
 @media(max-width:520px){#devBox>div{padding:18px 16px}}`;
   document.head.append(css);
-  const box = $('devBox'), sheet = box.firstChild, tag = $('devTag'), panel = $('devPanel'), view = $('devView'); let msg = null;
+  const box = $('devBox'), sheet = box.firstChild, tag = $('devTag'), panel = $('devPanel'), bar = $('devBar'), view = $('devView'); let msg = null;
   const open = (html, wide) => { sheet.className = wide ? 'w' : ''; sheet.innerHTML = html; box.hidden = false; box.scrollTop = 0; D.hold = true;
     D.keys.clear(); D.press.clear(); const f = sheet.querySelector('input,textarea') || sheet.querySelector('button'); if (f) f.focus(); },
-    close = () => { box.hidden = true; D.hold = false; D.song = null; };
+    close = () => { box.hidden = true; D.hold = paused; D.song = null; };
   // ระหว่างเปิดหน้าต่างนี้ ปุ่มที่กดต้องไม่ไปถึงเกม (เช่น พิมพ์ M แล้วเสียงปิด) ไม่ว่าโฟกัสอยู่ที่ไหน
   addEventListener('keydown', e => { if (box.hidden) return; e.stopPropagation(); if (e.key === 'Escape') close(); }, true);
 
@@ -98,20 +102,29 @@ const Dev = !window.demo ? null : (() => {
 
   // ── ไปที่ช่วงไหนก็ได้: สร้างเกมที่เล่นค้างไว้ตรงนั้น แล้วโหลดหน้าใหม่แบบเดียวกับ "เล่นต่อ" ──
   // [ชื่อ, จุดพัก, ลำดับภารกิจ, รอบบอส, x, y, จบด่าน]; ไม่มีจุดพัก = เริ่มด่านใหม่
-  const A2 = World2.AT,
+  const A2 = World2.AT, A3 = World3.AT,
     boss = (cp, q, x, y) => [[1, 0], [2, 1], [3, 2]].map(([n, r]) => ['บอส ' + n, cp, q, r, x, y]).concat([['จบด่าน', cp, q, 2, x + 3, y, 1]]);
   const SPOTS = { 1: [['ลานฝึก'], ['ทุ่งผลึก', 1, 8], ['กระดานโหวต', 2, 9], ['หมู่บ้าน', 3, 10], ['กระดานข่าว', 5, 11, 0, 179, 0], ...boss(6, 12, 202.6, 0)],
     2: [['ประตูเมือง'], ['ถนนลูกกวาด', 1, 2], ['ต่อแชท', 1, 3, 0, A2.order - 7, 0], ['แม่น้ำ', 2, 5], ['ลานหน้ากาก', 3, 7, 0, A2.plaza - 7.5, 27],
-      ...boss(4, 8, A2.boss - 14.4, World2.PEAK)] };
+      ...boss(4, 8, A2.boss - 14.4, World2.PEAK)],
+    3: [['ท่าเรือ'], ['สะพานฟอง', 1, 1], ['หอจดหมาย', 1, 2, 0, A3.post - 7, 0], ['ดำน้ำ', 2, 3], ['ใต้ทะเลสาบ', 3, 4],
+      ['คัดจดหมาย', 3, 4, 0, A3.sort - 7.4, World3.DEEP], ['ลำฟอง', 3, 5, 0, A3.rise - 2.4, World3.DEEP],
+      ...boss(4, 6, 148, 0)] }, LAST = { 1: 12, 2: 8, 3: 6 },
+    // ให้เกมเล่นเองต่อจากช่วงนั้น: ชื่อท่าของบอตที่เริ่ม เรียงตาม SPOTS (บอสและจบด่านเริ่มที่ท่า boss)
+    SELF = { 1: ['train', 'field', 'machine', 'village', 'toGate'], 2: ['town', 'road', 'order', 'river', 'masks'],
+      3: ['dock', 'bridge', 'mail', 'dive', 'deep', 'sort', 'rise'] };
   const small = () => document.body.classList.contains('touch'); // จอเล็ก: ซ่อนแผงให้เองหลังเลือก
   function goTo(lv, i) {
     if (small()) opt().hide = true;
     const [, cp, q, round = 0, x, y, end] = SPOTS[lv][i], w = Save.worlds[lv], far = (x, y) => w.path ? w.path(x, y) : x; Boot.dev.at = null;
+    if (opt().self && !end) Boot.dev.auto = { i }; else delete Boot.dev.auto;
     if (cp === undefined) { Save.erase(lv); Boot.go(`lv=${lv}&new`); return; }
-    const [cx, cy = 0] = [].concat(w.cps[cp]), s = far(x === undefined ? cx : x, y === undefined ? cy : y), last = q === (lv === 1 ? 12 : 8);
+    const [cx, cy = 0] = [].concat(w.cps[cp]), s = far(x === undefined ? cx : x, y === undefined ? cy : y), last = q === LAST[lv];
     Boot.set('linlin-level' + lv,
-      JSON.stringify({ v: lv === 1 ? 5 : 1, cp, q, round, score: Array.from({ length: 6 }, (_, k) => end || last && k < 3 + round ? 1 : null),
-        masks: last ? 3 : 0, gems: q > (lv === 1 ? 8 : 2) ? [1, 1, 1] : [], used: [], pure: w.mons.map(m => far(m[1], m[4] || 0) < s ? 1 : 0) }));
+      JSON.stringify({ v: lv === 1 ? 5 : 1, cp, q, round,
+        score: Array.from({ length: lv === 3 ? 5 : 6 }, (_, k) => end || last && k < (lv === 3 ? 2 : 3) + round ? 1 : null),
+        masks: last || lv === 3 && q === 5 ? 3 : 0, gems: q > (lv === 1 ? 8 : 2) ? [1, 1, 1] : [], used: [],
+          pure: w.mons.map(m => far(m[1], m[4] || 0) < s ? 1 : 0) }));
     if (x !== undefined) Boot.dev.at = [x, y, end]; Boot.go(`lv=${lv}&go`);
   }
   const arrive = () => { const a = Boot.dev.at; if (!a) return; Boot.dev.at = null; P.x = P.safe = a[0]; P.y = P.safeY = World.topOf(a[0], a[1]);
@@ -119,12 +132,17 @@ const Dev = !window.demo ? null : (() => {
   const noFoes = () => { mons.forEach(m => { if (!m.extra) m.st = 'pure'; }); L.onPure(); };
 
   // ── เกมเล่นเองให้ดู (bot.js, bot2.js): เดินเกมทีละ 1/60 วินาทีเท่ากันทุกเครื่อง ──
-  let auto = null; const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const stopAuto = (text, kind) => { if (!auto) return; auto = null; D.drive = null; D.keys.clear(); msg = text ? { text, kind } : null;
+  let auto = null, paused = false; const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const stopAuto = (text, kind) => { if (!auto) return; auto = null; D.drive = null; D.hold = paused = false; D.keys.clear();
+    msg = text ? { text, kind } : null;
     if (text) opt().hide = false; draw(); };
-  function startAuto() {
-    const B = LEVEL === 1 ? Bot : Bot2, it = (function* () { for (const k of B.order) yield* B.gen.parts[k](); })(); Bot.wait = 70;
-    auto = { t: 0, acc: 0, lost: 0, hp: P.hp }; msg = { text: 'เกมกำลังเล่นเอง กดความเร็วเพื่อดูไวขึ้นได้' }; draw();
+  function startAuto(i = 0) {
+    const B = [Bot, Bot2, Bot3][LEVEL - 1], from = SELF[LEVEL][i] || 'boss', it = (function* () {
+      // เริ่มที่บอส: เดินเข้าลานก่อน
+      if (from === 'boss') { yield* Bot.gen.run(900, () => { Bot.steer(P.x + 5); return L.boss.phase !== 'wait' || ui.talking; }); D.keys.clear();
+        yield* Bot.gen.read(); }
+      for (const k of B.order.slice(B.order.indexOf(from))) yield* B.gen.parts[k](); })(); Bot.wait = 70;
+    auto = { t: 0, acc: 0, lost: 0, hp: P.hp }; msg = { text: `เกมกำลังเล่นเองจาก${SPOTS[LEVEL][i][0]}` }; draw();
     D.drive = dt => { auto.acc += dt;
       while (auto && auto.acc >= 1 / 60) { auto.acc -= 1 / 60; let r;
         try { r = it.next(); } catch (e) { stopAuto(`หยุดที่ ${mmss(auto.t)}: ${e.message}`, 'bad'); return; }
@@ -159,14 +177,19 @@ const Dev = !window.demo ? null : (() => {
       L.targets.forEach(g => { if (g.on()) rect(g.x - g.r, g.y - 1, g.x + g.r, g.y + 1.6, hit, 1); });
       W.stars.forEach(q => { if (q.visible && !q.own) ring(q.position.x, q.position.y, .85, get); });
       W.heals.forEach(q => { if (q.visible) ring(q.position.x, q.position.y, 1, get); }); L.gems.forEach(g => { if (!g.got) ring(g.x, g.y, 1.35, get); });
+      (W.hooks || []).forEach(q => { if (!W.calm) rect(q.x - .5, q.tip, q.x + .3, World3.CEIL, bad); });
+      (W.urchins || []).forEach(q => rect(q.x - .7, World3.DEEP, q.x + .7, q.y, bad));
       rect(P.x - .6, P.y, P.x + .6, P.y + 1.5, me); ring(P.x, P.y + .8, .06, me); const x0 = 14, y0 = h - 52 - LEGEND.length * 19;
       if (!document.body.classList.contains('touch')) LEGEND.forEach(([col, name], i) => { c.fillStyle = '#1f1836d9'; c.fillRect(x0, y0 + i * 19, 130, 19);
         c.fillStyle = col; c.fillRect(x0 + 6, y0 + 5 + i * 19, 9, 9); c.fillStyle = '#ffffff'; c.fillText(name, x0 + 22, y0 + 14 + i * 19); });
     }
+    const mark = (gx, gy, gz) => { const [x, y] = pt(gx, gy, gz), t = 'คำตอบ'; c.font = '500 17px Mitr, sans-serif'; c.textAlign = 'center';
+      const m = c.measureText(t).width / 2 + 12;
+      c.setLineDash([]); c.fillStyle = '#1b8a4c'; c.beginPath(); c.roundRect(x - m, y - 15, m * 2, 28, 14); c.fill(); c.fillStyle = '#ffffff';
+      c.fillText(t, x, y + 5); };
     if (opt().ans && L.wave && !L.wave.lock) { const b = L.bubbles.find(b => b.on && (L.wave.order ? b.id === L.orderN : b.bad));
-      if (b) { const g = b.g.position, [x, y] = pt(g.x - 1.15, g.y + 4.5, g.z); c.font = '500 17px Mitr, sans-serif'; c.textAlign = 'center';
-        const t = 'คำตอบ', m = c.measureText(t).width / 2 + 12; c.setLineDash([]); c.fillStyle = '#1b8a4c'; c.beginPath();
-        c.roundRect(x - m, y - 15, m * 2, 28, 14); c.fill(); c.fillStyle = '#ffffff'; c.fillText(t, x, y + 5); } }
+      if (b) { const g = b.g.position; mark(g.x - 1.15, g.y + 4.5, g.z); } }
+    if (opt().ans && L.tower && L.tower.on && !L.tower.lock) { const p = L.plates[L.tower.f].find(p => !p.bad); mark(p.x, p.y + .5, 0); }
   }
 
   // ── จดปัญหา ──
@@ -206,7 +229,7 @@ const Dev = !window.demo ? null : (() => {
   const top = t => `<div class="hd"><h2>${t}</h2><button class="no" data-do="close">ปิด</button></div>`,
     tx = s => s.replace(/\*(.+?)\*/g, '<u>$1</u>').replace(/\|/g, ' '),
     li = (a, b, ans) => `<li${ans ? ' class="a"' : ''}>${a}${b ? `<small>${b}</small>` : ''}</li>`, ul = l => `<ul>${l.join('')}</ul>`;
-  const texts = () => { const C = Content, Q = Content2, at = ['ลานหน้ากาก', 'บอส'];
+  const texts = () => { const C = Content, Q = Content2, R = Content3, at = ['ลานหน้ากาก', 'บอส'];
     open(top('โจทย์ทั้งหมด') + '<p>กรอบสีชมพูคือคำตอบ คำที่ขีดเส้นใต้คือคำสำคัญ</p><h3>ด่าน 1 ใบประกาศที่ไม่เหมาะสม</h3>' +
       C.types.map((t, i) => `<p><b>${t.ask}</b> ${t.full}</p>` + ul(C.bad[i].map((s, k) => li(tx(s), k < 2 ? 'กระดานข่าว' : 'บอส', 1)))).join('') +
       '<h3>ด่าน 1 ใบประกาศที่เหมาะสม</h3>' +
@@ -215,12 +238,18 @@ const Dev = !window.demo ? null : (() => {
       ul(Q.parts.map((p, i) => li(tx(p.text), `${i + 1} ${Q.steps[i]}${Q.order.ask[i] ? `<br>${Q.order.ask[i]}` : ''}`, i))) +
       Q.types.map((t, i) => `<h3>ด่าน 2 ${t.ask}</h3>` +
         Q.asks[i].map((p, k) => p.map((q, n) => `<p>${at[k]} ชุดที่ ${n + 1}</p>` +
-          ul([li(tx(q.a[1]), q.a[0], 1), ...q.no.map(([by, s, w]) => li(tx(s), `${by}: ${w}`))])).join('')).join('')).join(''),
+          ul([li(tx(q.a[1]), q.a[0], 1), ...q.no.map(([by, s, w]) => li(tx(s), `${by}: ${w}`))])).join('')).join('')).join('') +
+      '<h3>ด่าน 3 หอจดหมาย (กรอบสีชมพูคือใบปลอม)</h3>' +
+      R.tower.floors.map((f, i) => ul(f.sets.flatMap((s, k) => [li(tx(s.bad), `ชั้น ${i + 1} ชุดที่ ${k + 1} ${f.tag}: ${s.why}`, 1),
+        li(tx(s.ok), `ชั้น ${i + 1} ชุดที่ ${k + 1} ปลอดภัย`)]))).join('') +
+      R.types.map((t, i) => `<h3>ด่าน 3 ${t.ask}</h3>` + R.asks[i].map((p, k) => p.map((q, n) => `<p>${['คัดจดหมาย', 'บอส'][k]} ชุดที่ ${n + 1}</p>` +
+        ul([q.a, ...q.no].map(([c, by, s, w]) => li(tx(s), `${R.channels[c]} · ${by}${w ? `: ${w}` : ''}`, !w)))).join('')).join('')).join(''),
       1); };
   const FXN = { step: 'เดิน', jump: 'กระโดด', djump: 'กระโดดซ้ำ', glide: 'ร่อน', land: 'ลงพื้น', slash1: 'ฟาด 1', slash2: 'ฟาด 2', slash3: 'ฟาด 3',
     slam: 'กระแทกพื้น', charge: 'ชาร์จ', ready: 'ชาร์จเต็ม', shoot: 'ยิงดาว', roll: 'กลิ้ง', perfect: 'หลบพอดี', hurt: 'โดนตี', faint: 'หมดแรง',
     splash: 'ตกน้ำ', spawn: 'เกิดใหม่', hit: 'ตีโดน', star: 'เก็บดาว', gem: 'เก็บชิ้นส่วน', heal: 'ได้หัวใจ', bounce: 'เด้ง', checkpoint: 'จุดพัก', wind: 'ลม',
-    spike: 'หนามยื่น', gate: 'ประตูเปิด', bridge: 'สะพานขึ้น', quest: 'ภารกิจสำเร็จ', warn: 'เตือน', horn: 'โทรโข่ง', buzz: 'โฉบ', purify: 'หายคำสาป',
+    spike: 'หนามยื่น', gate: 'ประตูเปิด', bridge: 'สะพานขึ้น', quest: 'ภารกิจสำเร็จ', warn: 'เตือน', horn: 'โทรโข่ง', buzz: 'โฉบ', swing: 'เหวี่ยง',
+      pop: 'ฟองแตก', geyser: 'น้ำพุ', purify: 'หายคำสาป',
     press: 'กดปุ่มแดง', stamp: 'ประทับตรา', crumple: 'ขยำกระดาษ', right: 'ตอบถูก', wrong: 'ตอบผิด', spread: 'ถูกแชร์ต่อ', curse: 'โดนคำสาป', bars: 'กราฟขึ้น',
     wave: 'คลื่นบอส', drop: 'ดอกตูมตก', thud: 'ตกกระแทก', block: 'โล่กัน', shatter: 'เกราะแตก', stun: 'มึน', laugh: 'บอสหัวเราะ', king: 'บอสโดนตี',
     click: 'กดปุ่ม', talk: 'บทพูด', page: 'เปิดหน้า', locked: 'ยังล็อก', unlock: 'ปลดล็อก', fanfare: 'ฉลอง' };
@@ -230,28 +259,34 @@ const Dev = !window.demo ? null : (() => {
 
   // ── แผง ──
   const CHEAT = [['god', 'ไม่เสียหัวใจ'], ['one', 'ตีครั้งเดียว'], ['calm', 'ไม่มีศัตรู'], ['ans', 'เห็นคำตอบ']], SEE = [['box', 'กรอบชน']],
-    PACE = [[.4, 'ช้า'], [1, 'ปกติ'], [2, 'เร็ว 2 เท่า']];
+    PACE = [[.4, 'ช้า'], [1, 'ปกติ'], [2, 'x2'], [3, 'x3']], TABS = [['go', 'ไปที่ช่วง'], ['help', 'ตัวช่วย'], ['see', 'ตรวจ']];
   function draw() {
     const o = opt(),
       b = (name, act, press, cls) => `<button data-do="${act}"${press === undefined ? '' : ` aria-pressed="${!!press}"`}${cls ? ` class="${cls}"` : ''}>${name}</button>`,
       row = (h, l) => `<h4>${h}</h4><div>${l.join('')}</div>`;
     tag.hidden = false; panel.hidden = !!o.hide; document.body.classList.toggle('devopen', !o.hide);
-    panel.innerHTML = `<div class="hd">${b('จดปัญหา', 'report', undefined, 'y')}${b('ซ่อนแผง', 'hide')}${b('ออกจากโหมดนี้', 'exit')}</div>` + (
-      msg ? `<p${msg.kind ? ` class="${msg.kind}"` : ''}></p>` : '') +
-      [1, 2].map(lv => row(`ไปที่ ด่าน ${lv}`, SPOTS[lv].map((s, i) => b(s[0], `go:${lv}:${i}`)))).join('') +
-      row('ตัวช่วย', CHEAT.map(([k, n]) => b(n, 'opt:' + k, o[k]))) +
-      row('ความเร็ว', PACE.map(([v, n]) => b(n, 'pace:' + v, (o.pace || 1) === v))) +
-      row('ตรวจ',
-        [b(auto ? 'หยุดเล่นเอง' : 'ให้เกมเล่นเอง', 'auto', auto), ...SEE.map(([k, n]) => b(n, 'opt:' + k, o[k])), b('โจทย์ทั้งหมด', 'texts'),
-          b('เพลงและเสียง', 'music'), b('ลองเป็นเด็กใหม่', 'kid')]);
-    if (msg) panel.querySelector('p').textContent = msg.text; Boot.keep();
+    const tab = o.tab || 'go', lv = o.lv || LEVEL, line = (h, l) => `<div class="ln"><span>${h}</span>${l.join('')}</div>`,
+      hold = () => b(paused ? '▶ เล่นต่อ' : 'พัก', 'pause', paused), mine = () => b('ฉันเล่นต่อเอง', 'me', undefined, 'y');
+    // หัวแผงติดอยู่กับที่: ใครเล่น และความเร็ว อยู่บนสุดเสมอ ไม่ต้องเลื่อนหา
+    panel.innerHTML = `<div class="hd">${b('จดปัญหา', 'report', undefined, 'y')}${b('ซ่อนแผง', 'hide')}${b('ออกจากโหมดนี้', 'exit')}` +
+      (auto ? line('เกมเล่นเอง', [hold(), mine()]) : line('กดช่วงแล้วให้', [b('ฉันเล่น', 'self:0', !o.self), b('▶ เกมเล่นเอง', 'self:1', o.self)])) +
+      line('ความเร็ว', PACE.map(([v, n]) => b(n, 'pace:' + v, (o.pace || 1) === v))) +
+      `<div class="tb">${TABS.map(([k, n]) => b(n, 'tab:' + k, tab === k)).join('')}</div></div>` + (
+        msg ? `<p${msg.kind ? ` class="${msg.kind}"` : ''}></p>` : '') +
+      (tab === 'go' ? row('ด่าน', Object.keys(SPOTS).map(k => b(`ด่าน ${k}`, 'lv:' + k, +k === lv))) +
+        row(o.self ? 'ให้เกมเล่นเองตั้งแต่ช่วง' : 'ไปเล่นที่ช่วง', SPOTS[lv].map((s, i) => b(s[0], `go:${lv}:${i}`))) :
+        tab === 'help' ? row('ตัวช่วย', CHEAT.map(([k, n]) => b(n, 'opt:' + k, o[k]))) :
+          row('ตรวจ', [...SEE.map(([k, n]) => b(n, 'opt:' + k, o[k])), b('โจทย์ทั้งหมด', 'texts'), b('เพลงและเสียง', 'music'), b('ลองเป็นเด็กใหม่', 'kid')]));
+    if (msg) panel.querySelector('p').textContent = msg.text;
+    // แถบเล็กตอนซ่อนแผงระหว่างเกมเล่นเอง
+    bar.hidden = !(auto && o.hide); if (auto) bar.innerHTML = hold() + b(PACE.find(q => q[0] === (o.pace || 1))[1], 'faster') + mine(); Boot.keep();
   }
   const act = { close, copy, texts, music, report, go: (lv, i) => goTo(+lv, +i),
     opt(k) { const o = opt(); o[k] = !o[k]; if (k === 'calm' && o.calm && !ui.atTitle) noFoes(); draw(); }, pace(v) { opt().pace = D.tempo = +v; draw(); },
+    faster() { const k = PACE.findIndex(q => q[0] === (opt().pace || 1)); act.pace(PACE[(k + 1) % PACE.length][0]); },
+    self(v) { opt().self = !!+v; opt().tab = 'go'; draw(); }, tab(k) { opt().tab = k; panel.scrollTop = 0; draw(); }, lv(v) { opt().lv = +v; draw(); },
+    pause() { D.hold = paused = !paused; draw(); }, me() { stopAuto('ตาคุณเล่นแล้ว'); },
     hide() { opt().hide = true; draw(); },
-    auto() {
-      if (auto) stopAuto(); else { if (small()) opt().hide = true; Object.assign(Boot.dev, { auto: 1, at: null }); Save.erase(LEVEL);
-        Boot.go(`lv=${LEVEL}&new`); } },
     kid() { Boot.dev.box = {}; Boot.dev.opt = { hide: true }; Boot.dev.at = null; Boot.go('lv=1'); }, exit() { Boot.dev = null; Boot.go('lv=' + LEVEL); } };
   root.addEventListener('click',
     e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -267,6 +302,6 @@ const Dev = !window.demo ? null : (() => {
     if (o.one) { mons.forEach(m => { if (m.st !== 'pure') m.hp = Math.min(m.hp, 1); }); if (L.boss.phase === 'stun') L.boss.hp = Math.min(L.boss.hp, 1); }
     if ((shown += raw) > .25) { shown = 0; tag.textContent = `โหมดทดสอบ · ${Math.round(fps)} เฟรม · ${spot()}`; } paint(); };
   if (on()) { Boot.dev.opt = Boot.dev.opt || {}; D.tempo = opt().pace || 1; tag.textContent = 'โหมดทดสอบ'; D.tick = tick; arrive();
-    if (opt().calm && !ui.atTitle) noFoes(); const a = Boot.dev.auto; delete Boot.dev.auto; draw(); if (a && !ui.atTitle) startAuto(); }
+    if (opt().calm && !ui.atTitle) noFoes(); const a = Boot.dev.auto; delete Boot.dev.auto; draw(); if (a && !ui.atTitle) startAuto(a.i); }
   return { LOCK, hash, SPOTS, get auto() { return auto; }, get msg() { return msg; }, tick };
 })();

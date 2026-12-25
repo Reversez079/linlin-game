@@ -47,7 +47,7 @@ module.exports = ({ ready, settle, endTop }) => {
           const miss = Object.keys(Sound.log).filter(n => !Sound.FX[n]); r.sounds = !miss.length; if (miss.length) console.error(miss.join()); return r; }));
       await p.click('#endGo');
       o.endCards = (await p.locator('#cards').innerText()).includes('1300') && (await p.locator('#cards').innerText()).includes('บอกผู้ใหญ่ที่ไว้ใจ');
-      o.endFor2 = (await p.locator('#endH').innerText()).includes('ด่าน 2') && await p.locator('#nextLv').innerText() === 'เลือกด่าน' &&
+      o.endFor2 = (await p.locator('#endH').innerText()).includes('ด่าน 2') && await p.locator('#nextLv').innerText() === 'เล่นด่าน 3' &&
         await p.locator('#endHunt').isVisible();
       await p.reload(); await again(p); await p.click('#title [data-open=book]'); await p.locator('#tabs button').nth(2).click();
       const t = await p.locator('#page').innerText();
@@ -55,7 +55,7 @@ module.exports = ({ ready, settle, endTop }) => {
     },
     // เลือกด่าน: ด่านที่ยังไม่สร้างเปิดไม่ได้และไม่โหลดวน, จบด่าน 1 แล้วไปต่อได้, เซฟสองด่านไม่ปนกัน
     async levels2(p) {
-      const o = {}; let loads = 0; p.on('load', () => loads++); const at = p.url(); await p.goto('about:blank'); loads = 0; await p.goto(at + '#lv=3');
+      const o = {}; let loads = 0; p.on('load', () => loads++); const at = p.url(); await p.goto('about:blank'); loads = 0; await p.goto(at + '#lv=4');
       await ready(p); await p.waitForTimeout(600);
       o.unbuiltStays1 = await p.evaluate(() => LEVEL === 1 && !location.hash) && loads === 1 && await p.locator('#title').isVisible();
       await p.evaluate(() => { demo.ui.open(null); Save.pass(1, 'silver');
@@ -196,6 +196,18 @@ module.exports = ({ ready, settle, endTop }) => {
         quiet(1); set(K - 11); P.inv = 0; const x0 = P.x; b.wind = 1; run(50); o.windPushes = P.x < x0 - 1.5; b.wind = 4; run(200, () => P.hp < 5);
         o.caramelHurts = P.hp === 4; o.windWalk = act(1, 'wind', K - 9, () => { keys.add('r'); jumpWave(); }) === 5 && P.x > K - 10; quiet(0); set(K - 9);
         run(3); o.poolOnlyRound2 = !demo.scene.children.some(g => g.visible && Math.abs(g.position.x - K + 14.9) < .01 && g.position.y === Y);
+        // สลับร่าง: อ่านได้ไม่จำกัดเวลา ฟาดไม่ได้จนกว่าจะกดจำได้ ตัวจริงขยับในครั้งแรก หยุดตรงช่องเดิม ผิดครบ 2 ครั้งสลับช้าลง
+        const cards = () => L.bubbles.map(c => +c.g.position.x.toFixed(2)), real = () => L.bubbles.find(c => c.bad),
+          open = () => { quiet(b.round); set(K - 7.8); b.t = 0; run(200, () => demo.ui.talking || L.wave); Bot.read(); run(20); },
+          swap = () => { const x = real().g.position.x; Bot.tap('e'); let n = 0; run(900, () => { n++; return !L.wave.stage; });
+            return [real().g.position.x !== x, n]; };
+        open(); const x0c = cards(); run(900); press.add('a'); run(30); o.readFree = L.wave.stage === 'read' && !L.wave.lock && !L.bubbles.some(c => c.shut);
+        const [moved, n1] = swap(); o.swapMoves = moved && L.bubbles.every(c => c.shut); o.slotsKept = cards().sort().join() === x0c.sort().join();
+        for (let i = 0; i < 2; i++) { if (i) swap(); P.x = L.bubbles.find(c => !c.bad).g.position.x; run(30); Bot.tap('a'); run(200, () => demo.ui.talking);
+          Bot.read();
+          b.thick = 0; open(); }
+        o.slower = L.wrongN === 2 && swap()[1] > n1 * 1.3; P.x = real().g.position.x; run(30); Bot.tap('a'); run(200, () => demo.ui.talking); Bot.read();
+        o.swapStuns = b.phase === 'stun'; quiet(0); run(3);
         // มึนแล้วตีไม่ทัน: พลังที่ลดแล้วไม่คืน; ล้ม: กลับจุดพักก่อนบอส รอบเดิม
         b.phase = 'stun'; b.stun = 1; b.hp = 3; run(100); o.keepsDamage = b.phase === 'dodge' && b.hp === 3 && b.round === 0; b.round = 1; P.hp = 1;
         P.inv = 0; quiet(1); run(2); L.fire('wave'); set(K - 9); P.hp = 1; run(300, () => L.down > 0); run(120);
@@ -217,7 +229,9 @@ module.exports = ({ ready, settle, endTop }) => {
       o.fifty = N === 50; o.everyZone = await p.evaluate(() => Save.zones(2).length === 6);
       const pick = await p.evaluate(() => [Save.zones(2)[1].left[2], Save.zones(2)[4].left[1]]);
       await boot(p, own([...Array(N).keys()].map(i => pick.includes(i) ? 0 : 1).join(''))); await p.click('#title [data-open=levels]');
-      await p.click('[data-hunt="2"]'); o.twoZones = await p.locator('#huntZ button').count() === 2; await p.click('#huntZ button >> nth=1');
+      await p.click('[data-hunt="2"]'); o.twoZones = await p.locator('#huntZ button').count() === 2;
+      // หน้าแรกเปิดเป็นด่าน 3 แล้ว จึงโหลดหน้าใหม่เพื่อไปด่าน 2
+      await Promise.all([p.waitForEvent('load'), p.click('#huntZ button >> nth=1')]); await again(p);
       Object.assign(o,
         await p.evaluate(pick => {
           const { P, L, mons, W } = demo, { run } = Bot, r = {},

@@ -7,6 +7,17 @@ module.exports = ({ ready }) => {
   // เปิดโหมดโดยไม่ผ่านหน้าใส่รหัส ใช้เมื่อไม่ได้ทดสอบทางเข้า
   const open = async (p, extra = {}) => { await p.evaluate(x => { Boot.dev = { box: { 'linlin-trained': '1' }, opt: {}, ...x }; }, extra);
     await Promise.all([p.waitForEvent('load'), p.evaluate(() => { Boot.go('lv=1'); })]); await ready(p); };
+  // เลือกโหมด "เกมเล่นเอง" แล้วกดช่วงไหนก็เล่นต่อจากช่วงนั้นได้จนผ่านภารกิจ (บอส: จนจบรอบ)
+  const self = (lv, list) => async p => { const o = {}; await open(p); await p.click('[data-do="self:1"]');
+    for (const i of list) { if (!await p.locator(`[data-do="lv:${lv}"]`).isVisible()) await p.click('[data-do="tab:go"]');
+      await p.click(`[data-do="lv:${lv}"]`);
+      await jump(p, `[data-do="go:${lv}:${i}"]`);
+      const r = await p.evaluate(() => { const L = demo.L, q = L.q, n = L.boss.round, boss = L.quests[q].id === 'boss', begun = !!Dev.auto;
+        for (let k = 0; k < 14000 && Dev.auto && L.q === q && L.boss.round === n; k++) { demo.drive(1 / 30); demo.playCam(1 / 30); }
+        const ok = begun && (boss ? L.boss.round > n : L.q > q), m = Dev.msg.text; if (Dev.auto) document.querySelector('[data-do=me]').click();
+        return { ok: ok && !Dev.auto && !demo.drive, m }; });
+      o['ช่วง' + i] = r.ok; if (!r.ok) console.error(lv, i, r.m); }
+    return o; };
   const auto = lv => async p => {
     await open(p); await Promise.all([p.waitForEvent('load'), p.evaluate(lv => { Boot.dev.auto = 1; Boot.go(`lv=${lv}&new`); }, lv)]); await ready(p);
     const o = { starts: await p.evaluate(lv => LEVEL === lv && !!Dev.auto && !!demo.drive, lv) };
@@ -18,12 +29,14 @@ module.exports = ({ ready }) => {
   const spots = lv => async p => {
     const o = {}, bad = []; await open(p);
     const want = { 1: ['walk', 'field', 'machine', 'village', 'gate', 'boss', 'boss', 'boss', 'boss'],
-      2: ['meet', 'parts', 'order', 'river', 'masks', 'boss', 'boss', 'boss', 'boss'] };
-    for (let i = 0; i < 9; i++) { await jump(p, `[data-do="go:${lv}:${i}"]`);
+      2: ['meet', 'parts', 'order', 'river', 'masks', 'boss', 'boss', 'boss', 'boss'],
+      3: ['meet', 'bridge', 'mail', 'dive', 'sort', 'sort', 'rise', 'boss', 'boss', 'boss', 'boss'] }, n = want[lv].length;
+    for (let i = 0; i < n; i++) { await p.click(`[data-do="lv:${lv}"]`); await jump(p, `[data-do="go:${lv}:${i}"]`);
       const r = await p.evaluate(() => { Bot.run(20);
         const { L, P, ui } = demo, q = L.quests[L.q], r = { lv: LEVEL, q: q.id, round: L.boss.round, ground: P.ground, hp: P.hp }; if (ui.talking) Bot.read();
         return r; });
-      if (r.lv !== lv || r.q !== want[lv][i] || !r.ground || r.hp !== 5 || i > 4 && i < 8 && r.round !== i - 5) bad.push(`${lv}:${i} ${JSON.stringify(r)}`); }
+      if (r.lv !== lv || r.q !== want[lv][i] || !r.ground || r.hp !== 5 ||
+        i > n - 5 && i < n - 1 && r.round !== i - n + 4) bad.push(`${lv}:${i} ${JSON.stringify(r)}`); }
     o.all = !bad.length; if (bad.length) console.error(bad.join('\n')); return o;
   };
   return {
@@ -49,19 +62,23 @@ module.exports = ({ ready }) => {
       await p.evaluate(() => localStorage.setItem('linlin-dev-try', JSON.stringify({ n: 5, t: Date.now() - 61000 }))); await p.fill('#devBox input', 'ลอง');
       await Promise.all([p.waitForEvent('load'), p.keyboard.press('Enter')]); await ready(p);
       o.enters = await vis('#devPanel') && await p.evaluate(() => !Save.progress().passed.length);
-      await jump(p, '[data-do="go:2:8"]'); await p.evaluate(() => { Bot.run(90); Bot.read(); });
+      await p.click('[data-do="lv:2"]'); await jump(p, '[data-do="go:2:8"]'); await p.evaluate(() => { Bot.run(90); Bot.read(); });
       o.fakePass = await p.evaluate(() => demo.ui.screen === 'end' && Save.progress().medal[2] === 'gold');
       o.realSafe = await p.evaluate(() => JSON.parse(localStorage.getItem('linlin-progress')).passed.join() === '1' &&
         JSON.parse(localStorage.getItem('linlin-level2')).q === 2);
-      await jump(p, '[data-do=kid]');
+      await p.click('[data-do="tab:see"]'); await jump(p, '[data-do=kid]');
       o.newKid = await p.evaluate(() => LEVEL === 1 && !Save.trained() && !Save.progress().passed.length) && await vis('#title'); await p.click('#devTag');
       await jump(p, '[data-do=exit]'); o.exits = !await vis('#devTag') && await p.evaluate(() => Save.progress().medal[1] === 'silver' && window.name === '');
       return o;
     },
     // ข้ามไปได้ทุกช่วง ยืนบนพื้น และไปถึงภารกิจที่ถูกต้อง
-    devSpots1: spots(1), devSpots2: spots(2),
+    devSpots1: spots(1), devSpots2: spots(2), devSpots3: spots(3),
     async devTools(p) {
-      const o = {}; await open(p); await jump(p, '[data-do="go:2:4"]'); for (const k of ['god', 'ans', 'box']) await p.click(`[data-do="opt:${k}"]`);
+      const o = {}; await open(p);
+      const tab = k => p.click(`[data-do="tab:${k}"]`),
+        go = async (l, i) => { await tab('go'); await p.click(`[data-do="lv:${l}"]`); await jump(p, `[data-do="go:${l}:${i}"]`); };
+      await go(2, 4); await tab('help'); for (const k of ['god', 'ans']) await p.click(`[data-do="opt:${k}"]`); await tab('see');
+      await p.click('[data-do="opt:box"]');
       o.god = await p.evaluate(() => { demo.P.hp = 2; demo.tick(.016); return demo.P.hp === 5; });
       await p.evaluate(() => { Bot.read(); demo.keys.add('r'); Bot.run(50, () => demo.ui.talking); demo.keys.clear(); Bot.read(); Bot.run(30);
         if (demo.ui.talking) Bot.read(); Bot.run(30); demo.tick(.016); });
@@ -73,21 +90,24 @@ module.exports = ({ ready }) => {
       await p.waitForFunction(() => document.querySelector('#devBox .e').textContent); o.copies = true; await p.keyboard.press('Escape');
       o.closes = !await p.locator('#devBox').isVisible() && await p.evaluate(() => !demo.hold);
       await p.click('[data-do=texts]');
-      o.texts = await p.evaluate(() => document.querySelectorAll('#devBox li').length === 12 + 12 + 3 + 36 &&
-        document.querySelectorAll('#devBox li.a').length === 12 + 2 + 12);
+      o.texts = await p.evaluate(() => document.querySelectorAll('#devBox li').length === 12 + 12 + 3 + 36 + 12 + 30 &&
+        document.querySelectorAll('#devBox li.a').length === 12 + 2 + 12 + 6 + 10);
       await p.click('#devBox [data-do=close]'); await p.click('[data-do=music]'); await p.click('[data-song=boss]');
       o.song = await p.evaluate(() => demo.song === 'boss') &&
         await p.evaluate(() => [...document.querySelectorAll('[data-fx]')].every(b => b.textContent !== b.dataset.fx));
       await p.click('#devBox [data-do=close]'); o.songOff = await p.evaluate(() => demo.song === null);
-      await jump(p, '[data-do="go:1:5"]'); await p.click('[data-do="opt:one"]');
+      await go(1, 5); await tab('help'); await p.click('[data-do="opt:one"]');
       o.oneHit = await p.evaluate(() => { demo.L.boss.phase = 'stun'; demo.L.boss.hp = 5; demo.tick(.016); return demo.L.boss.hp === 1; });
-      await p.click('[data-do="opt:god"]'); await jump(p, '[data-do="go:1:3"]'); await p.click('[data-do="opt:calm"]');
-      o.calm = await p.evaluate(() => demo.mons.every(m => m.st === 'pure')); await jump(p, '[data-do="go:2:1"]');
-      o.keeps = await p.evaluate(() => Boot.dev.opt.calm && !Boot.dev.opt.god && demo.mons.every(m => m.st === 'pure')); await p.click('[data-do="pace:2"]');
-      o.pace = await p.evaluate(() => demo.tempo === 2); await p.click('[data-do=hide]');
+      await p.click('[data-do="opt:god"]'); await go(1, 3); await tab('help'); await p.click('[data-do="opt:calm"]');
+      o.calm = await p.evaluate(() => demo.mons.every(m => m.st === 'pure')); await go(2, 1);
+      o.keeps = await p.evaluate(() => Boot.dev.opt.calm && !Boot.dev.opt.god && demo.mons.every(m => m.st === 'pure')); await p.click('[data-do="pace:3"]');
+      o.pace = await p.evaluate(() => demo.tempo === 3); await p.click('[data-do=hide]');
       o.hides = !await p.locator('#devPanel').isVisible() && await p.locator('#devTag').isVisible(); return o;
     },
-    devAuto1: auto(1), devAuto2: auto(2),
+    devSelf1: self(1, [1, 2, 3, 4, 5, 7]), devSelf2: self(2, [1, 2, 3, 4, 5, 7]), devSelf3: self(3, [1, 2, 3, 4, 5]), devSelf3b: self(3, [6, 7, 8, 9]),
+    // แผง: ใครเล่นและความเร็วเห็นได้ทันทีไม่ต้องเลื่อน ทั้งคอมและมือถือ; ซ่อนแผงแล้วมีแถบเล็กไว้พักและเล่นต่อเอง
+    devPanelPc: panel, phoneDev: panel, uprightDev: panel,
+    devAuto1: auto(1), devAuto2: auto(2), devAuto3: auto(3),
     // จอจริงทีละเฟรม: เกมเล่นเองเดินหน้า และเปิดหน้าต่างแล้วโลกหยุด
     async realtimeDev(p) { const o = {}; await p.waitForFunction(() => window.STARTED);
       await Promise.all([p.waitForEvent('load'),
@@ -95,11 +115,27 @@ module.exports = ({ ready }) => {
       await p.waitForFunction(() => window.Dev || typeof Dev !== 'undefined'); await p.waitForFunction(() => demo.L.q > 0, null, { timeout: 40000 });
       o.plays = await p.evaluate(() => Dev.auto.t > 1); await p.click('#devTag'); await p.click('[data-do=report]');
       const t = await p.evaluate(() => Dev.auto.t); await p.waitForTimeout(500); o.stops = await p.evaluate(t => Dev.auto.t === t, t);
-      await p.click('#devBox [data-do=close]'); await p.waitForFunction(t => Dev.auto.t > t, t); await p.click('[data-do=auto]');
+      await p.click('#devBox [data-do=close]'); await p.waitForFunction(t => Dev.auto.t > t, t); await p.click('[data-do="pace:3"]');
+      const a = await p.evaluate(() => Dev.auto.t);
+      await p.waitForTimeout(700); o.fast = await p.evaluate(a => Dev.auto.t > a, a); await p.click('#devPanel [data-do=me]');
       o.off = await p.evaluate(() => !Dev.auto && !demo.drive); return o; },
     // ต่อแชทบนมือถือ: แชทเต็มเด้งขึ้นครู่หนึ่ง ไม่ทับบทพูดและหัวใจ และรับการฟาดเมื่อปล่อยปุ่มแล้วเท่านั้น
     async phoneChat(p) { return chat(p); }, async uprightChat(p) { return chat(p); }
   };
+  async function panel(p) { const o = {}; await open(p);
+    const top = s => p.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(), q = e.closest('#devPanel').getBoundingClientRect();
+      return r.top >= q.top && r.bottom <= q.bottom && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth &&
+        document.elementFromPoint(r.left + r.width / 2,
+        r.top + r.height / 2) === e; }, s);
+    o.top = await top('[data-do="self:1"]') && await top('[data-do="pace:3"]'); await p.click('[data-do="self:1"]'); await p.click('[data-do="lv:3"]');
+    await p.evaluate(() => { document.getElementById('devPanel').scrollTop = 999; });
+    o.sticky = await top('[data-do="self:1"]') && await top('[data-do="pace:3"]');
+    await jump(p, '[data-do="go:3:7"]'); if (await p.locator('#devPanel').isVisible()) await p.click('[data-do=hide]');
+    o.bar = await p.locator('#devBar').isVisible() && await p.evaluate(() => { const r = document.getElementById('devBar').getBoundingClientRect();
+      return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && LEVEL === 3 && !!Dev.auto; });
+    await p.click('#devBar [data-do=pause]'); o.pause = await p.evaluate(() => demo.hold); await p.click('#devBar [data-do=pause]');
+    await p.click('#devBar [data-do=faster]'); o.faster = await p.evaluate(() => !demo.hold && demo.tempo === 2); await p.click('#devBar [data-do=me]');
+    o.mine = await p.evaluate(() => !Dev.auto && !demo.drive && !demo.hold); return o; }
   async function chat(p) {
     const o = {};
     await p.evaluate(() => { sessionStorage.setItem('linlin-upright', 1); localStorage.setItem('linlin-last', 2); localStorage.setItem('linlin-trained', 1); });

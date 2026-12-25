@@ -552,7 +552,7 @@ const suites = {
       shut = () => p.evaluate(() => localStorage.clear());
     o.first = await vis('#new') && !await vis('#cont') && (await p.locator('#new').innerText()).startsWith('เริ่มเล่น');
     await p.click('#title [data-open=levels]');
-    o.allOpen = await p.locator('#lvs [data-new]').count() === 2 && await p.locator('#lvs li').count() === 3 &&
+    o.allOpen = await p.locator('#lvs [data-new]').count() === 3 && await p.locator('#lvs li').count() === 4 &&
       (await p.locator('#lvs li').first().innerText()).includes('เริ่มที่นี่');
     // เริ่มที่ด่าน 2 ครั้งแรก > ฝึกที่ลานฝึก > ไปด่าน 2 เอง โดยไม่ทิ้งเกมค้างไว้ที่ด่าน 1
     await p.click('#lvs [data-new="2"]'); o.asksTrain = await vis('#train'); await p.click('#trYes');
@@ -722,12 +722,13 @@ const suites = {
   }
 };
 const ready = p => p.waitForFunction('window.READY');
-Object.assign(suites, require('./level2.js')({ ready, settle, endTop }), require('./dev.js')({ ready }));
+Object.assign(suites, require('./level2.js')({ ready, settle, endTop }), require('./level3.js')({ ready, settle, endTop }), require('./dev.js')({ ready }));
 (async () => {
   const opt = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
   if (process.env.CHROME) opt.executablePath = process.env.CHROME;
   const b = await chromium.launch(opt), only = process.argv.slice(2); let bad = 0;
-  await Promise.all(Object.entries(suites).filter(([k]) => !only.length || only.includes(k)).map(async ([name, fn]) => {
+  // ทยอยรันพร้อมกันไม่เกินจำนวนคอร์+1 หน้า (เปิดพร้อมกันทั้งหมดแล้วเครื่องโหลดไม่ทัน)
+  const queue = Object.entries(suites).filter(([k]) => !only.length || only.includes(k)), one = async ([name, fn]) => {
     const c = await b.newContext(/^phone/.test(name) ? devices['Pixel 7 landscape'] :
       /^upright/.test(name) ? devices['Pixel 7'] :
         ['noZoom', 'zoomStuck', 'soundTouch'].includes(name) ? { viewport: { width: 1180, height: 682 }, hasTouch: true, isMobile: true } :
@@ -742,5 +743,6 @@ Object.assign(suites, require('./level2.js')({ ready, settle, endTop }), require
     const ok = !errs.length && Object.values(r).every(Boolean); if (!ok) bad++; // ชุดที่ผ่านพิมพ์แค่ชื่อ ชุดที่ไม่ผ่านพิมพ์เฉพาะข้อที่ผิด; FULL=1 พิมพ์ทั้งหมด
     const bad1 = Object.fromEntries(Object.entries(r).filter(([, v]) => !v));
     console.log(ok ? 'ผ่าน  ' : 'ไม่ผ่าน', name, ...(process.env.FULL ? [r, errs] : ok ? [] : [bad1, errs])); await c.close();
-  })); await b.close(); console.log(bad ? `ไม่ผ่าน ${bad} ชุด` : 'ผ่านทุกชุด'); process.exit(bad ? 1 : 0);
+  };
+  await Promise.all(Array.from({ length: require('os').cpus().length + 1 }, async () => { while (queue.length) await one(queue.shift()); })); await b.close(); console.log(bad ? `ไม่ผ่าน ${bad} ชุด` : 'ผ่านทุกชุด'); process.exit(bad ? 1 : 0);
 })();

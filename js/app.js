@@ -112,7 +112,7 @@
     if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) b.remove(); });
   const project = (x, y, z) => { const v = new T.Vector3(x, y, z).project(cam), b = $('stage');
     return [(v.x + 1) / 2 * b.clientWidth, (1 - v.y) / 2 * b.clientHeight]; };
-  const L = [0, makeLevel1, makeLevel2][LEVEL]({ scene, W, P, fx: fx0, mons, ui, topAt, keys, project }),
+  const L = [0, makeLevel1, makeLevel2, makeLevel3][LEVEL]({ scene, W, P, fx: fx0, mons, ui, topAt, keys, project }),
     pause = on => { if (L.over) return; Sound.play('click'); $('restart').hidden = !!(L.hunt || L.train); ui.open(on ? 'pause' : null); keys.clear();
       press.clear(); };
   /* เสียหัวใจ 1 ดวง (หัวใจเกราะรับแทนก่อน) ถ้าหมดให้กลับจุดพัก */
@@ -134,7 +134,8 @@
   /* จัดคิวไม่ให้แออัด: ศัตรูที่ยังสู้ได้ออกมาพร้อมกันไม่เกิน 2 ตัวต่อจอ (เห็ดหัวหน้านับเป็น 2 จึงสู้ตัวต่อตัว)
      ปกติออกมาก่อนเข้าจอ ถ้าคิวเต็มจะรอจนช่วยตัวก่อนหน้าเสร็จแล้วค่อยโผล่ */
   const cost = m => m.id === 'chief' ? 2 : 1; function roster() {
-    const E = Math.max(9, 5 * cam.aspect), live = mons.filter(m => !m.extra && m.st !== 'pure'); let n = 0;
+    const E = Math.max(9, 5 * cam.aspect), live = mons.filter(m => !m.extra && m.st !== 'pure' && m.id !== 'gift');
+    let n = 0; // กล่องปลอมวางอยู่ตลอด ไม่เข้าคิว
     for (const m of live) if (m.up) { if (Math.abs(m.x - cx) > E + 1.5 || Math.abs(P.y - m.y0) > 7) m.up = false; else n += cost(m); }
     for (const m of live.filter(m => !m.up && Math.abs(m.home - cx) < E &&
       Math.abs(P.y - m.y0) < 7).sort((a, b) => Math.abs(a.home - P.x) - Math.abs(b.home - P.x) ||
@@ -184,7 +185,7 @@
      เยลลี่หน้ากาก: ทำเป็นมิตร เผยหน้าจริง (เตือน) แล้วกระโดดทับจุดที่ผู้เล่นยืน ให้กลิ้งลอดใต้ตัว แล้วตีตอนมันแบน
      ลูกอมล่อใจ: ลอยห้อยหัวใจปลอม พอเข้าใกล้ทิ้งตัวกลิ้งไปตามพื้น ให้กระโดดข้าม แล้วตีตอนมึน
      หน้ากากจอมหลอก: ลอยสูง โฉบลงมาครั้งเดียว ให้กลิ้งหลบ แล้วตีตอนมึน (ซ้อมก่อนเจอหน้ากากโฉบของบอสรอบ 3) */
-  const HOP = .8, ROLL = 7, DIVE = .66, near2 = (m, d, gy) => Math.abs(d) < 7 && Math.abs(P.y - gy) < 3.4 && P.x > m.lo - 3.5 && P.x < m.hi + 3.5,
+  const HOP = .8, ROLL = 7, DIVE = .66, near2 = (m, d, gy) => !P.swim && Math.abs(d) < 7 && Math.abs(P.y - gy) < 3.4 && P.x > m.lo - 3.5 && P.x < m.hi + 3.5,
     set2 = (m, s, k) => { m.st = s; m.tm = k; };
   const reachTo = (m, gy, x) => { x = cl(x, m.lo - 2.6, m.hi + 2.6); if (topAt(x, m.y0) !== gy) x = cl(x, m.lo, m.hi);
     return Fly.move(World, gy, m.x, x, .75); };
@@ -231,11 +232,62 @@
         if (Math.abs(m.x - P.x) < .8 && m.alt < .6 && P.y - gy < 1.5) hurt(m.x); if (m.tm < 0) { set2(m, 'rest', 1.9); Sound.play('stun'); } }
       else if (m.st === 'rest') dizzy(m, gy, t, dt, .8);
       else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .5)); m.left = 0; }
+    },
+    /* ศัตรูด่าน 3
+       ปลาคันเบ็ด: เหวี่ยงจดหมายล่อออกไปข้างหน้าครั้งเดียว โดนเฉพาะขาออก ให้กลิ้งลอดหรือกระโดดข้าม แล้วตีตอนสายพัน
+       ปูซองจดหมาย: ปิดซองอยู่ตีไม่เข้า พุ่งมาหนีบ ให้กระโดดข้าม แล้วตีตอนซองเปิด (ดาวทะลุซองได้)
+       กล่องรางวัลปลอม: อยู่นิ่งเหมือนกล่องของขวัญ เข้าใกล้แล้วสั่นเตือนครู่หนึ่งก่อนงับ ยิงดาวจากไกลปลอดภัย */
+    angler(m, dt, t, d, gy) {
+      const sees = m.awake = near2(m, d, gy) && (m.awake || P.ground), L0 = m.cast || (m.cast = lure(m)); L0.g.visible = m.st === 'attack' && m.root.visible;
+      m.lure.visible = !['attack', 'rest'].includes(m.st);
+      if (m.st !== 'attack') m.alt += ((['rest', 'hurt'].includes(m.st) ? -.3 : .35) - m.alt) * Math.min(1, dt * 7);
+      if (m.st === 'idle') { stroll(m, dt, d, sees, 1.5, 3);
+        if (sees && m.tm < 0 && Math.abs(d) < 4.9 && ready()) { set2(m, 'warn', WARN); fx.warn(m.x, gy); } }
+      else if (m.st === 'warn') { if (m.tm < 0) { m.dir = d > 0 ? -1 : 1; m.from = m.x; set2(m, 'attack', CAST); Sound.play('swing'); } }
+      else if (m.st === 'attack') {
+        const k = cl(1 - m.tm / CAST, 0, 1), out = Math.min(1, k / .62), x = m.x + m.dir * (.5 + 5.6 * (k < .62 ? out : 1 - (k - .62) / .38)),
+          y = gy + .95 + (1 - out) * 1.2 + (k > .62 ? .5 : 0);
+        L0.set(m.x + m.dir * .45, gy + m.alt + 1.9, x, y, t); if (k < .62 && k > .04 && Math.abs(x - P.x) < .6 && P.y - gy < 1.35) hurt(x);
+        if (m.tm < 0) { set2(m, 'rest', 1.9); Sound.play('stun'); } }
+      else if (m.st === 'rest') dizzy(m, gy, t, dt, .8);
+      else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .5)); m.left = 0; }
+    },
+    crab(m, dt, t, d, gy) {
+      const sees = m.awake = near2(m, d, gy) && (m.awake || P.ground);
+      if (m.st === 'idle') { stroll(m, dt, d, sees, 1.7, 3);
+        if (sees && m.tm < 0 && Math.abs(d) < 5.4 && ready()) { set2(m, 'warn', WARN); fx.warn(m.x, gy); } }
+      else if (m.st === 'warn') {
+        if (m.tm < 0) { m.dir = d > 0 ? -1 : 1; m.from = m.x; m.goal = reachTo(m, gy, m.x + m.dir * 7.5); // ไม่พุ่งเข้าไปในทางดำน้ำ
+          if (m.x > World.AT.pop && m.goal < World.AT.pop + .5) m.goal = World.AT.pop + .5; m.dur = Math.max(.3, Math.abs(m.goal - m.x) / ROLL);
+          set2(m, 'attack', m.dur); Sound.play('roll'); } }
+      else if (m.st === 'attack') { const k = cl(1 - m.tm / m.dur, 0, 1); m.x = m.from + (m.goal - m.from) * k;
+        if (Math.abs(m.x - P.x) < .8 && P.y - gy < .85 && k > .06) hurt(m.x);
+        if (m.tm < 0) { set2(m, 'rest', 2); Sound.play('stun'); } }
+      else if (m.st === 'rest') dizzy(m, gy, t, dt, .8);
+      else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .5)); m.left = 0; }
+    },
+    gift(m, dt, t, d, gy) { const far = Math.abs(d), on = Math.abs(P.y - gy) < 1.4; m.up = true;
+      if (m.st === 'idle') { m.dir = d > 0 ? -1 : 1; if (m.tm < 0 && far < 1.7 && on) { set2(m, 'warn', .5); fx.warn(m.x, gy); } }
+      else if (m.st === 'warn') { if (m.tm < 0) { set2(m, 'attack', .35); Sound.play('block'); if (far < 1.75 && on) hurt(m.x); } }
+      else if (m.st === 'attack') { if (m.tm < 0) { set2(m, 'rest', 2.1); Sound.play('stun'); } }
+      else if (m.st === 'rest') dizzy(m, gy, t, dt, 1.2);
+      else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .8)); m.left = 0; }
     }
   };
-  // โล่ของเห็ดหัวหน้ากันการฟาดจากด้านหน้า ยกเว้นตอนเหนื่อย; ดาวทะลุโล่ได้
-  const guarded = m => m.id === 'chief' && m.st !== 'rest' && m.st !== 'hurt' && (P.x - m.x) * m.dir > 0; let guardT = 0;
-  L.clear = () => { clearWaves(); mons.forEach(m => { if (m.st !== 'pure') Object.assign(m, { st: 'idle', tm: 1, x: m.home, alt: 0, up: false }); }); };
+  // จดหมายล่อของปลาคันเบ็ดกับสายเบ็ด
+  const CAST = .95,
+    lure = () => { const g = G(scene), e = Cast.envelope(g, .75, 0, 0, 0), ln = Clay.put(g, new T.CylinderGeometry(.02, .02, 1, 6), '#ffffff', 0, 0, 0);
+      ln.castShadow = false;
+    Clay.tube(e, [[0, -.25, .1], [0, -.6, .1], [-.2, -.82, .1], [-.45, -.7, .1], [-.46, -.45, .1]], .07, '#ffc02e');
+    Clay.glow(e, 1.8, '#ffe066', 0, 0, -.2, .5);
+    return { g,
+      set(x0, y0, x, y, t) { e.position.set(x, y, .15); e.rotation.z = S(t * 20) * .25; const dx = x - x0, dy = y - y0;
+        ln.position.set(x0 + dx / 2, y0 + dy / 2, .1);
+      ln.scale.y = Math.hypot(dx, dy); ln.rotation.z = Math.atan2(dy, dx) - Math.PI / 2; } }; };
+  // โล่ของเห็ดหัวหน้ากันการฟาดจากด้านหน้า ยกเว้นตอนเหนื่อย; ปูปิดซองกันทุกด้าน; ดาวทะลุโล่ได้
+  const guarded = m => m.st !== 'rest' && m.st !== 'hurt' && (m.id === 'crab' || m.id === 'chief' && (P.x - m.x) * m.dir > 0); let guardT = 0;
+  L.clear = () => { clearWaves();
+    mons.forEach(m => { if (m.cast) m.cast.g.visible = false; if (m.st !== 'pure') Object.assign(m, { st: 'idle', tm: 1, x: m.home, alt: 0, up: false }); }); };
   /* ข้างเนิน: ตรวจทุกเฟรมว่าตัวเกยเนินที่สูงกว่าเท้าไหม (ไม่ใช่แค่ตอนเริ่มแตะ ไม่งั้นเกยมุมแล้วเดินทะลุตกแมพ)
      เท้าใกล้ขอบบน = ดันขึ้นไปยืน; นอกนั้นดันออกมาข้างผนัง BODY = ระยะจากกลางตัวถึงผนัง */
   const BODY = .6, TOP = 1.5,
@@ -247,10 +299,17 @@
     if (P.vy <= 0 && h - P.y < .6 && dir === s && P.hurt <= 0) { P.x = left ? Math.max(P.x, a + .05) : Math.min(P.x, b - .05); P.y = h; P.vy = 0; return h; }
     P.x = left ? a - .15 - BODY : b + .15 + BODY; if (P.vx * s > 0) P.vx = 0; } return oy; };
   const inWater = x => World.gaps.some(([a, b, h = 0]) => x > a - 1 && x < b + 1 && World.base(P.y, P.x) === h);
+  /* ดำน้ำในฟอง (ด่าน 3): กดกระโดดค้าง = ลอยขึ้น ปล่อย = จมลงช้า ๆ ท่าอื่นใช้ไม่ได้จนกว่าฟองจะแตก; P.sv = ความเร็วขึ้นลงในน้ำ */
+  const swim = (dt, dir) => { const up = keys.has('j') && P.hurt <= 0; P.sv += cl((up ? 3.9 : -3.1) - P.sv, -dt * 18, dt * 16); P.vy = P.sv; P.jumps = 2;
+    P.gl = false;
+    P.vx += cl((P.hurt > 0 ? P.vx : dir * 4.5) - P.vx, -dt * 16, dt * 16); };
   function step(dt, t) {
     if (stop > 0) { stop -= dt; fx.update(dt * .3); return; }
     // ระหว่างบทพูดหรือตอนล้ม ผู้เล่นหยุดและศัตรูไม่โจมตี
     const busy = !!ui.screen || ui.talking || L.down > 0; if (busy) { press.clear(); keys.clear(); P.hold = 0; P.charging = false; }
+    { const s = !!World.swimAt && World.swimAt(P.x, P.y, P.vy);
+      if (s !== !!P.swim) { P.swim = s; P.sv = s ? Math.max(-3, P.vy * .4) : 0; P.dodge = P.atk = P.shoot = 0; if (L.swim) L.swim(s); }
+      if (s) { press.delete('a'); press.delete('d'); press.delete('j'); keys.delete('a'); } }
     if (press.has('e')) L.use = true; W.movePads(dt); { const q = World.pads[P.on]; if (q && q.dx) P.x += q.dx; if (q && q.dy) P.y += q.dy; } P.on = -1;
     guardT -= dt;
     const dir = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0);
@@ -285,8 +344,9 @@
     if (P.ground) P.gt = 1.3; P.gl = !!wd || keys.has('j') && P.vy < 0 && !P.ground && P.jumps >= 2 && P.gt > 0; if (P.gl && !wd) P.gt -= dt;
     if (!keys.has('j') && P.vy > 4 && P.jumps && !P.bounced) P.vy = 4; if (P.vy < 0) P.bounced = false; if (P.dodge <= 0 && !wd) P.vy -= (P.gl ? 5 : 24) * dt;
     P.vy = Math.max(P.vy, P.gl ? -1.6 : -15);
-    const ox = P.x; let oy = P.y; const was = P.ground, fv = P.vy; P.x = cl(P.x + P.vx * dt, World.minX, World.maxX); L.walls(ox); oy = cliff(ox, oy, dir);
-    P.y += P.vy * dt; P.ground = false; const g = topAt(P.x);
+    if (P.swim) swim(dt, dir); const ox = P.x; let oy = P.y; const was = P.ground, fv = P.vy; P.x = cl(P.x + P.vx * dt, World.minX, World.maxX); L.walls(ox);
+    oy = cliff(ox, oy, dir);
+    P.y += P.vy * dt; P.ground = false; if (P.swim) World.fit(P, ox, dir); const g = topAt(P.x);
     if (P.vy <= 0 && P.y <= g && oy >= g - .35) { P.y = g; P.vy = 0; P.ground = true;
       if ([-1.3, 1.3].every(d => topAt(P.x + d) > -9)) { P.safe = P.x; P.safeY = g; } }
     if (P.ground && P.y <= g + .01 &&
@@ -315,7 +375,8 @@
       b.dead = true; stop = .09; g.hit(3, true); }
     const reach = P.kind === 3 ? 2.4 : P.kind === 1 ? 1.9 : 1.8; if (!busy) roster();
     for (const m of mons) { const d = m.x - P.x, gy = topAt(m.x, m.y0);
-      if (!(m.root.visible = m.sh.visible = Math.abs(d) < 18 && Math.abs(P.y - m.y0) < 9 && !!(m.up || m.extra || m.st === 'pure'))) continue;
+      if (!(m.root.visible = m.sh.visible = Math.abs(d) < 18 && Math.abs(P.y - m.y0) < 9 &&
+        !!(m.up || m.id === 'gift' || m.extra || m.st === 'pure'))) continue;
       if (!m.extra) { m.pop = Math.min(1, (m.pop === undefined ? 1 : m.pop) + dt * 4);
         { const s = .2 + .8 * m.pop; if (m.id !== 'jelly' || m.pop < 1 || m.st === 'pure') m.root.scale.setScalar(s); }
         m.z += ((m.st === 'pure' ? -1.75 : 0) - m.z) * Math.min(1, dt * 3); }
@@ -325,7 +386,7 @@
         m.st !== 'pure') {
         hit.add(m);
         if (guarded(m)) { fx0.djump(m.x + m.dir * .9, gy + .8); Sound.play('block'); P.vx = m.dir * 6;
-          if (guardT <= 0) { ui.toast(Content.guard); guardT = 3; } } else calm(m, P.kind === 3 ? 2 : 1, P.kind === 3); }
+          if (guardT <= 0) { ui.toast(Lv.guard || Content.guard); guardT = 3; } } else calm(m, P.kind === 3 ? 2 : 1, P.kind === 3); }
       for (const b of fx.balls) if (!b.dead && m.st !== 'pure' && Math.abs(b.x - m.x) < .9 && Math.abs(b.y - gy - .6 - up) < 1.8) { b.dead = true;
         calm(m, 3, true); }
       (BRAIN[m.id] || mind)(m, dt, t, d, gy); m.x = air(m, m.x); if (m.st === 'pure') m.alt += (0 - m.alt) * Math.min(1, dt * 5);
@@ -346,7 +407,8 @@
     hero.root.visible = !(P.inv > .47 && P.hurt <= 0 && P.dodge <= 0 && Math.floor(t * 14) % 2);
     let sy = topAt(P.x); World.pads.forEach(q => { if (!q.off && Math.abs(P.x - q[0]) < q[2] && P.y >= q[1] - .05) sy = Math.max(sy, q[1]); });
     hs.position.set(P.x, sy + .025, .05); hs.scale.setScalar(1.35 - Math.min(.8, (P.y - sy) * .15));
-    const low2 = L.quiet(), ax = P.x + P.face * (low2 ? -1.2 : 1.1), ay = P.y + (low2 ? 1.25 : 2.1) + S(t * 3) * .12;
+    const low2 = L.quiet(), [ax, ay] = L.guide ? [L.guide[0], L.guide[1] + S(t * 3) * .1] :
+      [P.x + P.face * (low2 ? -1.2 : 1.1), P.y + (low2 ? 1.25 : 2.1) + S(t * 3) * .12]; // L.guide = จุดที่ให้ภูตแสงบินไปชี้
     fairy.root.position.x += (ax - fairy.root.position.x) * dt * 4; fairy.root.position.y += (ay - fairy.root.position.y) * dt * 4;
     { const f = fairy.root.position, over = World.pads.some(q => Math.abs(f.x - q[0]) < q[2] * 1.15 + .5 && f.y > q[1] - 1.4 && f.y < q[1] + .6);
       f.z += ((over ? 2.1 : .5) - f.z) * Math.min(1, dt * 9); }

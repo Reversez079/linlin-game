@@ -21,7 +21,8 @@ const Bot2 = !window.demo ? null : (() => {
       i => { steer(q[0], .15); if (i === 20) keys.delete('j'); if (i === 21 && Math.abs(q[0] - P.x) > 1.4) { press.add('j'); keys.add('j'); }
         return i > 4 && P.ground; }));
     keys.clear(); return ok && (id < 0 || P.on === id); };
-  const pickCard = function* (bad) { if (ui.talking) { yield* read(); yield* run(5); } const b = L.bubbles.find(b => b.on && b.bad === bad);
+  const follow = function* () { if (!L.wave || !L.wave.stage) return; press.add('e'); need((yield* run(900, () => L.wave && !L.wave.stage)), 'สลับร่างเสร็จ'); };
+  const pickCard = function* (bad) { if (ui.talking) { yield* read(); yield* run(5); } yield* follow(); const b = L.bubbles.find(b => b.on && b.bad === bad);
     need(b, 'หาตัวละคร'); need((yield* walk(b.g.position.x, { fight: false })), 'เดินไปหาตัวละคร'); yield* run(20); yield* tap('a');
     need((yield* run(200, () => ui.talking)), 'ฟาดปุ่มแล้วมีคำอธิบาย'); };
   const rescue = function* () { need((yield* run(200, () => L.crowd.some(m => m.st !== 'pure'))), 'ชาวเมืองโดนหลอก');
@@ -84,6 +85,6 @@ const Bot2 = !window.demo ? null : (() => {
     *boss() { for (let k = 0; L.boss.round < 3; k++) { need(k < 9, 'ชนะบอส'); yield* parts.dodge(); yield* parts.stun(); }
       need((yield* run(400, () => ui.talking)), 'บอสหายคำสาป'); yield* read(); need(ui.screen === 'end', 'หน้าสรุป'); }
   };
-  const gen = { save, bounce, leap, pickCard, rescue };
+  const gen = { save, bounce, leap, follow, pickCard, rescue };
   return { ...Bot.sync(gen), parts: Bot.sync(parts), gen: { ...gen, parts }, order: Object.keys(parts).filter(k => !['dodge', 'stun'].includes(k)) };
 })();

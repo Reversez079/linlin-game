@@ -16,13 +16,15 @@
 | js/world3d.js | `World1` พื้น แท่น ฉาก ตำแหน่งศัตรู; `pads` ชนิด `move` (เลื่อน) `lift` (ขึ้นลง) `cloud` (เมฆนิ่ง) `leaf` (ยุบหลังเหยียบ), `beds` หนาม, `winds` ลำลม ขยับโดย `W.movePads(dt)` |
 | js/content.js | ข้อความทั้งหมดของด่าน 1 (ใบประกาศ บทพูด เป้าหมาย การ์ด สมุดความรู้) แก้ที่นี่ที่เดียว แล้วปรับ `docs/bubble-texts.md` ให้ตรงกัน |
 | js/world2.js, js/content2.js, js/level2.js | ฉาก (`World2`) ข้อความ (`Content2`) และภารกิจ (`makeLevel2`) ของด่าน 2; ด่านใหม่ทำ 3 ไฟล์แบบเดียวกัน แล้วเพิ่มใน `Save.worlds` `Save.texts` และรายการด่านใน app.js |
+| js/world3.js, js/content3.js, js/level3.js | ด่าน 3 แบบเดียวกัน (`World3` `Content3` `makeLevel3`); โหมดดำน้ำอยู่ที่ `swim()` ใน app.js กับ `swimAt` `fit` ใน world3.js |
 | js/ui.js | `makeUI()` หน้าจอ HTML: หัวใจ เป้าหมาย บทพูด กล่องคำอธิบายกลางจอ (`explain`) โจทย์กลางจอ (`ask`) และแถบโจทย์ด้านบน (`banner`) แถบบอส เมนู สมุดความรู้ เลือกด่าน ตั้งค่า สรุปผล; `trail` จำทางที่เปิดมาให้ปุ่ม "กลับ" |
 | js/sound.js | `Sound.play(ชื่อ)` เอฟเฟกต์สังเคราะห์สดด้วย Web Audio; `Sound.music(ชื่อ)` เล่นเพลงที่อัดไว้ โหลดทีละเพลงและวนไม่มีรอยต่อ; `Sound.wrap(fx)` ใส่เสียงให้ VFX ของการเล่น ส่วน level1.js ใช้ VFX เปล่าแล้วเรียกเสียงเอง |
-| tools/music.js, js/tunes/ | โน้ตเพลงทั้ง 7 เพลง แนว "กล่องดนตรีในฝัน" (ผู้ใช้เลือก) แต่งเองทั้งหมด; แก้แล้วรัน `node tools/make-music.js ชื่อเพลง` เพื่ออัดเป็น MP3 ใน js/tunes/ (ห้ามแก้ไฟล์ใน tunes ด้วยมือ) |
+| tools/music.js, js/tunes/ | โน้ตเพลงทั้ง 8 เพลง แนว "กล่องดนตรีในฝัน" (ผู้ใช้เลือก) แต่งเองทั้งหมด; แก้แล้วรัน `node tools/make-music.js ชื่อเพลง` เพื่ออัดเป็น MP3 ใน js/tunes/ (ห้ามแก้ไฟล์ใน tunes ด้วยมือ) |
 | js/level1.js | `makeLevel1()` ลำดับภารกิจ (`quests`) ใบประกาศ บทลงโทษ บอส จุดพัก บันทึก (localStorage: `linlin-level1` เกมที่เล่นค้าง, `linlin-progress` ด่านที่ผ่านและเหรียญ, `linlin-sound` เสียง) |
 | js/app.js | การควบคุม (คีย์บอร์ดและปุ่มบนจอ) ฟิสิกส์ การต่อสู้ กล้อง หน้าดูตัวละคร/VFX; `window.demo` ไว้ทดสอบ |
-| js/bot.js, js/bot2.js | บอตเล่นทั้งด่านผ่านปุ่ม เขียนเป็น generator: `Bot.x()` เดินรวดเดียวในชุดทดสอบ, `Bot.gen.x()` เล่นให้ดูทีละเฟรมในโหมดทดสอบ; `node tests/play.js fullRun` เลือกรันเฉพาะชุดได้ |
-| js/dev.js, tests/dev.js | โหมดทดสอบสำหรับผู้พัฒนา (ดูหัวข้อด้านล่าง) และชุดทดสอบ `devLock devSpots1 devSpots2 devTools devAuto1 devAuto2 realtimeDev phoneChat uprightChat` |
+| js/bot.js, js/bot2.js, js/bot3.js | บอตเล่นทั้งด่านผ่านปุ่ม เขียนเป็น generator: `Bot.x()` เดินรวดเดียวในชุดทดสอบ, `Bot.gen.x()` เล่นให้ดูทีละเฟรมในโหมดทดสอบ; `node tests/play.js fullRun` เลือกรันเฉพาะชุดได้ |
+| js/dev.js, tests/dev.js | โหมดทดสอบสำหรับผู้พัฒนา (ดูหัวข้อด้านล่าง) และชุดทดสอบ `devLock devSpots1-3 devSelf1 devSelf2 devSelf3 devSelf3b devPanelPc phoneDev uprightDev devTools devAuto1-3 realtimeDev phoneChat uprightChat` |
+| tests/level3.js | ชุดทดสอบด่าน 3 (`full3 levels3 floors3 foes3 swim3 wrong3 boss3 stars3 extras3 desktop3 phone3 upright3`); play.js ทยอยรันพร้อมกันไม่เกินจำนวนคอร์+1 หน้า |
 | tests/level2.js | ชุดทดสอบด่าน 2 (`full2 levels2 floors2 foes2 wrong2 boss2 stars2 extras2 desktop2 phone2 upright2`); `starsClear` ใน play.js ตรวจว่าดาวของทุกด่านไม่ซ้อนแท่น |
 
 ผนังข้างเนินตรวจทุกเฟรมด้วย `cliff()` ใน app.js (เคยมีบัคเกยมุมแล้วทะลุตกแมพ; ชุดทดสอบ `corners`) และหักหัวใจเฉพาะตกในน้ำจริง (`World1.gaps`)
@@ -30,5 +32,6 @@
 
 ## โหมดทดสอบสำหรับผู้พัฒนา (js/dev.js)
 - เข้าทาง: ตั้งค่า > แตะเลขรุ่นล่างสุด 7 ครั้ง > ใส่รหัส (ผิด 5 ครั้งรอ 1 นาที); **ห้ามเขียนรหัสจริงลง repo, ชุดทดสอบ, เอกสาร หรือ commit** เพราะ repo เป็นสาธารณะ ในโค้ดมีเฉพาะค่าแฮช เปลี่ยนด้วย `node tools/dev-code.js รหัสใหม่` แล้ว build ใหม่
-- มี: ไปช่วงไหนก็ได้ของทุกด่าน (`SPOTS`), ตัวช่วย, ความเร็ว, เกมเล่นเอง, กรอบชน, อ่านโจทย์ทั้งหมด, ฟังเพลงและเสียง, ลองเป็นเด็กใหม่, จดปัญหา (คัดลอกข้อมูลมาวางในแชท)
-- ข้อมูลอยู่ในกล่องแยก `Boot.dev.box` ไม่ปนกับดาวและเหรียญจริง และหายเมื่อปิดแท็บ; ด่านใหม่ต้องเพิ่มใน `SPOTS`, `texts()` และบอต; ออกรุ่นใหม่ให้แก้ `VERSION`
+- หัวแผงติดอยู่บนสุด: เลือก `ฉันเล่น` / `เกมเล่นเอง` แล้วกดช่วงไหนก็ได้ (`SPOTS`; บอตเริ่มจากท่าใน `SELF`), ความเร็วถึง x3; ซ่อนแผงแล้วมีแถบเล็ก `#devBar` ไว้พัก เปลี่ยนความเร็ว และรับช่วงเล่นต่อ
+- แท็บ: ไปที่ช่วง, ตัวช่วย, ตรวจ; กรอบชน, อ่านโจทย์ทั้งหมด, ฟังเพลงและเสียง, ลองเป็นเด็กใหม่, จดปัญหา (คัดลอกข้อมูลมาวางในแชท)
+- ข้อมูลอยู่ในกล่องแยก `Boot.dev.box` ไม่ปนกับดาวและเหรียญจริง และหายเมื่อปิดแท็บ; ด่านใหม่ต้องเพิ่มใน `SPOTS`, `SELF`, `texts()` และบอต; ออกรุ่นใหม่ให้แก้ `VERSION`

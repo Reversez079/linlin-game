@@ -22,8 +22,9 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   const mom = folk('#ffd9ea', 'bow', 0, npcX.mom, 0, -.95, 1.35), kid = folk('#fffaf4', 'cap', 0, K0 + 2.4, PEAK, -2, .95);
 
   // ── คำพูด 3 ใบ: ตัวละครใส่หน้ากากยืนอยู่ใต้ใบ มีปุ่มแดงให้ฟาด (ใช้ทั้งเรียงแชท ลานหน้ากาก และบอส) ──
-  const XP = TX.explain, EDGE = { '': '#cdbcf0', near: '#ffb400', ok: '#2fbf66', stamp: '#ff3b4e' }, plain = s => s.replace(/\*/g, '').replace(/\|/g, ' ');
-  let wave = null, maskN = -1, wrongN = 0, spread = 0; // wave = { type, part, then, lock } หรือ { order, n }
+  const GL = TX.goal, XP = TX.explain, EDGE = { '': '#cdbcf0', near: '#ffb400', ok: '#2fbf66', stamp: '#ff3b4e' },
+    plain = s => s.replace(/\*/g, '').replace(/\|/g, ' ');
+  let wave = null, maskN = -1, wrongN = 0, spread = 0; // wave = { type, part, then, lock, stage } หรือ { order, n }; stage = ช่วงสลับร่างของบอส
   const cols = ['#ffe3b8', '#cdeeff', '#e6d8ff'], bubbles = [0, 1, 2].map(i => {
     const g = G(scene), b = { i, g, on: false, st: '', pop: 0, hot: 0, fade: 1, shake: 0, gone: 0 }; g.visible = false;
     const pole = G(g);
@@ -35,9 +36,11 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     b.who.forEach(f => { scene.remove(f.root); g.add(f.root); f.root.position.set(0, 0, -.75); });
     b.btns = [TX.open, TX.order.btn].map(s => W.button(g, 2.3, 1.98, s)); b.btn = b.btns[0]; b.card = G(g, 0, 3.42, 0);
     b.m = W.board(b.card, 3.5, 2.3, 0, 0, .05, (c, w, h) => {
-      const ord = wave && wave.order, H2 = h - 40, col = EDGE[b.st]; c.fillStyle = col; c.beginPath(); c.roundRect(4, 4, w - 8, H2 - 8, 60); c.fill();
+      const ord = wave && wave.order, H2 = h - 40, col = EDGE[b.st]; c.fillStyle = b.shut ? '#a48bff' : col; c.beginPath();
+      c.roundRect(4, 4, w - 8, H2 - 8, 60); c.fill();
       if (!ord) { c.beginPath(); c.moveTo(w / 2 - 44, H2 - 12); c.lineTo(w / 2, h - 4); c.lineTo(w / 2 + 44, H2 - 12); c.fill(); }
-      c.fillStyle = b.st === 'ok' ? '#edfff3' : '#ffffff'; c.beginPath(); c.roundRect(18, 18, w - 36, H2 - 36, 48); c.fill();
+      c.fillStyle = b.shut ? '#efe6ff' : b.st === 'ok' ? '#edfff3' : '#ffffff'; c.beginPath(); c.roundRect(18, 18, w - 36, H2 - 36, 48); c.fill();
+      if (b.shut) { W.txt(c, '?', w / 2, H2 / 2 + 14, 270, '#7a4fd0'); return; }
       const head = ord ? 0 : 118;
       if (!ord) { c.textAlign = 'center'; W.txt(c, b.by || '', w / 2, 80, 58, '#7a4fd0'); c.fillStyle = '#e6dcf5'; c.fillRect(60, 122, w - 120, 5); }
       const ls = (b.text || '').split('|'); c.font = '500 74px Mitr, sans-serif'; let px = Math.min(74, (H2 - head - 50) / ls.length / 1.24);
@@ -53,11 +56,11 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     });
     b.set = s => { if (b.st !== s) { b.st = s; b.m.draw(); } b.btn.set(s === 'near'); };
     targets.push(b.tg = { solo: true, r: 1.85, get x() { return g.position.x; }, get y() { return g.position.y + 1.2; }, ball: .8,
-      on: () => b.on && wave && !wave.lock && !(wave.hold > 0) && !ui.talking, hit: () => (wave.order ? ordered : struck)(b) });
+      on: () => b.on && wave && !wave.lock && !wave.stage && !(wave.hold > 0) && !ui.talking, hit: () => (wave.order ? ordered : struck)(b) });
     return b;
   });
   const put3 = (list, xs, y, kind) => list.forEach((o, i) => { const b = bubbles[i];
-    Object.assign(b, { why: '', bad: false, hint: false, by: '', to: undefined }, o, { on: true, st: '', pop: 0, shake: 0, gone: 0, dim: false });
+    Object.assign(b, { why: '', bad: false, hint: false, by: '', to: undefined, shut: false }, o, { on: true, st: '', pop: 0, shake: 0, gone: 0, dim: false });
     b.g.position.set(xs[i], y, -.6); b.g.visible = true; b.btn = b.btns[kind === 2 ? 1 : 0]; b.btns.forEach(q => { q.g.visible = q === b.btn; q.set(false); });
     b.who.forEach((f, k) => { f.root.visible = k === kind; f.wear(); f.face.mood('cute'); }); b.m.draw(); });
   const next = {}; function ask(type, xs, part, then) { // part 0 = ลานหน้ากาก, 1 = บอส; ผิดแล้วสลับชุดหลักกับชุดสำรอง
@@ -65,17 +68,32 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     wave = { type, part, then, lock: false };
     put3(shuffle([{ by: q.a[0], text: q.a[1], bad: true }, ...q.no.map(([by, text, why]) => ({ by, text, why }))]).map(o => ({ ...o, hint: wrongN >= 3 })),
       xs, part ? PEAK : H[2], part);
-    snd('page');
+    if (part) wave.stage = 'read'; snd('page');
+  }
+  /* ── บอสสลับร่าง: อ่านคำพูดให้ครบโดยไม่จับเวลา (read) กด E เมื่อจำได้ แล้วใบคำพูดปิด 3 ร่างสลับที่กันช้า ๆ (swap) จึงฟาดได้
+     รอบ 1 สลับครั้งเดียว ครั้งแรกตัวจริงขยับเสมอ; ตอบผิดครบ 2 ครั้งจะสลับช้าลง ── */
+  const SWAPS = [1, 2, 3], SWAP = [1.25, 1.1, 1], swapTime = () => SWAP[boss.round] * (wrongN >= 2 ? 1.6 : 1);
+  const shut = v => bubbles.forEach(b => { b.shut = v; b.set(''); b.m.draw(); });
+  function startSwap() { shut(true); snd('curse'); Object.assign(wave, { stage: 'swap', left: SWAPS[boss.round], t: -.7, pair: null }); }
+  function swapStep(dt) { const w = wave; w.t += dt; if (w.t < 0) return;
+    if (!w.pair) { const real = bubbles.findIndex(b => b.bad), other = shuffle([0, 1, 2].filter(i => i !== real)), old = w.last,
+      pair = old === undefined || Math.random() < .5 ? [real, other[0]] : other;
+      w.pair = (pair[0] + pair[1] === old ? [real, other.find(i => i + real !== old)] : pair).map(i => ({ b: bubbles[i], x: bubbles[i].g.position.x }));
+      snd('roll'); }
+    const k = Math.min(1, w.t / swapTime()), e = k * k * (3 - 2 * k);
+    w.pair.forEach((q, i) => { const p = q.b.g.position; p.x = q.x + (w.pair[1 - i].x - q.x) * e; p.z = -.6 + S(k * PI) * (i ? -1.5 : .35); });
+    if (k < 1) return; w.last = bubbles.indexOf(w.pair[0].b) + bubbles.indexOf(w.pair[1].b); w.pair = null; w.t = -.25; snd('thud');
+    if (--w.left <= 0) { w.stage = null; w.hold = .3; }
   }
   let posed = -1;
   const pose = (type, part, then) => { const id = part * 3 + type; if (posed === id) return then(); posed = id; snd('page');
-    ui.ask({ n: part ? `รอบ ${boss.round + 1} จาก ${ROUNDS}` : `โจทย์ข้อ ${type + 1} จาก 3`, text: TX.types[type].ask }, then); };
+    ui.ask({ n: part ? `รอบ ${boss.round + 1} จาก ${ROUNDS}` : `โจทย์ข้อ ${type + 1} จาก 3`, text: TX.types[type].ask, how: part && TX.swapHow }, then); };
   const clearWave = () => { bubbles.forEach(b => { b.on = false; b.g.visible = false; }); wave = null; };
   const loseHeart = () => {
     if (P.arm || P.hp > 1) { if (P.arm) P.arm = 0; else P.hp--; ui.hp(P.hp, P.arm); fx.hurt(P.x, P.y); snd('hurt'); } }; // ตอบผิดไม่ทำให้หัวใจดวงสุดท้ายหาย
   function struck(b) {
     const w = wave, id = w.part ? 3 + boss.round : w.type, x = b.g.position.x, y = b.g.position.y, quote = { by: b.by, text: plain(b.text) }, f = b.who[w.part];
-    w.lock = true; b.btn.press(); snd('press'); fx.hit(x, y + 1.9, P.face); f.open();
+    w.lock = true; if (b.shut) shut(false); b.btn.press(); snd('press'); fx.hit(x, y + 1.9, P.face); f.open();
     if (b.bad) {
       if (L.score[id] === null) L.score[id] = 1; f.face.mood('bad'); later(.35, () => { b.set('stamp'); snd('stamp'); fx.slam(x, y + 2.6); b.shake = .3; });
       later(1.15, () => { b.gone = .01; snd('crumple'); fx.djump(x, y + .6); });
@@ -372,6 +390,7 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
       for (const b of bubbles) if (b.tg.on() && Math.abs(P.y - b.g.position.y) < 3) { const d = Math.abs(b.g.position.x - P.x);
         if (d < b.tg.r && (!best || d < best[1])) best = [b, d]; }
       if (wave && !wave.lock) bubbles.forEach(b => { const n = best && best[0] === b ? 'near' : ''; if (b.on) b.set(n); b.dim = best && !n; });
+      if (wave && wave.stage === 'read' && L.use) startSwap(); else if (wave && wave.stage === 'swap') swapStep(dt);
     }
     bubbles.forEach(b => {
       if (b.g.visible) { if (b.to !== undefined) b.g.position.x += (b.to - b.g.position.x) * Math.min(1, dt * 5); b.pop = Math.min(1, b.pop + dt * 4);
@@ -390,7 +409,10 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     const ending = boss.phase === 'done' || boss.phase === 'end'; kid.root.visible = P.x > C0 + 8.8 && P.y > H[2] - 1 && !L.hunt;
     if (kid.root.visible) { kid.tick(t, dt, ending ? 1 : 0); kid.root.rotation.y = ending ? .2 : -.5; kid.face.mood(ending ? 'happy' : 'hurt'); }
     if (near(npcX.mom, 1.9) && on(0) && !busy && !L.hunt) { const v = project(npcX.mom, 2.3, -.95); ui.prompt({ x: v[0], y: v[1], text: '[E] คุย' });
-      if (L.use) ui.talk(L.q ? say.momWait : say.mom, () => L.talked = 'mom'); } else ui.prompt(null);
+      if (L.use) ui.talk(L.q ? say.momWait : say.mom, () => L.talked = 'mom'); }
+    else if (wave && wave.stage === 'read' && !busy) { const v = project(XS[1], PEAK - .55, 1.2);
+      ui.prompt({ x: v[0], y: v[1], text: GL.ready, act: 'จำได้' }); }
+    else ui.prompt(null);
     L.use = false;
     // บอส
     const bv = P.x > C0 + 8.8 && P.y > H[2] - 1; king.root.visible = bv && shown();
@@ -404,11 +426,12 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
         shield: ['dodge', 'shield'].includes(boss.phase) } :
       null);
     // เป้าหมาย คำใบ้ แถบความคืบหน้า
-    let g = null, hint = '', gx, GL = TX.goal;
+    let g = null, hint = '', gx;
     if (q) { g = GL[q.id]; gx = typeof q.gx === 'function' ? q.gx() : q.gx; hint = g && g[1];
       if (q.id === 'boss') {
         g = boss.phase === 'dodge' ? GL.dodge :
-          boss.phase === 'shield' ? ['', GL.pickHint] : boss.phase === 'stun' ? GL.stun : boss.phase === 'wait' ? GL.enter : null;
+          boss.phase === 'shield' ? ['', wave && wave.stage ? GL[wave.stage] : GL.pickHint] :
+            boss.phase === 'stun' ? GL.stun : boss.phase === 'wait' ? GL.enter : null;
         hint = boss.phase === 'dodge' ? boss.jump && !boss.jump.st ? TX.slamTip : TX.bossTips[boss.round] : g ? g[1] : ''; } else if (q.id === 'masks' &&
           spread) {
           g = GL.spread;
@@ -425,7 +448,8 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
               q.id === 'parts' && !gems[2].got && P.x > 58.5 && P.x < 66.2 ? 'macaron' :
                 r && P.x > 63.5 && P.x < 71.5 ? 'wafer' : r && P.x > 53.5 && P.x < 63.6 ? 'biscuit' : '';
       if (tip) hint = m && tip === m.id && !ui.tip(tip, m.i) ? '' : TX.tips[tip]; }
-    const ord = wave && wave.order, asking = !!wave && !wave.lock && !ui.talking, sel = asking && bubbles.find(b => b.st === 'near');
+    const ord = wave && wave.order, asking = !!wave && !wave.lock && !ui.talking,
+      sel = asking && bubbles.find(b => !b.shut && (b.st === 'near' || wave.stage === 'read' && near(b.g.position.x, 1.85)));
     ui.pick(sel && !(ord && oops > 0) ? { by: sel.by || TX.order.from, text: sel.text, hint: sel.hint } : null);
     ui.banner(asking ?
       ord ? { chat: orderN, text: TX.order.ask[orderN], low: false } :

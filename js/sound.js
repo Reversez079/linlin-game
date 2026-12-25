@@ -75,6 +75,10 @@ const Sound = (() => {
     horn: (b, t) => { b.tone(t, { f: 233, d: .34, v: .14, w: 'sawtooth', a: .04, vib: 9 }); b.tone(t, { f: 311, d: .34, v: .08, w: 'square', a: .04 }); },
     buzz: (b, t) => b.tone(t, { f: 190, to: 260, d: .5, v: .1, w: 'sawtooth', a: .06, vib: 28 }),
     purify: (b, t) => { b.run(t, ['C5', 'E5', 'G5', 'B5', 'E6'], .07, .15, .7); b.tone(t, { f: 523, d: .7, v: .06, a: .2 }); },
+    swing: (b, t) => { b.noise(t, { f: 600, to: 2200, d: .3, v: .3, q: 1.3, a: .08 }); b.tone(t, { f: 260, to: 520, d: .24, v: .08, w: 'triangle' }); },
+    pop: (b, t, k) => { b.tone(t, { f: 420 + (k % 3) * 90, to: 1250, d: .07, v: .26, w: 'triangle' });
+      b.noise(t + .05, { f: 3000, to: 5200, d: .06, v: .14 }); },
+    geyser: (b, t) => { b.noise(t, { f: 420, to: 1900, d: .6, v: .3, q: .7, a: .05 }); b.tone(t, { f: 120, to: 260, d: .3, v: .2 }); },
     // บทเรียนและบอส
     press: (b, t) => { b.tone(t, { f: 210, to: 90, d: .08, v: .34, w: 'triangle' }); b.noise(t, { f: 2200, d: .03, v: .2 }); },
     stamp: (b, t) => { b.tone(t, { f: 130, to: 55, d: .16, v: .5 }); b.noise(t, { f: 900, to: 300, d: .1, v: .34 }); },
@@ -110,10 +114,11 @@ const Sound = (() => {
 
   /* ── เพลง ──
      โหลดทีละเพลงเมื่อต้องใช้ (รวมไฟล์เดียวแล้วเพลงอยู่ท้ายหน้า จึงรอให้หน้าโหลดจบก่อน) แปลงเป็นเสียงแล้วจำไว้ 2 เพลงล่าสุด ไม่ให้กินหน่วยความจำมือถือ */
-  const TUNES = { title: 'หน้าแรก', field: 'ด่าน 1 ทุ่งดอกไม้ลำโพง', village: 'หมู่บ้านเห็ด', candy: 'ด่าน 2 เมืองขนมหวาน', news: 'ช่วงอ่านข้อความ',
+  const TUNES = { title: 'หน้าแรก', field: 'ด่าน 1 ทุ่งดอกไม้ลำโพง', village: 'หมู่บ้านเห็ด', candy: 'ด่าน 2 เมืองขนมหวาน', lake: 'ด่าน 3 ทะเลสาบฟองสบู่',
+    news: 'ช่วงอ่านข้อความ',
     boss: 'สู้บอส', win: 'จบด่าน' },
     HEAD = .1,
-    NEXT = { title: 1, field: 'village', village: 'news', candy: 'news', news: 'boss',
+    NEXT = { title: 1, field: 'village', village: 'news', candy: 'news', lake: 'news', news: 'boss',
       boss: 'win' }; // HEAD = เสียงเผื่อหัวไฟล์, NEXT = เพลงที่โหลดรอไว้ (1 = เพลงแรกของด่าน)
   const files = {}, ready = {}, fetchTune = name => files[name] || (files[name] = new Promise((ok, no) => {
     const get = () => { if (Tunes[name]) return ok(Tunes[name]); const s = document.createElement('script'); s.src = `js/tunes/${name}.js`;
@@ -140,7 +145,7 @@ const Sound = (() => {
       const src = ctx.createBufferSource(), out = ctx.createGain(), t = ctx.currentTime; src.buffer = buf; src.loop = true; src.loopStart = HEAD;
       src.loopEnd = HEAD + sec; out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(1, t + .05, .2); src.connect(out); out.connect(mus);
       src.start(t + .05, HEAD); Object.assign(me, { src, out }); const nx = NEXT[want];
-      if (nx) fetchTune(nx === 1 ? LEVEL === 2 ? 'candy' : 'field' : nx).catch(() => 0); },
+      if (nx) fetchTune(nx === 1 ? ['field', 'candy', 'lake'][LEVEL - 1] : nx).catch(() => 0); },
       () => { setTimeout(() => { if (cur === me) { cur = null; swap(); } }, 9000); }); };
   /* เปิดเสียงบนโทรศัพท์และ iPad: เบราว์เซอร์ให้สิทธิ์ตอนยกนิ้ว ไม่ใช่ตอนเริ่มแตะ จึงฟังหลายเหตุการณ์และลองใหม่ทุกครั้งที่แตะจนกว่าเสียงจะเดิน */
   const nav = navigator, ios = /iP(hone|ad|od)/.test(nav.userAgent) || nav.platform === 'MacIntel' && nav.maxTouchPoints > 1;
