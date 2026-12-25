@@ -17,11 +17,14 @@ const Save = (() => {
     pass(lv, m) { const r = progress(), isNew = !r.passed.includes(lv); if (isNew) r.passed.push(lv); if (MEDAL.indexOf(m) > MEDAL.indexOf(r.medal[lv])) r.medal[lv] = m; write(r); if (Save.has(lv + 1)) Save.last(lv + 1); return isNew; },
     erase(lv) { try { localStorage.removeItem('linlin-level' + lv); } catch (e) { } },
     last(lv) { try { localStorage.setItem('linlin-last', lv); } catch (e) { } },
-    open: lv => !!worlds[lv] && (lv === 1 || progress().passed.includes(lv - 1)),
+    open: lv => !!worlds[lv], // ทุกด่านที่สร้างแล้วเล่นได้ทันที ไม่ต้องผ่านด่านก่อนหน้า (ผู้ใช้กำหนด)
+    busy: lv => { const s = raw('linlin-level' + lv); return !!(s && s.v && !s.done); }, // มีเกมค้างไว้
+    /* เคยฝึกปุ่มแล้วหรือยัง: ผ่านลานฝึก ผ่านด่านใดด่านหนึ่ง หรือบอกเองว่าเล่นเป็นแล้ว */
+    trained(on) { if (on) try { localStorage.setItem('linlin-trained', 1); } catch (e) { } let v = 0; try { v = localStorage.getItem('linlin-trained'); } catch (e) { } const s = raw('linlin-level1'); return !!v || progress().passed.length > 0 || !!(s && s.q > 6) || Save.busy(2); },
     medalOf: n => n === 6 ? 'gold' : n >= 4 ? 'silver' : 'bronze'
   };
 })();
-/* ด่านที่เปิดอยู่: ตามปลายทางใน # (มาจากหน้าเลือกด่าน) หรือด่านที่เล่นล่าสุด หรือด่านแรกที่ยังไม่ผ่าน; ด่านที่ยังล็อกเปิดไม่ได้ */
+/* ด่านที่เปิดอยู่: ตามปลายทางใน # (มาจากหน้าเลือกด่าน) หรือด่านที่เล่นล่าสุด หรือด่านแรกที่ยังไม่ผ่าน; ครูส่งลิงก์ลงท้าย #lv=2 ให้เข้าด่าน 2 ได้เลย */
 const LEVEL = (() => {
   const h = /lv=(\d)/.exec(location.hash); if (h && Save.open(+h[1])) return +h[1];
   let last = 0; try { last = +localStorage.getItem('linlin-last'); } catch (e) { } if (Save.open(last)) return last;
