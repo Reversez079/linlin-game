@@ -22,15 +22,20 @@ const World1 = (() => {
   const ease = { thorn: false, wind: false }; // ตัวช่วยเมื่อพลาดจุดเดิม 2 ครั้ง (ตั้งค่าโดย level1.js)
   const gateX = { dummy: 24, shoot: 28, talk: 48, machine: 96.2, village: 173.4, bubble: 191.5 }, cps = [0, 50.5, 88.6, 105.6, 136, 177, 193.4], npcX = { elder: 46, vote: 90.3, kid: 107, guide: 201.1 };
   // มอนสเตอร์: [ชนิด, x, ขอบซ้าย, ขอบขวาของเขตตัวเอง] เขตไม่ทับกัน; app.js ให้ออกมาพร้อมกันไม่เกิน 2 ตัวต่อจอ
-  const mons = [['mushroom', 60, 59.4, 61.4], ['bee', 75.6, 73.8, 77.6], // ทุ่งผลึก: ผึ้งบินอยู่ใต้บันไดเมฆ
-    ['mushroom', 82.8, 81, 84], ['bee', 86.4, 85, 87.6], // ก่อนถึงกระดานโหวต
-    ['mushroom', 110.6, 109.6, 112], ['bee', 114, 112.6, 115.6], // ลานหน้าหมู่บ้าน
+  const mons = [['mushroom', 60, 59.4, 61.4], ['bee', 80.1, 79.5, 81], // ทุ่งผลึก: ผึ้งรออยู่ในที่โล่งหลังบันไดเมฆ (ตัวที่บินได้ต้องอยู่พ้นแท่น ดู fly.js)
+    ['mushroom', 83.8, 82.9, 84.5], ['bee', 86.9, 85.6, 87.8], // ก่อนถึงกระดานโหวต
+    ['mushroom', 110.6, 109.6, 112], ['bee', 115.5, 114.6, 116.6], // ลานหน้าหมู่บ้าน
     ['mushroom', 124.8, 123.6, 125.9], // ระหว่างแปลงหนาม
-    ['bee', 165.4, 164, 167], ['chief', 169.6, 165.8, 172.2]], VILLAGE = 4; // ลงจากหุบเขา แล้วประตูหมู่บ้าน
+    ['bee', 167, 166.2, 168], ['chief', 169.6, 165.8, 172.2]], VILLAGE = 4; // ลงจากหุบเขา แล้วประตูหมู่บ้าน
   // ชาวเห็ดที่ยืนดูกระดานข่าว: โดนคำสาปเมื่อเลือกใบประกาศผิด
   const extras = [['mushroom', 179.2], ['mushroom', 190.1]];
   const heals = [[79.2, .95], [116.8, .95], [160, 5.15]];
   const VOTES = [[55, 2.8], [67, 4.95], [80.7, 7.65]], behind = (x, r) => VOTES.some(v => Math.abs(v[0] - x) < r); // ใบโหวต 3 ใบ และเว้นดอกไม้ใหญ่กับต้นไม้ด้านหลังให้อ่านง่าย
+  // ดาวทั้งหมดของด่าน [x, y]: ลำดับต้องคงเดิม เพราะบันทึกของผู้เล่นอ้างตามลำดับ (Save.star)
+  const stars = [], arc = (x0, y0, x1, y1, h, n) => { for (let i = 0; i < n; i++) { const k = i / (n - 1); stars.push([x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + S(k * PI) * h]); } };
+  arc(7.6, 2.1, 10, 2.1, 0, 3); arc(13.2, 1.4, 17.8, 1.4, 1.5, 5); arc(38, 2.2, 43, 2.2, .3, 4); arc(51.8, .9, 53, 1.8, .1, 2); arc(57.8, .9, 61.8, .9, .8, 4); arc(63.5, 2.4, 64.9, 4.2, .2, 4);
+  arc(73.1, 3.7, 76.2, 5.3, .5, 3); arc(76.9, 6.4, 78.8, 7.8, .3, 2); arc(97.8, .9, 103.2, .9, .4, 6); arc(109.4, 3.5, 111.2, 4.3, .3, 3); arc(122, 2.7, 124.8, .9, .2, 3);
+  arc(132.2, 2, 132.2, 5.6, 0, 4); arc(144.2, 5.6, 144.2, 8, 0, 3); arc(147, 8.6, 149, 8, 0, 3); arc(153.6, 8, 157, 6.4, .2, 3);
   const topOf = x => grounds.reduce((t, g) => x > g[0] - .15 && x < g[1] + .15 ? Math.max(t, g[2]) : t, -99);
   const inst = (p, ge, m, list) => { const o = new T.InstancedMesh(ge, typeof m === 'string' ? mat(m) : m, list.length), d = new T.Object3D(); list.forEach((q, i) => { d.position.set(q[0], q[1], q[2]); d.scale.set(q[3], q[4] || q[3], q[5] || q[3]); d.rotation.set(q[6] || 0, q[7] || 0, q[8] || 0); d.updateMatrix(); o.setMatrixAt(i, d.matrix); }); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
   const sph = new T.SphereGeometry(1, 16, 12); const sway = [];
@@ -48,7 +53,6 @@ const World1 = (() => {
     const tf = [], fl = [[], [], []]; for (let i = 0; i < w * 2.4; i++) { const x = x0 + .4 + (i * 1.618 * 1.7) % (w - .8), z = i % 4 === 0 ? 1.1 : -1.1 - (i * .77) % 3.6; for (const r of [-.45, 0, .45]) tf.push([x + r * .1, top + .13, z, .035, .17 - Math.abs(r) * .08, .035, 0, 0, -r]); if (i % 3 === 0) fl[i % 9 / 3].push([x + .3, top + .12, z - .1, .1, .1, .1]); } inst(p, sph, '#3fbf4c', tf); ['#ff8fbd', '#ffffff', '#ffd23f'].forEach((c, i) => fl[i].length && inst(p, sph, c, fl[i]));
   }
   function stump(p, x0, x1, top) { const w = (x1 - x0) / 2, g = G(p, (x0 + x1) / 2, 0, -.25); lathe(g, [[w + .32, 0], [w + .1, .16], [w - .04, .5], [w - .02, top - .16], [w + .02, top - .06], [w - .06, top]], '#b0764a'); lathe(g, [[w - .05, top - .01], [w - .1, top + .015], [0, top + .015]], '#f3d3a0'); for (const r of [.34, .62, .86]) tor(g, w * r, .028, '#d9a869', 0, top + .015, 0, PI / 2); for (let i = 0; i < 9; i++) { const a = .3 + i * .33; cap(g, .035, .62, '#8f5b36', C(a) * (w - .02), .62, S(a) * (w - .02)); } for (const [a, s] of [[2.2, .26], [2.55, .18], [.75, .2]]) { const x = C(a) * (w + .2), z = S(a) * (w + .2); cap(g, s * .35, s, '#fff1d8', x, s * .6, z); B(g, s, '#ff7fb8', x, s * 1.35, z, 1, .6, 1); } Clay.bake(g).scale.set(1, 1, .8); }
-  const touch = () => document.body.classList.contains('touch'); // บนโทรศัพท์ปุ่มในฉากเขียนชื่อปุ่มบนจอแทน J
   function build(scene) {
     const p = new T.Group(); scene.add(p); grounds.forEach(g => stumps.includes(g) ? stump(p, ...g) : ground(p, ...g));
     // แท่นดอกไม้
@@ -70,9 +74,7 @@ const World1 = (() => {
     for (const x of [2.2, 87, 119.4, 175.6]) { const s = G(p, x, 0, -.95); cap(s, .09, .9, '#b0764a', 0, .5, 0); puff(s, [[-.7, .3], [.45, .3], [.85, 0], [.45, -.3], [-.7, -.3]], .1, .06, '#eeb06c', 0, 1.25, .05, 0, 0, .04, false); puff(s, [[-.35, .07], [.15, .07], [.15, .18], [.42, 0], [.15, -.18], [.15, -.07], [-.35, -.07]], .03, .02, '#fffbe8', 0, 1.25, .15, 0, 0, .04, false); }
     for (const [a, b] of gaps) { const w = put(p, new T.BoxGeometry(b - a + .2, 5, 6.3), new T.MeshStandardMaterial({ color: '#4fc3ff', roughness: .15, transparent: true, opacity: .92 }), (a + b) / 2, -3.7, -2.05); w.castShadow = false; }
     // ป้าย/จอที่วาดข้อความ: วาดซ้ำได้เมื่อฟอนต์โหลดเสร็จ
-    const boards = [], board = (par, w, h, x, y, z, draw) => { const cv = document.createElement('canvas'); cv.width = Math.round(w * 200); cv.height = Math.round(h * 200); const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; const m = put(par, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false }), x, y, z); m.castShadow = m.receiveShadow = false; m.draw = f => { m.fn = f || m.fn; const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); c.textAlign = 'center'; c.textBaseline = 'middle'; m.fn(c, cv.width, cv.height); tx.needsUpdate = true; }; m.fn = draw; m.draw(); boards.push(m); return m; };
-    const txt = (c, s, x, y, px, col, line) => { c.font = `500 ${px}px Mitr, "Noto Sans Thai", sans-serif`; if (line) { c.lineJoin = 'round'; c.lineWidth = px * .28; c.strokeStyle = line; c.strokeText(s, x, y); } c.fillStyle = col; c.fillText(s, x, y); };
-    const panel = (c, w, h, fill, edge) => { c.fillStyle = edge; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 44); c.fill(); c.fillStyle = fill; c.beginPath(); c.roundRect(18, 18, w - 36, h - 36, 34); c.fill(); };
+    const { boards, board, txt, panel, button } = Signs();
     function fruit(par, kind, s, x, y, z) {
       const g = G(par, x, y, z), half = r => Array.from({ length: 15 }, (_, i) => { const a = PI + i / 14 * PI; return [C(a) * r, S(a) * r]; });
       if (kind === 'orange') { B(g, .46, mat('#ff9a2e', { rough: .4 }), 0, 0, 0, 1, .94, 1); cap(g, .035, .1, '#7a5230', 0, .47, 0); Cast.leaf(g, .36, 0, .46, .05, .2, 0, -1.1); }
@@ -93,8 +95,6 @@ const World1 = (() => {
     const target = G(p, 29.4, 0, 0); { cap(target, .08, .7, '#b0764a', 0, .3, -.1); const t = G(target, 0, 1.0, 0); t.rotation.y = -.75; [[.72, '#ff6f91', 0], [.52, '#ffffff', .05], [.32, '#5fc8ff', .1], [.14, '#ffd23f', .15]].forEach(([r, c, z]) => put(t, new T.CylinderGeometry(r, r, .16, 36), c, 0, 0, z, PI / 2)); }
     // ม่านฟองสบู่ในลานฝึก 2 จุด: กลิ้งทะลุ และพุ่งกลางอากาศเหนือน้ำ
     const curtains = [31.2, 40.5].map(x => G(p, x, 0, 0)), foam = curtains.flatMap(cg => Array.from({ length: 22 }, (_, i) => { const b = B(cg, .24 + (i % 3) * .07, mat(['#aee8ff', '#ffd0ea', '#e4d8ff'][i % 3], { op: .7, rough: .1, glow: .15 }), (i % 3 - 1) * .3, i * .26, ((i * 7) % 5 - 2) * .4); return b; }));
-    // ── ปุ่มแดงบนเสา: ใช้ทั้งกระดานโหวตและใบประกาศ เด็กจึงรู้ว่าต้องฟาดตรงไหน ──
-    const button = (par, w, y, label) => { const g = G(par, 0, y, 0); puff(g, Clay.rrect(w + .16, .66, .3), .1, .06, '#fff1f8', 0, 0, -.12, 0, 0, 0, false); const cap2 = G(g), face = puff(cap2, Clay.rrect(w, .5, .22), .14, .07, '#ff3b4e', 0, 0, .06, 0, 0, 0, false); const b = { g, cap: cap2, face, hot: false, k: 0 }; b.label = board(cap2, w, .5, 0, 0, .3, (c, W2, H2) => { const key = b.hot, px = 62; c.font = `500 ${px}px Mitr, sans-serif`; const tw = c.measureText(label).width, all = tw + (key ? 86 : 0), x0 = (W2 - all) / 2; if (key) { c.fillStyle = '#ffd23f'; c.beginPath(); c.roundRect(x0, H2 / 2 - 35, 66, 70, 14); c.fill(); txt(c, touch() ? 'ตี' : 'J', x0 + 33, H2 / 2 + 5, touch() ? 44 : 56, '#4a2c6e'); } txt(c, label, x0 + (key ? 86 : 0) + tw / 2, H2 / 2 + 4, px, '#ffffff'); }); b.set = h => { if (b.hot !== h) { b.hot = h; b.label.draw(); } }; b.press = () => { b.k = 1; }; b.tick = dt => { b.k = Math.max(0, b.k - dt * 4); cap2.position.z = -.16 * S(b.k * PI); g.scale.setScalar(b.hot ? 1.1 : 1); }; return b; };
     // ── กระดานผลโหวตและสะพาน ──
     const mc = G(p, 93.2, 0, -1.2); for (const d of [-1.9, 1.9]) { cap(mc, .13, 4.4, '#b0764a', d, 2.3, -.12); B(mc, .24, '#ffd23f', d, 4.95, -.12); } puff(mc, Clay.rrect(4.7, 2.8, .3), .16, .08, '#e09a5c', 0, 3.6, 0, 0, 0, 0, false); cap(mc, .1, 1.3, '#b0764a', 0, .9, -.05); lathe(mc, [[.6, 0], [.55, .12], [.2, .2], [0, .22]], '#c98348'); Clay.bake(mc);
     const sumBtn = button(mc, 2.4, 1.88, 'ประมวลผล'), screen = board(mc, 4.5, 2.6, 0, 3.6, .3, () => { }); let grow = -1, have = [false, false, false];
@@ -131,14 +131,13 @@ const World1 = (() => {
     for (let i = 0; i < 9; i++) { const x = 203 + i * 2.05, h = 1.5 + (i % 3) * .5, g = G(p, x, 0, -4.3 - (i % 2) * .6); tube(g, [[0, 0, 0], [.1, h * .5, 0], [0, h, 0]], .1, '#4dba58'); const f = G(g, 0, h, 0); f.rotation.set(1.05, 0, (i % 2 ? -.3 : .3)); lathe(f, [[0, 0], [.13, .05], [.17, .35], [.34, .62], [.72, .85], [.76, .9], [.6, .84], [.25, .6], [0, .4]], mat(['#c77dff', '#ff9a3c', '#ff7fb8'][i % 3], { two: 1 })); Clay.bake(g); }
     // ── จุดพัก: ดอกผลึก ──
     const cpM = cps.map((x, i) => { const g = G(p, x, topOf(x), -1.25); if (!i) { g.visible = false; } tube(g, [[0, 0, 0], [.12, .8, 0], [0, 1.5, 0]], .09, '#4dba58'); Cast.leaf(g, .7, 0, .3, 0, 0, .3, -1); Cast.leaf(g, .6, 0, .5, 0, 0, -.3, 1); const h = G(g, 0, 1.55, 0); for (let k = 0; k < 6; k++) { const q = G(h); q.rotation.y = k / 6 * PI * 2; puff(q, [[-.18, 0], [-.26, .4], [0, .85], [.26, .4], [.18, 0]], .04, .05, '#8fd8ff', 0, 0, .12, .12); } Clay.bake(g); const c = crystal(g, .34, '#ffffff', 0, 2.1, 0), gl = glow(g, 2.4, '#5fe4ff', 0, 2.1, -.2, .15); return { x, on: false, used: false, g, c, gl }; });
-    let clock = 0; const stars = []; const arc = (x0, y0, x1, y1, h, n) => { for (let i = 0; i < n; i++) { const k = i / (n - 1); stars.push([x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + S(k * PI) * h]); } };
-    arc(7.6, 2.1, 10, 2.1, 0, 3); arc(13.2, 1.4, 17.8, 1.4, 1.5, 5); arc(38, 2.2, 43, 2.2, .3, 4); arc(51.8, .9, 53, 1.8, .1, 2); arc(57.8, .9, 61.8, .9, .8, 4); arc(63.5, 2.4, 64.9, 4.2, .2, 4);
-    arc(73.1, 3.7, 76.2, 5.3, .5, 3); arc(76.9, 6.4, 78.8, 7.8, .3, 2); arc(97.8, .9, 103.2, .9, .4, 6); arc(109.4, 3.5, 111.2, 4.3, .3, 3); arc(122, 2.7, 124.8, .9, .2, 3);
-    arc(132.2, 2, 132.2, 5.6, 0, 4); arc(144.2, 5.6, 144.2, 8, 0, 3); arc(147, 8.6, 149, 8, 0, 3); arc(153.6, 8, 157, 6.4, .2, 3);
-        const starM = stars.map(([x, y]) => star(p, .2, mat('#ffc91c', { glow: .25, rough: .25 }), x, y, 0));
+    let clock = 0;
+    const starM = stars.map(([x, y]) => star(p, .2, mat('#ffc91c', { glow: .25, rough: .25 }), x, y, 0));
     const beat = (g, t) => { const k = (t * 1.25) % 1, s = 1 + .16 * Math.max(0, S(k * PI * 5)) * (k < .6 ? 1 : 0); g.children[0].scale.setScalar(s); };
     return {
       beat, news, beds, winds, ease, group: p, gems, heals: healM, stars: starM, gates, openGate, ring, dummy, target, curtains, machine, feast, openBridge, cps: cpM, button, board, txt, panel,
+      /* ดาวที่เคยเก็บแล้วเป็นสีจาง เก็บซ้ำไม่ได้ */
+      markStars(own) { starM.forEach((s, i) => { s.own = !!own[i]; s.material = own[i] ? mat('#fff3cf', { op: .34 }) : mat('#ffc91c', { glow: .25, rough: .25 }); s.castShadow = !own[i]; s.visible = true; s.scale.setScalar(own[i] ? .8 : 1); }); },
       refresh() { boards.forEach(b => b.draw()); },
       tick(t, cx = 0, dt = 0) {
         sway.forEach(([g, x]) => g.rotation.z = S(t * .9 + x) * .025); is.position.x = 13 + cx * .8; is.position.y = 4.6 + S(t * .5) * .3; sky.position.x = cx * .85; cl.forEach((c, i) => c.position.x += .0025 * (1 + i % 3));
@@ -168,5 +167,7 @@ const World1 = (() => {
     scene.background = canvas(8, 512, c => { const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#3fb0ff'); g.addColorStop(.5, '#9fe2ff'); g.addColorStop(.8, '#fff3d0'); c.fillStyle = g; c.fillRect(0, 0, 8, 512); }); scene.fog = new T.Fog('#b8e8ff', 24, 105);
     scene.add(new T.HemisphereLight('#ffffff', '#f0b8dc', 1.9)); const sun = new T.DirectionalLight('#fff1d6', 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 13, bottom: -8, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 5; scene.add(sun, sun.target); return x => { sun.position.set(x - 7, 15, 12); sun.target.position.set(x, 0, -2); };
   }
-  return { posts, build, lights, topOf, stumps, grounds, gaps, pads, zones, gateX, cps, npcX, mons, extras, VILLAGE };
+  // base = พื้นของชั้นที่ผู้เล่นอยู่ (ด่าน 1 มีชั้นเดียว), camY = กล้องตามความสูง, roll = ก่อนถึง x นี้กลิ้งบนพื้นไม่ตกน้ำ (ลานฝึก)
+  const base = () => 0, camY = (x, y) => y < 4 ? Math.max(0, y * .55) : 2.2 + y - 4;
+  return { base, camY, drop: 4, minX: -6, maxX: 220, camX: [-1, 214], roll: 49, stars, posts, build, lights, topOf, stumps, grounds, gaps, pads, zones, gateX, cps, npcX, mons, extras, VILLAGE };
 })();

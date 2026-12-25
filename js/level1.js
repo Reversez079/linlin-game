@@ -1,7 +1,7 @@
 /* ด่าน 1: ภารกิจ จุดพัก ใบประกาศ บทลงโทษ บอส และการบันทึก
    ภารกิจเรียงเป็นลำดับใน quests; apply(now) คือผลที่ค้างอยู่ในฉากหลังทำเสร็จ ใช้ซ้ำตอนโหลดเกม (now = true) */
 function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
-  const { T, G, B, tor, lathe, mat } = Clay, S = Math.sin, C = Math.cos, PI = Math.PI, say = Content.say, KEY = 'linlin-level1', DONE = 'linlin-progress', snd = Sound.play, { zones, gateX, npcX, VILLAGE } = World1;
+  const { T, G, B, tor, lathe, mat } = Clay, S = Math.sin, C = Math.cos, PI = Math.PI, say = Content.say, KEY = 'linlin-level1', snd = Sound.play, { zones, gateX, npcX, VILLAGE } = World1;
   const near = (x, r) => Math.abs(P.x - x) < r, friends = mons.filter(m => !m.extra), crowd = mons.filter(m => m.extra), folk = friends.slice(VILLAGE), timers = [], later = (s, f) => timers.push({ s, f }), shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const targets = [], L = { targets, cp: 0, q: 0, score: Array(6).fill(null), down: 0, over: false }; // score: 1 = ถูกในครั้งแรก, 0 = เคยผิด
 
@@ -16,11 +16,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   const renew4 = s => { const c = s.score || [], p = s.pure || []; const { bt, ...r } = s; return { ...r, v: 5, score: Array.from({ length: 6 }, (_, i) => c[i] === undefined ? null : c[i]), pure: p.length === 5 ? [p[0], 0, 0, p[1], p[2], p[3], 0, 0, p[4]] : [] }; };
   const read = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v > 0 && s.v < 6 ? [renew2, renew, renew3, renew4].slice(s.v - 1).reduce((a, f) => f(a), s) : null; } catch (e) { return null; } };
   const write = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } };
-  const save = () => write({ v: 5, cp: L.cp, q: L.q, round: boss.round, score: L.score, news: gateN, gems: gems.map(g => g.got), stars: W.stars.map(s => s.visible ? 0 : 1), used: W.cps.map(c => c.used ? 1 : 0), pure: friends.map(m => m.st === 'pure' ? 1 : 0), done: false });
-  /* ด่านที่ผ่านแล้วเก็บแยกจากเกมที่เล่นค้าง เริ่มเล่นใหม่แล้วความรู้จึงไม่หาย */
-  L.progress = () => { let d = null; try { d = JSON.parse(localStorage.getItem(DONE)); } catch (e) { } const r = d && d.v === 1 && Array.isArray(d.passed) ? d : { v: 1, passed: [], medal: {} }; if (!r.medal) r.medal = {}; const s = read(); if (s && s.done && !r.passed.includes(1)) r.passed.push(1); return r; };
-  const MEDAL = ['bronze', 'silver', 'gold'], medalOf = n => n === 6 ? 'gold' : n >= 4 ? 'silver' : 'bronze';
-  const pass = m => { const r = L.progress(), isNew = !r.passed.includes(1); if (isNew) r.passed.push(1); if (MEDAL.indexOf(m) > MEDAL.indexOf(r.medal[1])) r.medal[1] = m; try { localStorage.setItem(DONE, JSON.stringify(r)); } catch (e) { } return isNew; };
+  const save = () => L.hunt ? 0 : write({ v: 5, cp: L.cp, q: L.q, round: boss.round, score: L.score, news: gateN, gems: gems.map(g => g.got), used: W.cps.map(c => c.used ? 1 : 0), pure: friends.map(m => m.st === 'pure' ? 1 : 0), done: false });
   L.saved = read; L.erase = () => { try { localStorage.removeItem(KEY); } catch (e) { } };
 
   // ── ชาวบ้าน ──
@@ -119,7 +115,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
       b.t -= dt; if (b.next && b.t <= 0) { [].concat(b.next).forEach((k, i) => { const f = () => { if (b.phase === 'dodge') { fire(k); snd(k); } }; i ? later(.55, f) : f(); }); b.next = null; b.st = 'attack'; b.t = pace().gap; } else if (b.t <= 0 && b.plan.length) { b.next = b.plan.shift(); b.st = 'warn'; snd('warn'); b.t = pace().warn; } else if (b.t <= 0) { b.st = 'idle'; if (!b.shots.length) { b.phase = 'shield'; const type = b.round; pose(type, 1, () => ask(type, XS, 1, () => { b.phase = 'stun'; b.thick = 0; b.stun = STUN[b.round]; b.st = 'hurt'; snd('shatter'); snd('stun'); fx.slam(BX - .6, 0); fx.win(BX - 1, .6); })); } }
     }
     if (b.phase === 'stun') { b.stun -= dt; if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) fx.charge(BX, 3.9, 1); if (b.stun <= 0) { ui.toast('ราชาหายมึนแล้ว ลองอีกครั้งนะ'); startRound(true); } } // พลังที่ลดไปแล้วไม่คืน แต่ต้องหาใบประกาศแบบเดิมอีกครั้ง
-    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; ui.talk(say.bossEnd, () => { L.over = true; complete(); L.erase(); const first = L.score.filter(v => v === 1).length, medal = medalOf(first), isNew = pass(medal); snd('unlock'); ui.end({ medal, isNew, stars: W.stars.filter(s => !s.visible).length, starsAll: W.stars.length, saved: friends.filter(m => m.st === 'pure').length, savedAll: friends.length, first, all: 6 }); }); }
+    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; ui.talk(say.bossEnd, () => { L.over = true; complete(); L.erase(); const first = L.score.filter(v => v === 1).length, medal = Save.medalOf(first), isNew = Save.pass(1, medal); snd('unlock'); ui.end({ medal, isNew, saved: friends.filter(m => m.st === 'pure').length, savedAll: friends.length, first, all: 6 }); }); }
   }
 
   // ── ลำดับภารกิจ ──
@@ -149,12 +145,18 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   // พลาดจุดเดิมครบ 2 ครั้ง: หนามและลมช้าลง และภูตแสงบอกจังหวะ
   const miss = { thorn: 0, wind: 0 }; L.miss = k => { if (k && ++miss[k] === 2) { W.ease[k] = true; later(1.6, () => { ui.toast(say.ease[k], 4); snd('unlock'); }); } };
   L.faint = () => { if (fell.cp !== L.cp) Object.assign(fell, { cp: L.cp, n: 0 }); fell.n++; L.down = 1.3; snd('faint'); ui.toast(say.down, 3); };
+  /* เก็บดาว: จำทันทีและสะสมข้ามรอบ; โหมดเก็บดาวที่เหลือ (L.hunt) บอกว่าช่วงไหนครบแล้ว */
+  L.star = i => { Save.star(1, i); hud(); const zs = Save.zones(1), here = zs.find(z => z.z === zoneNow()), left = zs.filter(z => z.left.length); if (!left.length) { P.cheer = 3; fx.win(P.x, P.y); snd('fanfare'); ui.toast(say.starAll, 4); if (L.hunt) later(2.2, () => { L.over = true; ui.end({ hunt: true, medal: Save.progress().medal[1] || 'bronze' }); }); } else if (L.hunt && here && !here.left.length) { snd('unlock'); ui.toast(say.starZone.replace('{ช่วง}', here.name).replace('{ต่อไป}', left[0].name), 4); } };
+  /* กลับมาเก็บดาวที่เหลือของช่วง z: ทุกอย่างในด่านทำเสร็จแล้ว ไม่มีศัตรูและไม่ต้องสู้บอส ไม่แตะเกมที่เล่นค้างไว้ */
+  const startHunt = z => { L.hunt = true; for (; L.q < quests.length; L.q++) if (quests[L.q].apply) quests[L.q].apply(true); gems.forEach(take); friends.forEach(m => m.st = 'pure'); boss.phase = 'done'; boss.st = 'pure'; W.cps.forEach(c => c.on = true); const zs = Save.zones(1), q = zs.find(q => q.z === z && q.left.length) || zs.find(q => q.left.length) || zs[0], x = q.left.length ? World1.stars[q.left[0]][0] : 0; L.cp = World1.cps.reduce((n, c, i) => c <= x + 1 ? i : n, 0); L.respawn(); };
   L.start = s => {
-    if (s && !s.done) { L.cp = s.cp; if (Array.isArray(s.score) && s.score.length === 6) L.score = s.score.map(v => v === 1 || v === 0 ? v : null); if (s.news > 0) gateN = Math.min(3, s.news); boss.round = Math.min(ROUNDS - 1, s.round || 0); for (; L.q < s.q; L.q++) if (quests[L.q].apply) quests[L.q].apply(true); (s.gems || []).forEach((v, i) => { if (v && gems[i]) take(gems[i], i); }); (s.used || []).forEach((v, i) => { if (W.cps[i]) W.cps[i].used = !!v; }); (s.stars && s.stars.length === W.stars.length ? s.stars : []).forEach((v, i) => { if (v && W.stars[i]) W.stars[i].visible = false; }); (s.pure && s.pure.length === friends.length ? s.pure : []).forEach((v, i) => { if (v && friends[i]) friends[i].st = 'pure'; }); W.cps.forEach((c, i) => c.on = i <= L.cp); L.respawn(); }
+    W.markStars(Save.own(1)); if (s && s.stars && s.stars.length === W.stars.length) { Save.star(1, s.stars.map((v, i) => v ? i : -1).filter(i => i >= 0)); W.markStars(Save.own(1)); } // เกมที่เล่นค้างจากรุ่นก่อนเก็บดาวไว้ในไฟล์นี้
+    if (s && s.hunt !== undefined) { startHunt(s.hunt); hud(); return; }
+    if (s && !s.done) { L.cp = s.cp; if (Array.isArray(s.score) && s.score.length === 6) L.score = s.score.map(v => v === 1 || v === 0 ? v : null); if (s.news > 0) gateN = Math.min(3, s.news); boss.round = Math.min(ROUNDS - 1, s.round || 0); for (; L.q < s.q; L.q++) if (quests[L.q].apply) quests[L.q].apply(true); (s.gems || []).forEach((v, i) => { if (v && gems[i]) take(gems[i], i); }); (s.used || []).forEach((v, i) => { if (W.cps[i]) W.cps[i].used = !!v; }); (s.pure && s.pure.length === friends.length ? s.pure : []).forEach((v, i) => { if (v && friends[i]) friends[i].st = 'pure'; }); W.cps.forEach((c, i) => c.on = i <= L.cp); L.respawn(); }
     else ui.talk(say.intro);
     W.cps[0].on = true; hud();
   };
-  const hud = L.hud = () => { ui.hp(P.hp, P.arm); ui.stars(W.stars.filter(s => !s.visible).length, W.stars.length); }, take = (g, i) => { g.got = ui.got[i] = true; g.m.visible = false; W.machine.set(i); }, names = got => Content.votes.filter((v, i) => gems[i].got === got).map(v => v.name).join('และ'), lack = () => [['ลุงเห็ด', say.needMore.replace('{ผลไม้}', names(false)), 'need']]; gems.forEach((g, i) => ui.got[i] = false); let told = false;
+  const hud = L.hud = () => { ui.hp(P.hp, P.arm); const n = Save.total(1); ui.stars(n.have, n.all); }, zoneNow = () => { let z = zones.length - 2; while (z > 0 && P.x < zones[z]) z--; return z; }, take = (g, i) => { g.got = ui.got[i] = true; g.m.visible = false; W.machine.set(i); }, names = got => Content.votes.filter((v, i) => gems[i].got === got).map(v => v.name).join('และ'), lack = () => [['ลุงเห็ด', say.needMore.replace('{ผลไม้}', names(false)), 'need']]; gems.forEach((g, i) => ui.got[i] = false); let told = false;
   L.onPure = save;
 
   // ── กล้องและกำแพง ──
@@ -183,7 +185,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     }
     bubbles.forEach(b => { if (b.g.visible) { b.pop = Math.min(1, b.pop + dt * 4); b.shake = Math.max(0, b.shake - dt); if (b.gone) b.gone = Math.min(1, b.gone + dt * 3); const f = b.st === 'near' || b.st === 'stamp' || b.st === 'ok' && wave && wave.lock; b.hot += ((f ? 1 : 0) - b.hot) * Math.min(1, dt * 10); b.fade += ((b.dim && !f ? 0 : 1) - b.fade) * Math.min(1, dt * 10); b.g.scale.setScalar(.2 + .8 * b.pop); b.card.scale.setScalar((1 + b.hot * .1) * (1 - b.gone) + .001); b.card.rotation.z = S(b.shake * 40) * b.shake * .25 + b.gone * 2; b.card.position.set(0, 3.42 + b.hot * .04 + S(t * 2 + b.i * 2) * .03, b.hot * .25); for (const q of [b.m, b.btn.label]) q.material.color.setRGB(.56 + .44 * b.fade, .53 + .47 * b.fade, .64 + .36 * b.fade); b.btn.tick(dt); } });
     // ชาวบ้านและปุ่ม E
-    let pr = null; for (const n of npcs) { const v = Math.abs(n.x - P.x) < 16; n.m.root.visible = v; if (v) { n.m.root.rotation.y = Math.max(-.7, Math.min(.7, (P.x - n.x) * .25)); n.m.tick(t + n.x, 'pure'); } if (near(n.x, 1.9) && !busy) pr = n; }
+    let pr = null; for (const n of npcs) { const v = Math.abs(n.x - P.x) < 16; n.m.root.visible = v; if (v) { n.m.root.rotation.y = Math.max(-.7, Math.min(.7, (P.x - n.x) * .25)); n.m.tick(t + n.x, 'pure'); } if (near(n.x, 1.9) && !busy && !L.hunt) pr = n; }
     if (pr && !(pr.key === 'kid' && at('village') && !met)) { const v = project(pr.x, 2.15, -.9); ui.prompt({ x: v[0], y: v[1], text: '[E] คุย' }); if (L.use) { const k = pr.key; ui.talk(k === 'kid' && L.q > 10 ? say.saved : k === 'vote' && L.q < 9 ? lack() : k === 'vote' && L.q > 9 ? say.voteB : pr.lines, () => L.talked = k); } } else {
       // ตัวช่วยบอกจังหวะ: หนามที่อยู่ข้างหน้าเพิ่งหด หรือลำลมเลื่อนมาใกล้
       const bd = W.ease.thorn && !busy && P.ground && W.beds.find(b => { const d = (b.x - P.x) * P.face - b.w; return d > .1 && d < 2.6 && b.c < b.off; }), wc = W.ease.wind && !busy && P.ground && P.x > 135 && P.x < 139.2;
@@ -198,7 +200,9 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     if (q && ['field', 'village', 'gate'].includes(q.id) && !wave) { const m = mons.filter(m => m.st !== 'pure' && (m.up || m.extra) && near(m.x, 6.5)).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0], high = P.y > 1.5 && P.x > 68.6 && P.x < 83, tip = high ? 'cloud' : m ? m.id : P.x > 68 && P.x < 80 && !gems[2].got ? 'cloud' : P.x > 118.5 && P.x < 128.6 ? 'spike' : P.x > 129.5 && P.x < 158 ? 'wind' : ''; if (tip) hint = Content.tips[tip]; }
     const asking = !!wave && !wave.lock && !ui.talking, on = asking && bubbles.find(b => b.st === 'near'); ui.pick(on ? { by: Content.posters[on.by], text: on.text, hint: on.hint } : null); ui.banner(asking ? { n: wave.part ? `รอบ ${boss.round + 1}/${ROUNDS}` : `ข้อ ${wave.type + 1}/3`, text: Content.types[wave.type].ask, low: wave.part } : null); W.news.visible = !(asking && !wave.part);
     if (g && g[0]) { const n = q.n && q.n(); ui.goal(g[0] + (n && spread ? '' : q.id === 'field' ? '' : n && q.id !== 'hit' ? ` ${n[0]}/${n[1]}` : n ? ` (${n[0]}/${n[1]})` : ''), Math.abs(gx - P.x) > 2.5 && !(q.id === 'boss' && boss.phase !== 'wait') && !wave && !spread ? Math.sign(gx - P.x) : 0, !!q && q.id === 'field'); } else ui.goal('');
-    ui.hint(hint); let z = zones.length - 2; while (z > 0 && P.x < zones[z]) z--; ui.zone(z, Math.max(0, Math.min(1, (P.x - Math.max(0, zones[z])) / (zones[z + 1] - Math.max(0, zones[z])))));
+    // เก็บดาวที่เหลือ: ชี้ไปดวงที่ใกล้ที่สุดของช่วงนี้ก่อน แล้วค่อยช่วงอื่น
+    if (L.hunt && !L.over) { const zs = Save.zones(1), h = zs.find(q => q.z === zoneNow() && q.left.length) || zs.filter(q => q.left.length).sort((a, b) => Math.abs(a.z - zoneNow()) - Math.abs(b.z - zoneNow()))[0]; if (h) { const x = h.left.map(i => World1.stars[i][0]).sort((a, b) => Math.abs(a - P.x) - Math.abs(b - P.x))[0]; ui.goal(`${h.name} ★ ${h.have}/${h.all}`, Math.abs(x - P.x) > 1.5 ? Math.sign(x - P.x) : 0); hint = Content.starHint; } }
+    ui.hint(hint); const z = zoneNow(); ui.zone(z, Math.max(0, Math.min(1, (P.x - Math.max(0, zones[z])) / (zones[z + 1] - Math.max(0, zones[z])))));
   };
   L.music = () => L.over ? 'win' : at('boss') && !['wait', 'done'].includes(boss.phase) ? 'boss' : P.x > zones[3] && P.x < zones[4] ? 'village' : P.x > zones[4] ? 'news' : 'field';
   Object.defineProperties(L, { wrongN: { get: () => wrongN }, spread: { get: () => spread } }); L.crowd = crowd; L.boss = boss; L.bubbles = bubbles; L.quests = quests; L.gems = gems; L.npcs = npcs; Object.defineProperty(L, 'wave', { get: () => wave }); return L;

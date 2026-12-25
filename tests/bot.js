@@ -9,8 +9,9 @@ window.Bot = (() => {
   const lost = { hit: 0, last: 5 }; const guard = i => {
     if (P.hp < lost.last) lost.hit += lost.last - P.hp; lost.last = P.hp; if (P.hp > 0 && P.hp < 3) { P.hp = lost.last = 5; ui.hp(5); }
     const w = d.waves.find(w => Math.abs(w.gy - P.y) < 1 && (P.x - w.x) * w.dir > -.3 && Math.abs(w.x - P.x) < 1.7); if (w && P.ground) { press.add('j'); keys.add('j'); return true; }
-    const m = d.mons.filter(m => m.st !== 'pure' && (m.up || m.extra) && Math.abs(m.x - P.x) < (m.id === 'chief' ? 5.5 : 2.4) && Math.abs(World1.topOf(m.x) - P.y) < 1).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; if (!m) return false;
+    const m = d.mons.filter(m => m.st !== 'pure' && (m.up || m.extra) && Math.abs(m.x - P.x) < (m.id === 'chief' ? 5.5 : 2.4) && Math.abs(World.topOf(m.x, m.y0) - P.y) < 1).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; if (!m) return false;
     const f = m.x > P.x ? 1 : -1, near = Math.abs(m.x - P.x); if (!P.ground) return false;
+    if (m.id === 'candy') { const roll = m.st === 'attack' && near < 2.2 && (P.x - m.x) * m.dir > 0; if (roll) { press.add('j'); keys.clear(); keys.add('j'); return true; } if (m.st !== 'rest' && m.st !== 'hurt') { keys.clear(); return true; } }
     if (m.id !== 'mushroom' && m.st === 'attack' && near < 2.6 && P.dcd <= 0) { keys.clear(); keys.add(f > 0 ? 'r' : 'l'); press.add('d'); return true; }
     if (m.id === 'chief' && m.st !== 'rest') { P.face = f; keys.delete('l'); keys.delete('r'); if (P.hold > 1.2) keys.delete('a'); else keys.add('a'); return true; }
     if (m.id === 'bee' && m.alt > .9) { keys.clear(); return true; }
@@ -19,11 +20,11 @@ window.Bot = (() => {
   // เดินไป x: กระโดดเองเมื่อเจอเนินหรือน้ำ
   const walk = (tx, { fight = true, tol = .3, max = 5000, stop } = {}) => { let air = 0; const ok = run(max, i => {
     if (stop && stop()) return true; if (ui.talking) read(); if (fight && guard(i)) return;
-    if (steer(tx, tol) && P.ground) return true; const f = tx > P.x ? 1 : -1, ahead = World1.topOf(P.x + f * .8); if (P.ground) { air = 0; if (ahead < P.y - 5 || ahead > P.y + .3) { press.add('j'); keys.add('j'); } } else if (++air === 24 && World1.topOf(P.x) < -9) { press.add('j'); keys.add('j'); } if (P.ground && air === 0 && !press.has('j')) keys.delete('j');
+    if (steer(tx, tol) && P.ground) return true; const f = tx > P.x ? 1 : -1, ahead = World.topOf(P.x + f * .8, P.y); if (P.ground) { air = 0; if (ahead < P.y - 5 || ahead > P.y + .3) { press.add('j'); keys.add('j'); } } else if (++air === 24 && World.topOf(P.x, P.y) < -9) { press.add('j'); keys.add('j'); } if (P.ground && air === 0 && !press.has('j')) keys.delete('j');
   }); keys.clear(); return ok; };
   const hop = (tx, ty) => { for (let k = 0; k < 6; k++) { press.add('j'); keys.add('j'); if (run(130, () => { P.inv = 9; return steer(tx) && P.ground && Math.abs(P.y - ty) < .02; })) { keys.clear(); return true; } keys.clear(); walk(tx - 2.2); } return false; };
   // กระโดด 2 ชั้นไปที่แท่น id (รอแท่นที่ขยับให้อยู่ในระยะก่อน)
-  const climb = (id, back) => { const q = World1.pads[id]; for (let k = 0; k < 8; k++) { if (back) back(); keys.clear(); if (!run(500, () => P.ground && q[1] - P.y < 2.9 && q[1] - P.y > -.5 && (!q.ly || q.dy <= 0 || P.y > q[1]))) continue; press.add('j'); keys.add('j'); const ok = run(150, i => { P.inv = 9; steer(q[0], .15); if (i === 21) keys.delete('j'); if (i === 22) { press.add('j'); keys.add('j'); } return i > 8 && P.ground; }); keys.clear(); if (ok && P.on === id) return true; } return false; };
+  const climb = (id, back) => { const q = World.pads[id]; for (let k = 0; k < 8; k++) { if (back) back(); keys.clear(); if (!run(500, () => P.ground && q[1] - P.y < 2.9 && q[1] - P.y > -.5 && (!q.ly || q.dy <= 0 || P.y > q[1]))) continue; press.add('j'); keys.add('j'); const ok = run(150, i => { P.inv = 9; steer(q[0], .15); if (i === 21) keys.delete('j'); if (i === 22) { press.add('j'); keys.add('j'); } return i > 8 && P.ground; }); keys.clear(); if (ok && P.on === id) return true; } return false; };
   // หนาม: ยืนก่อนถึงแปลง รอหนามหดแล้วพุ่ง
   const thorn = b => { for (let k = 0; k < 8; k++) { need(walk(b.x - b.w - .75, { tol: .12 }), 'หน้าหนาม'); run(400, () => b.c < .1); P.face = 1; keys.add('r'); press.add('d'); run(26); keys.delete('r'); run(22); if (P.x > b.x + b.w) return true; run(80); } return false; };
   // กระโดดจากริมฝั่งแล้วพุ่งกลางอากาศทะลุม่าน
