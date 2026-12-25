@@ -3,6 +3,7 @@
 const Save = (() => {
   const KEY = 'linlin-progress', MEDAL = ['bronze', 'silver', 'gold'], worlds = { 1: World1, 2: World2 }, texts = { 1: Content, 2: Content2 };
   let mem = null; // ถ้าเครื่องไม่ให้บันทึก อย่างน้อยจำไว้จนกว่าจะปิดหน้าเกม
+  let known = false; // เบราว์เซอร์ที่ไม่ให้เก็บข้อมูล: อย่างน้อยจำไว้ระหว่างที่หน้านี้เปิดอยู่
   const raw = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const progress = () => { const d = raw(KEY) || mem, r = d && d.v === 1 && Array.isArray(d.passed) ? d : { v: 1, passed: [], medal: {} }; for (const k of ['medal', 'stars']) if (!r[k] || typeof r[k] !== 'object') r[k] = {}; const s = raw('linlin-level1'); if (s && s.done && !r.passed.includes(1)) r.passed.push(1); return r; };
   const write = r => { mem = r; try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { } };
@@ -20,7 +21,7 @@ const Save = (() => {
     open: lv => !!worlds[lv], // ทุกด่านที่สร้างแล้วเล่นได้ทันที ไม่ต้องผ่านด่านก่อนหน้า (ผู้ใช้กำหนด)
     busy: lv => { const s = raw('linlin-level' + lv); return !!(s && s.v && !s.done); }, // มีเกมค้างไว้
     /* เคยฝึกปุ่มแล้วหรือยัง: ผ่านลานฝึก ผ่านด่านใดด่านหนึ่ง หรือบอกเองว่าเล่นเป็นแล้ว */
-    trained(on) { if (on) try { localStorage.setItem('linlin-trained', 1); } catch (e) { } let v = 0; try { v = localStorage.getItem('linlin-trained'); } catch (e) { } const s = raw('linlin-level1'); return !!v || progress().passed.length > 0 || !!(s && s.q > 6) || Save.busy(2); },
+    trained(on) { if (on) known = true; if (known) { try { localStorage.setItem('linlin-trained', 1); } catch (e) { } return true; } let v = 0; try { v = localStorage.getItem('linlin-trained'); } catch (e) { } const s = raw('linlin-level1'); return !!v || progress().passed.length > 0 || !!(s && s.q > 6) || Save.busy(2); },
     medalOf: n => n === 6 ? 'gold' : n >= 4 ? 'silver' : 'bronze'
   };
 })();

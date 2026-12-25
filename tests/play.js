@@ -226,6 +226,10 @@ const suites = {
     await load1(() => p.click('#toHome')); o.home = await vis('#cont') && !await vis('#new'); await p.click('#cont'); o.kept = await p.evaluate(q => demo.L.q === q && q > 6, q);
     await p.click('#pauseBtn'); await p.click('#restart'); o.confirms = await vis('#confirm'); await p.click('#confirm .big'); o.cancels = await vis('#pause') && await p.evaluate(() => Save.busy(1)); await p.click('#restart'); await load1(() => p.click('#cfYes')); o.restarts = await p.evaluate(() => demo.L.q === 0 && demo.ui.talking && !demo.ui.screen && !Save.busy(1)); return o;
   },
+  // เบราว์เซอร์ที่ห้ามเก็บข้อมูล: ยังเลือกด่าน 2 ได้ ไม่ถามเรื่องฝึกปุ่มวนซ้ำ
+  async noStorage(p) {
+    const o = {}; await p.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('ห้าม', 'SecurityError'); } })); await p.reload(); await ready(p); await p.click('#title [data-open=levels]'); await p.click('#lvs [data-new="2"]'); o.asks = await p.locator('#train').isVisible(); await Promise.all([p.waitForEvent('load'), p.click('#trNo')]); await ready(p); o.plays2 = await p.evaluate(() => LEVEL === 2 && demo.ui.talking && !demo.ui.screen); return o;
+  },
   // คำใบ้วิธีสู้: ขึ้นกับ 2 ตัวแรกของแต่ละชนิด ตัวต่อไปไม่ขึ้น และกลับมาเมื่อโดนตี
   async tips(p) {
     await load(p, { cp: 1, q: 8 }); return p.evaluate(() => { const o = {}, { ui, P } = demo; ui.hp(5, 0); o.two = ui.tip('bee', 1) && ui.tip('bee', 2) && ui.tip('bee', 1); o.third = !ui.tip('bee', 3); o.other = ui.tip('mushroom', 3); ui.tip('bee', 3); ui.hp(4, 0); o.back = ui.tip('bee', 3) && !ui.tip('bee', 4); return o; });
