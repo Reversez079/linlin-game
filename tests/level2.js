@@ -196,6 +196,16 @@ module.exports = ({ ready, settle, endTop }) => {
         quiet(1); set(K - 11); P.inv = 0; const x0 = P.x; b.wind = 1; run(50); o.windPushes = P.x < x0 - 1.5; b.wind = 4; run(200, () => P.hp < 5);
         o.caramelHurts = P.hp === 4; o.windWalk = act(1, 'wind', K - 9, () => { keys.add('r'); jumpWave(); }) === 5 && P.x > K - 10; quiet(0); set(K - 9);
         run(3); o.poolOnlyRound2 = !demo.scene.children.some(g => g.visible && Math.abs(g.position.x - K + 14.9) < .01 && g.position.y === Y);
+        // สลับร่าง: อ่านได้ไม่จำกัดเวลา ฟาดไม่ได้จนกว่าจะกดจำได้ ตัวจริงขยับในครั้งแรก หยุดตรงช่องเดิม ผิดครบ 2 ครั้งสลับช้าลง
+        const cards = () => L.bubbles.map(c => +c.g.position.x.toFixed(2)), real = () => L.bubbles.find(c => c.bad),
+          open = () => { quiet(b.round); set(K - 7.8); b.t = 0; run(200, () => demo.ui.talking || L.wave); Bot.read(); run(20); },
+          swap = () => { const x = real().g.position.x; Bot.tap('e'); let n = 0; run(900, () => { n++; return !L.wave.stage; }); return [real().g.position.x !== x, n]; };
+        open(); const x0c = cards(); run(900); press.add('a'); run(30); o.readFree = L.wave.stage === 'read' && !L.wave.lock && !L.bubbles.some(c => c.shut);
+        const [moved, n1] = swap(); o.swapMoves = moved && L.bubbles.every(c => c.shut); o.slotsKept = cards().sort().join() === x0c.sort().join();
+        for (let i = 0; i < 2; i++) { if (i) swap(); P.x = L.bubbles.find(c => !c.bad).g.position.x; run(30); Bot.tap('a'); run(200, () => demo.ui.talking); Bot.read();
+          b.thick = 0; open(); }
+        o.slower = L.wrongN === 2 && swap()[1] > n1 * 1.3; P.x = real().g.position.x; run(30); Bot.tap('a'); run(200, () => demo.ui.talking); Bot.read();
+        o.swapStuns = b.phase === 'stun'; quiet(0); run(3);
         // มึนแล้วตีไม่ทัน: พลังที่ลดแล้วไม่คืน; ล้ม: กลับจุดพักก่อนบอส รอบเดิม
         b.phase = 'stun'; b.stun = 1; b.hp = 3; run(100); o.keepsDamage = b.phase === 'dodge' && b.hp === 3 && b.round === 0; b.round = 1; P.hp = 1;
         P.inv = 0; quiet(1); run(2); L.fire('wave'); set(K - 9); P.hp = 1; run(300, () => L.down > 0); run(120);

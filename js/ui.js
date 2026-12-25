@@ -114,7 +114,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
       show('explain', true); show('hint', false); wait = .7; },
     /* โจทย์ใหญ่กลางจอ: { n, text } */
     ask(o, then) { box = { then }; $('explain').className = 'ask';
-      put('exBox', `<h2>${o.n}</h2><p class="q">${o.text}</p><p>${keyed(Lv.askHow)}</p><div class="go">${tap('เริ่มหา')}</div>`); show('explain', true);
+      put('exBox', `<h2>${o.n}</h2><p class="q">${o.text}</p><p>${keyed(o.how || Lv.askHow)}</p><div class="go">${tap('เริ่มหา')}</div>`); show('explain', true);
       show('hint', false); show('banner', false); wait = .5; },
     /* แถบโจทย์ค้างด้านบนระหว่างหาใบประกาศ */
     banner(o) {
