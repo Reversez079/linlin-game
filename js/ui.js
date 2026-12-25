@@ -47,7 +47,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
     stars(a, b) { put('stars', `★ ${a}`); $('stars').setAttribute('aria-label', `ดาว ${a} จาก ${b}`); },
     zone(n) { [...$('zones').children].forEach((e, i) => { e.className = i < n ? 'done' : i === n ? 'now' : ''; }); put('zoneN', Lv.zones[n]); },
     goal(text, dir, votes) { put('goal', text ? `<b>${text}</b>${votes ? Lv.parts ? `<b>${ui.got.filter(Boolean).length}/3</b>` : `<span class="frs">${icons()}</span>` : ''}${dir ? `<i class="${dir > 0 ? '' : 'back'}">➜</i>` : ''}` : ''); show('goal', !!text); },
-    hint(s) { put('hint', s ? keyed(s) : ''); show('hint', !!s && !talk && !box); $('hint').dataset.on = s ? 1 : ''; },
+    hint(s, bad) { put('hint', s ? keyed(s) : ''); show('hint', !!s && !talk && !box); $('hint').dataset.on = s ? 1 : ''; $('hint').classList.toggle('bad', !!bad); },
     toast(s, t = 2.6) { put('toast', s); show('toast', true); toastT = t; },
     talk(lines, then) { talk = { lines, i: 0, then }; show('hint', false); showLine(); },
     /* กล่องคำอธิบายกลางจอ: { ok, head, by, text, why, notes } */
@@ -55,7 +55,10 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
     /* โจทย์ใหญ่กลางจอ: { n, text } */
     ask(o, then) { box = { then }; $('explain').className = 'ask'; put('exBox', `<h2>${o.n}</h2><p class="q">${o.text}</p><p>${keyed(Lv.askHow)}</p><div class="go">${tap('เริ่มหา')}</div>`); show('explain', true); show('hint', false); show('banner', false); wait = .5; },
     /* แถบโจทย์ค้างด้านบนระหว่างหาใบประกาศ */
-    banner(o) { if (o) { put('banner', `<small>${o.n}</small>${o.text}`); $('banner').classList.toggle('low', !!o.low); } if ($('banner').hidden === !!o) { show('banner', !!o); document.body.classList.toggle('asking', !!o); } },
+    banner(o) { if (o) { put('banner', o.chat === undefined ? `<small>${o.n}</small>${o.text}` : o.text + `<div class="steps">${Content2.parts.map((p, i) => `<i class="${i < o.chat ? '' : i === o.chat ? 'e' : 'w'}">${i < o.chat ? p.text.split('|')[0] + '...' : i === o.chat ? 'ต่อด้วย?' : '?'}</i>`).join('›')}</div>`); $('banner').classList.toggle('low', !!o.low); } if ($('banner').hidden === !!o) { show('banner', !!o); document.body.classList.toggle('asking', !!o); } },
+    /* โทรศัพท์ของน้องมาร์ช (ด่าน 2): n = จำนวนข้อความที่ต่อแล้ว; จอกว้างอยู่ข้างขวาตลอด (side) จอเล็กเด้งขึ้นครู่หนึ่งเมื่อ pop */
+    side: () => document.body.classList.contains('side'),
+    chat(c) { const O = Content2.order, on = !!c, B = document.body.classList; if (c) { put('chat', `<header><i>?</i><div>${O.from}<small>${O.head}</small></div></header><ol>${Content2.parts.map((p, i) => `<li class="${i < c.n ? i === c.n - 1 ? 'new' : '' : i === c.n ? 'on' : 'off'}">${i < c.n ? `<p>${p.text.split('|').map(s => `<span>${s}</span>`).join('')}</p><b>${i + 1} ${Content2.steps[i]}</b>${O.reply[i] ? `<em>${O.reply[i]}</em>` : ''}` : `<q>${i === c.n ? O.slot[i] : ''}</q>`}</li>`).join('')}</ol>`); $('chat').classList.toggle('pop', !!c.pop); } B.toggle('popped', on && !!c.pop); if ($('chat').hidden === on) { show('chat', on); B.toggle('chatting', on); } },
     /* แนวตั้ง: ข้อความของใบประกาศที่ยืนอยู่ ขยายให้อ่านชัด */
     pick(o) { if (o) put('pick', `<small>${o.by}</small>${o.text.replace(/\|/g, ' ').replace(/\*([^*]+)\*/g, o.hint ? '<u>$1</u>' : '$1')}`); if ($('pick').hidden === !!o) { show('pick', !!o); document.body.classList.toggle('picking', !!o); } },
     /* หัวใจที่เก็บได้ลอยเข้าแถบหัวใจ */

@@ -1,6 +1,7 @@
-/* เสียงทั้งเกม สังเคราะห์ด้วย Web Audio ไม่มีไฟล์เสียงและไม่ใช้เพลงของใคร
+/* เสียงทั้งเกม: เอฟเฟกต์สังเคราะห์สดด้วย Web Audio ส่วนเพลงอัดไว้ล่วงหน้าใน js/tunes/ (แต่งเองใน tools/music.js) ไม่ใช้เพลงของใคร
    Sound.play(ชื่อ) = เสียงเอฟเฟกต์, Sound.music(ชื่อ) = เปลี่ยนเพลง
    เบราว์เซอร์ให้เริ่มเสียงได้หลังคลิก ยกนิ้วจากจอ หรือกดปุ่มเท่านั้น */
+window.Tunes = window.Tunes || {}; // js/tunes/*.js เติมข้อมูลเพลงลงที่นี่
 const Sound = (() => {
   const semi = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, Bb: 10, B: 11 };
   const hz = n => { const m = /^([A-G][#b]?)(\d)$/.exec(n); return 440 * Math.pow(2, (semi[m[1]] + 12 * (+m[2] + 1) - 69) / 12); };
@@ -84,40 +85,21 @@ const Sound = (() => {
   };
   const GAP = { step: .1, glide: .24, wind: .32, spike: .1, charge: .1, star: .03, land: .08, talk: .1, warn: .5, king: .08, hit: .04 };
 
-  /* ── เพลง: 1 ช่อง = โน้ตเขบ็ตหนึ่งชั้น 8 ช่องต่อห้อง; "-" ลากเสียง "." เงียบ ── */
-  const SONGS = {
-    title: { bpm: 92, lead: 'bell', drum: 0, bass: 'slow', ch: 'F C Dm Bb F C Bb C', mel: `A5 - - C6 - - A5 - | G5 - - E5 - - G5 - | F5 - - A5 - - F5 - | D5 - F5 - Bb5 - - . | C6 - - A5 - - F5 - | E5 - G5 - C6 - - . | D6 - C6 Bb5 - - F5 - | G5 - - - E5 - - .` },
-    field: { bpm: 124, lead: 'pluck', drum: 2, bass: 'bounce', ch: 'C Am F G C Em F G F G Em Am Dm G C G', mel: `E5 - G5 E5 C5 - D5 E5 | C5 - E5 C5 A4 - - . | A4 - C5 A4 F5 - E5 D5 | D5 - B4 D5 G5 - - . | E5 - G5 E5 C6 - B5 G5 | E5 - G5 B5 G5 - - . | A5 G5 F5 E5 F5 - A5 - | G5 - D5 E5 D5 - - .
-      | F5 - F5 A5 C6 - A5 - | G5 - G5 B5 D6 - B5 - | B5 - G5 E5 G5 - - . | A5 - E5 C5 E5 - - . | F5 - D5 F5 A5 - F5 - | G5 F5 E5 D5 B4 - D5 - | E5 - D5 C5 G5 - E5 - | D5 - - . . . G4 B4` },
-    village: { bpm: 102, lead: 'flute', drum: 1, bass: 'bounce', ch: 'G Em C D G Em Am D', mel: `D5 - B4 D5 G5 - F#5 E5 | E5 - - B4 E5 - - . | E5 - G5 E5 C5 - D5 E5 | D5 - - A4 D5 - - . | B5 - A5 G5 D5 - E5 G5 | G5 - F#5 E5 B4 - - . | C5 - E5 A5 G5 - E5 - | F#5 - E5 D5 - - - .` },
-    candy: { bpm: 112, lead: 'pluck', drum: 1, bass: 'bounce', ch: 'F Dm Bb C F Am Bb C', mel: `C5 F5 A5 F5 C6 - A5 - | F5 - A5 D6 A5 - - . | D6 - Bb5 F5 D5 - F5 Bb5 | G5 - E5 G5 C5 - - . | A5 C6 A5 F5 C5 - F5 A5 | C6 - B5 A5 E5 - - . | Bb5 - D6 Bb5 F5 - G5 A5 | G5 - C5 E5 C6 - - .` },
-    news: { bpm: 74, lead: 'bell', drum: 0, bass: 'slow', soft: .6, ch: 'C7 F7 Am7 G', mel: `E5 - - - . . B4 - | A4 - - - . . C5 - | E5 - - - . . G5 - | D5 - - - - . . .` },
-    boss: { bpm: 142, lead: 'brass', drum: 3, bass: 'drive', ch: 'Am Am F G Am C Dm E', mel: `A5 . A5 G5 E5 . C5 D5 | E5 - - . A4 C5 D5 E5 | F5 . F5 E5 C5 . A4 C5 | D5 - - . B4 D5 G5 F5 | A5 . A5 G5 E5 . G5 A5 | C6 - B5 A5 G5 - E5 - | F5 - A5 - D6 - C6 A5 | B5 - G#5 - E5 - - .` },
-    win: { bpm: 118, lead: 'bell', drum: 2, bass: 'bounce', ch: 'C F G C Am F G C', mel: `C5 E5 G5 C6 - G5 C6 - | A5 - C6 - F5 - A5 - | B5 - D6 - G5 - B5 D6 | C6 - - - G5 - - . | C6 - A5 E5 A5 - - . | A5 - F5 A5 C6 - A5 - | G5 - B5 - D6 - B5 G5 | C6 - - - - - . .` }
-  };
-  for (const s of Object.values(SONGS)) { s.steps = s.mel.trim().split(/[\s|]+/); s.bars = s.ch.split(' ').map(chord); s.len = s.steps.length; s.dt = 30 / s.bpm; }
-  function songStep(b, s, i, t, out) {
-    const k = i % s.len, e = k % 8, c = s.bars[Math.floor(k / 8) % s.bars.length], n = s.steps[k], v = s.soft || 1, T = s.dt;
-    if (n !== '.' && n !== '-') { let L = 1; while (s.steps[(k + L) % s.len] === '-') L++; const f = hz(n), d = L * T;
-      if (s.lead === 'bell') { b.tone(t, { f, d: Math.max(.5, d * 1.3), v: .15 * v, out }); b.tone(t, { f: f * 3, d: .16, v: .03 * v, out }); }
-      if (s.lead === 'pluck') { b.tone(t, { f, d: Math.max(.24, d * .9), v: .15, w: 'triangle', out }); b.tone(t, { f: f * 2, d: .12, v: .05, out }); }
-      if (s.lead === 'flute') { b.tone(t, { f, d: d * .95 + .08, v: .13, a: .04, vib: 5, out }); b.tone(t, { f: f * 2, d: d * .6, v: .025, a: .04, out }); }
-      if (s.lead === 'brass') { b.tone(t, { f, d: d * .8 + .08, v: .06, w: 'square', a: .012, out }); b.tone(t, { f: f / 2, d: d * .8 + .08, v: .1, w: 'triangle', a: .012, out }); } }
-    // เสียงประสาน
-    if (s.bass === 'slow') { if (e === 0) c.forEach(m => b.tone(t, { f: mid(60 + m), d: T * 7.5, v: .035 * v, a: .4, w: 'triangle', out })); b.tone(t, { f: mid(60 + c[[0, 1, 2, 1, 0, 2, 1, 2][e]] + (e > 3 ? 12 : 0)), d: .5, v: .035 * v, out }); if (e === 0 || e === 4) b.tone(t, { f: mid(36 + c[e ? 2 : 0]), d: T * 3.6, v: .15 * v, a: .02, w: 'triangle', out }); }
-    if (s.bass === 'bounce') { if (e % 4 === 0) b.tone(t, { f: mid(36 + c[e ? 2 : 0]), d: .3, v: .22, w: 'triangle', out }); if (e % 2 === 1) c.forEach(m => b.tone(t, { f: mid(60 + m), d: .13, v: .032, w: 'triangle', out })); }
-    if (s.bass === 'drive') { b.tone(t, { f: mid(33 + c[0] % 12 + (c[0] >= 9 ? 0 : 12) - 9 + (e % 4 === 3 ? 12 : 0)), d: .15, v: .2, w: 'triangle', out }); if (e === 0 || e === 3 || e === 6) c.forEach(m => b.tone(t, { f: mid(60 + m), d: .16, v: .028, w: 'square', out })); }
-    // จังหวะ
-    if (s.drum >= 2 && e % 4 === 0) b.tone(t, { f: 120, to: 45, d: .13, v: .26, out }); if (s.drum === 3 && e === 3) b.tone(t, { f: 120, to: 45, d: .12, v: .2, out });
-    if (s.drum >= 2 && e % 4 === 2) b.noise(t, { f: 1800, d: .09, v: s.drum === 3 ? .13 : .07, q: .8, out }); if (s.drum) b.noise(t, { f: 7500, d: .03, v: e % 2 ? .035 : .018, w: 'highpass', out });
-  }
+  /* ── เพลง ──
+     โหลดทีละเพลงเมื่อต้องใช้ (รวมไฟล์เดียวแล้วเพลงอยู่ท้ายหน้า จึงรอให้หน้าโหลดจบก่อน) แปลงเป็นเสียงแล้วจำไว้ 2 เพลงล่าสุด ไม่ให้กินหน่วยความจำมือถือ */
+  const TUNES = { title: 'หน้าแรก', field: 'ด่าน 1 ทุ่งดอกไม้ลำโพง', village: 'หมู่บ้านเห็ด', candy: 'ด่าน 2 เมืองขนมหวาน', news: 'ช่วงอ่านข้อความ', boss: 'สู้บอส', win: 'จบด่าน' }, HEAD = .1, NEXT = { title: 1, field: 'village', village: 'news', candy: 'news', news: 'boss', boss: 'win' }; // HEAD = เสียงเผื่อหัวไฟล์, NEXT = เพลงที่โหลดรอไว้ (1 = เพลงแรกของด่าน)
+  const files = {}, ready = {}, fetchTune = name => files[name] || (files[name] = new Promise((ok, no) => {
+    const get = () => { if (Tunes[name]) return ok(Tunes[name]); const s = document.createElement('script'); s.src = `js/tunes/${name}.js`; s.onload = () => Tunes[name] ? ok(Tunes[name]) : no(); s.onerror = no; document.head.append(s); };
+    if (!Tunes[name] && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', get); else get(); }).catch(() => { setTimeout(() => delete files[name], 8000); throw Error('โหลดเพลงไม่ได้ ' + name); }));
+  const tune = (ctx, name) => ready[name] || (ready[name] = fetchTune(name).then(f => new Promise((ok, no) => { const t = atob(f.data), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); ctx.decodeAudioData(u.buffer, buf => ok({ buf, sec: f.sec }), no); })).then(r => { const old = Object.keys(ready).filter(k => k !== name && k !== want); if (old.length > 1) delete ready[old[0]]; return r; }, e => { delete ready[name]; throw e; }));
 
   // ── เล่นจริง ──
   const KEY = 'linlin-sound', set = { music: .6, sfx: .8, mute: false }; try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) for (const k of ['music', 'sfx']) if (s[k] >= 0 && s[k] <= 1) set[k] = +s[k]; if (s) set.mute = !!s.mute; } catch (e) { }
-  let ac = null, b, main, sfx, mus, want = null, cur = null, duck = 1; const last = {}, count = {}, api = { set, FX, SONGS, log: count };
-  const apply = () => { if (!ac) return; const t = ac.currentTime; main.gain.setTargetAtTime(set.mute ? 0 : 1, t, .02); sfx.gain.setTargetAtTime(set.sfx, t, .02); mus.gain.setTargetAtTime(set.music * duck, t, .1); };
-  const swap = () => { if (!ac || (cur && cur.name) === want) return; const t = ac.currentTime; if (cur) { const o = cur.out; o.gain.cancelScheduledValues(t); o.gain.setTargetAtTime(0, t, .25); setTimeout(() => o.disconnect(), 2500); } cur = null; if (want) { const out = ac.createGain(); out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(1, t + .1, .25); out.connect(mus); cur = { name: want, s: SONGS[want], i: 0, at: t + .25, out }; } };
-  const pump = () => { if (!cur || ac.state !== 'running') return; if (cur.at < ac.currentTime) cur.at = ac.currentTime + .05; while (cur.at < ac.currentTime + .4) { songStep(b, cur.s, cur.i++, cur.at, cur.out); cur.at += cur.s.dt; } };
+  let ac = null, b, main, sfx, mus, want = null, cur = null, duck = 1; const last = {}, count = {}, api = { set, FX, TUNES, log: count };
+  const apply = () => { if (!ac) return; const t = ac.currentTime; main.gain.setTargetAtTime(set.mute ? 0 : 1, t, .02); sfx.gain.setTargetAtTime(set.sfx, t, .02); mus.gain.setTargetAtTime(set.music * .65 * duck, t, .1); };
+  const stopTune = () => { if (!cur) return; const { out, src } = cur, t = ac.currentTime; cur = null; if (!src) return; out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(0, t, .25); setTimeout(() => { try { src.stop(); } catch (e) { } out.disconnect(); }, 2000); };
+  const swap = () => { if (!ac || (cur && cur.name) === want) return; stopTune(); if (!want) return; const me = cur = { name: want }, ctx = ac;
+    tune(ctx, want).then(({ buf, sec }) => { if (cur !== me || ac !== ctx) return; const src = ctx.createBufferSource(), out = ctx.createGain(), t = ctx.currentTime; src.buffer = buf; src.loop = true; src.loopStart = HEAD; src.loopEnd = HEAD + sec; out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(1, t + .05, .2); src.connect(out); out.connect(mus); src.start(t + .05, HEAD); Object.assign(me, { src, out }); const nx = NEXT[want]; if (nx) fetchTune(nx === 1 ? LEVEL === 2 ? 'candy' : 'field' : nx).catch(() => 0); }, () => { setTimeout(() => { if (cur === me) { cur = null; swap(); } }, 9000); }); };
   /* เปิดเสียงบนโทรศัพท์และ iPad: เบราว์เซอร์ให้สิทธิ์ตอนยกนิ้ว ไม่ใช่ตอนเริ่มแตะ จึงฟังหลายเหตุการณ์และลองใหม่ทุกครั้งที่แตะจนกว่าเสียงจะเดิน */
   const nav = navigator, ios = /iP(hone|ad|od)/.test(nav.userAgent) || nav.platform === 'MacIntel' && nav.maxTouchPoints > 1; let clock = 0, still = 0, since = 0, quiet = null;
   // โหมดเงียบของ iPhone/iPad: iOS 16.4 ขึ้นไปตั้งเป็นแบบเดียวกับวิดีโอ รุ่นเก่ากว่าเล่นไฟล์เงียบวนไว้; ปิดเสียงในเกมแล้วคืนเสียงให้แอปอื่น
@@ -128,7 +110,7 @@ const Sound = (() => {
   const wake = () => { if (!ac || ac.state === 'running' || document.hidden) return; try { const r = ac.resume(); if (r) r.catch(() => 0); } catch (e) { } };
   // เรียกจากการแตะหรือกดปุ่มเท่านั้น; ถ้าเสียงค้าง (สถานะบอกว่าเดินแต่เวลาไม่ขยับ หรือปลุกแล้วเกิน 2 วินาทีไม่ขึ้น) สร้างระบบเสียงใหม่
   const start = () => { loud(true); if (!ac || still > 8 || ac.state !== 'running' && since && performance.now() - since > 2000) { if (!build()) return; } if (ac.state === 'running') return; since = since || performance.now(); wake(); try { const n = ac.createBufferSource(); n.buffer = ac.createBuffer(1, 1, 22050); n.connect(ac.destination); n.start(0); } catch (e) { } };
-  setInterval(() => { if (!ac) return; const t = ac.currentTime; still = ac.state === 'running' && t === clock && !document.hidden ? still + 1 : 0; clock = t; if (ac.state === 'running') since = 0; pump(); }, 100);
+  setInterval(() => { if (!ac) return; const t = ac.currentTime; still = ac.state === 'running' && t === clock && !document.hidden ? still + 1 : 0; clock = t; if (ac.state === 'running') since = 0; }, 100);
   for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, start, true); addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') start(); }, true);
   document.addEventListener('visibilitychange', () => { loud(false); if (!ac) return; if (document.hidden) { try { const r = ac.suspend(); if (r) r.catch(() => 0); } catch (e) { } } else { since = 0; wake(); } });
   // ปุ่ม "ทดสอบเสียง": เล่นเสียงแล้วบอกว่าระบบเสียงของเครื่องเดินจริงหรือไม่
@@ -140,7 +122,9 @@ const Sound = (() => {
   Object.defineProperty(api, 'song', { get: () => want }); Object.defineProperty(api, 'state', { get: () => ac ? ac.state : 'none' });
   /* ใส่เสียงให้เอฟเฟกต์ของการเล่น โดยไม่แตะตัว VFX เดิม */
   api.wrap = fx => { const w = Object.create(fx), map = { step: 'step', jump: 'jump', djump: 'djump', land: 'land', rollStart: 'roll', slam: 'slam', charge: 'charge', ready: 'ready', shoot: 'shoot', hit: 'hit', purify: 'purify', star: 'star', gem: 'gem', bounce: 'bounce', splash: 'splash', hurt: 'hurt', warn: 'warn', spawn: 'spawn', perfect: 'perfect', glide: 'glide' }; for (const [k, s] of Object.entries(map)) w[k] = (...a) => { api.play(s); return fx[k](...a); }; w.slash = (n, ...a) => { api.play('slash' + n); return fx.slash(n, ...a); }; return w; };
-  /* สำหรับทดสอบ: เรนเดอร์แบบออฟไลน์ แล้ววัดความดัง */
-  api.render = async (kind, name) => { const s = kind === 'music' && SONGS[name], sec = s ? s.len * s.dt + 1 : 2.4, oc = new OfflineAudioContext(1, Math.ceil(sec * 22050), 22050), k = bank(oc, oc.destination); if (s) for (let i = 0; i < s.len; i++) songStep(k, s, i, .05 + i * s.dt, oc.destination); else FX[name](k, .02, 1); const d = (await oc.startRendering()).getChannelData(0); let peak = 0, sum = 0, end = 0; for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (!(a <= peak)) peak = a; sum += a * a; if (a > .002) end = i; } return { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / d.length).toFixed(4), sec: +(end / 22050).toFixed(2), data: api.keep ? Array.from(d) : 0 }; };
+  /* สำหรับทดสอบ: วัดความดังแบบออฟไลน์; เพลงวัดรอยต่อตอนวนด้วย (seam ใกล้ 1 = เนียน) */
+  const level = d => { let peak = 0, sum = 0, end = 0; for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (!(a <= peak)) peak = a; sum += a * a; if (a > .002) end = i; } return { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / d.length).toFixed(4), end }; };
+  api.render = async (kind, name) => { const oc = new OfflineAudioContext(1, 2.4 * 22050, 22050); if (kind === 'fx') { FX[name](bank(oc, oc.destination), .02, 1); const r = level((await oc.startRendering()).getChannelData(0)); return { ...r, sec: +(r.end / 22050).toFixed(2) }; }
+    const { buf, sec } = await tune(oc, name), d = buf.getChannelData(0), a = Math.round(HEAD * 22050), b2 = Math.round((HEAD + sec) * 22050); let xy = 0, xx = 0, yy = 0; for (let i = 0; i < 1500; i++) { const x = d[a + i], y = d[b2 + i] || 0; xy += x * y; xx += x * x; yy += y * y; } return { ...level(d), sec, seam: +(xy / Math.sqrt(xx * yy)).toFixed(3) }; };
   return api;
 })();

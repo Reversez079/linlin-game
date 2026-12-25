@@ -1,8 +1,7 @@
 // ชุดทดสอบด่าน 2 เมืองขนมหวาน (play.js เรียกใช้): ทุกชุดเริ่มจากผู้เล่นที่ผ่านด่าน 1 แล้ว
-const path = require('path');
 module.exports = ({ ready, settle, endTop }) => {
   const PASSED = { v: 1, passed: [1], medal: { 1: 'gold' } };
-  const boot = async (p, prog = PASSED) => { await p.evaluate(v => localStorage.setItem('linlin-progress', JSON.stringify(v)), prog); await p.reload(); await again(p); }, again = async p => { await ready(p); await p.addScriptTag({ path: path.join(__dirname, 'bot2.js') }); };
+  const boot = async (p, prog = PASSED) => { await p.evaluate(v => localStorage.setItem('linlin-progress', JSON.stringify(v)), prog); await p.reload(); await again(p); }, again = ready;
   const load = async (p, s) => { await boot(p); await p.evaluate(s => { demo.ui.open(null); demo.L.start({ v: 1, cp: 0, q: 0, round: 0, gems: [], pure: [], ...s }); Bot.run(5); }, s); };
   // ใบคำพูดทั้ง 3 ใบอยู่ในจอ ไม่มีอะไรบัง
   const cardsClear = async p => { await settle(p); return p.evaluate(() => { const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top, ui = ['#banner', '#left', '#right', '#hint', '#boss', '#toast', ...['l', 'r', 'd', 'a', 'j'].map(k => `#pad [data-k=${k}]`)].map(s => document.querySelector(s)).filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()), bn = document.getElementById('banner').getBoundingClientRect(), cards = demo.L.bubbles.map(b => { const g = b.g.position, q = (x, y) => { const v = b.g.position.clone().set(g.x + x, g.y + y, g.z).project(demo.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, [l, t] = q(-1.7, 4.45), [r, d] = q(1.7, 2.5); return { left: l, top: t, right: r, bottom: d }; }); return bn.width > 0 && cards.every(c => c.left >= 0 && c.right <= innerWidth && c.top >= 0 && !ui.some(u => hit(u, c))) && !['#hp', '#pauseBtn'].some(s => hit(bn, document.querySelector(s).getBoundingClientRect())); }); };

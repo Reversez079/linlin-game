@@ -236,7 +236,7 @@ const suites = {
   },
   // ทุกเพลงและทุกเสียงต้องดังจริงและไม่แตก และเสียงที่เกมเรียกต้องมีอยู่
   async sound(p) {
-    return p.evaluate(async () => { const o = {}, bad = []; for (const [k, l] of [['music', Sound.SONGS], ['fx', Sound.FX]]) for (const n of Object.keys(l)) { const r = await Sound.render(k, n); if (!(r.peak > .02 && r.peak < .95)) bad.push(n + ' ' + r.peak); } for (const [n, s] of Object.entries(Sound.SONGS)) if (s.len !== s.bars.length * 8) bad.push('ห้องเพลงไม่ครบ ' + n); o.levels = !bad.length; if (bad.length) console.error(bad.join()); demo.ui.open(null); demo.L.start(null); for (const k of ['train', 'field', 'machine', 'village', 'toGate', 'gate', 'rest', 'boss']) Bot.parts[k](); const miss = Object.keys(Sound.log).filter(n => !Sound.FX[n]); o.allExist = !miss.length; o.used = Object.keys(Sound.log).length > 35; if (miss.length) console.error(miss.join()); return o; });
+    return p.evaluate(async () => { const o = {}, bad = []; for (const n of Object.keys(Sound.FX)) { const r = await Sound.render('fx', n); if (!(r.peak > .02 && r.peak < .95)) bad.push(n + ' ' + r.peak); } for (const n of Object.keys(Sound.TUNES)) { const r = await Sound.render('music', n); if (!(r.peak > .1 && r.peak < 1 && r.rms > .02 && r.sec > 29 && r.seam > .95)) bad.push(n + JSON.stringify(r)); } o.levels = !bad.length; if (bad.length) console.error(bad.join()); demo.ui.open(null); demo.L.start(null); for (const k of ['train', 'field', 'machine', 'village', 'toGate', 'gate', 'rest', 'boss']) Bot.parts[k](); const miss = Object.keys(Sound.log).filter(n => !Sound.FX[n]); o.allExist = !miss.length; o.used = Object.keys(Sound.log).length > 35; if (miss.length) console.error(miss.join()); return o; });
   },
   // เสียงบน iPhone/iPad (จำลองกติกาของ iOS): ปลุกได้เฉพาะตอนยกนิ้ว ถูกขัดจังหวะแล้วกลับมา ค้างแล้วสร้างใหม่ โหมดเงียบ และปุ่มทดสอบเสียง
   async soundTouch(p) {
@@ -288,14 +288,14 @@ const suites = {
     await p.keyboard.press('KeyM'); o.mutes = await p.evaluate(() => Sound.set.mute && Sound.state !== 'none'); await p.reload(); await p.click('[data-m=show]'); o.gallery = await p.locator('#who').isVisible(); await p.click('#home'); o.home = await p.locator('#title').isVisible(); return o;
   }
 };
-const ready = async p => { await p.waitForFunction('window.READY'); await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); };
-Object.assign(suites, require('./level2.js')({ ready, settle, endTop }));
+const ready = p => p.waitForFunction('window.READY');
+Object.assign(suites, require('./level2.js')({ ready, settle, endTop }), require('./dev.js')({ ready }));
 (async () => {
   const opt = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }; if (process.env.CHROME) opt.executablePath = process.env.CHROME;
   const b = await chromium.launch(opt), only = process.argv.slice(2); let bad = 0;
   await Promise.all(Object.entries(suites).filter(([k]) => !only.length || only.includes(k)).map(async ([name, fn]) => {
     const c = await b.newContext(/^phone/.test(name) ? devices['Pixel 7 landscape'] : /^upright/.test(name) ? devices['Pixel 7'] : ['noZoom', 'zoomStuck', 'soundTouch'].includes(name) ? { viewport: { width: 1180, height: 682 }, hasTouch: true, isMobile: true } : { viewport: name === 'lesson' ? { width: 1024, height: 768 } : { width: 960, height: 540 } }), p = await c.newPage(), errs = []; p.setDefaultTimeout(15000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' ? errs.push(m.text()) : process.env.LOG && !/three|GL Driver/.test(m.text()) && console.log(name, m.text())); let r = {};
-    try { if (name !== 'realtime') await p.addInitScript(() => window.SHOT = 1); await p.goto(url); if (name !== 'realtime') await ready(p); r = await fn(p); } catch (e) { errs.push(e.message.split('\n')[0]); }
+    try { if (!/^realtime/.test(name)) await p.addInitScript(() => window.SHOT = 1); await p.goto(url); if (!/^realtime/.test(name)) await ready(p); r = await fn(p); } catch (e) { errs.push(e.message.split('\n').slice(0, 9).join(' ')); }
     if (p.expected) for (let i = errs.length; i--;) if (p.expected.test(errs[i])) errs.splice(i, 1);
     const ok = !errs.length && Object.values(r).every(Boolean); if (!ok) bad++; console.log(ok ? 'ผ่าน  ' : 'ไม่ผ่าน', name, r, errs); await c.close();
   })); await b.close(); process.exit(bad ? 1 : 0);

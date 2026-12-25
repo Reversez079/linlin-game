@@ -14,10 +14,10 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   const renew3 = s => { const c = s.score || []; return { ...s, v: 4, stars: [], round: Math.min(1, s.round || 0), bt: null, score: [0, 1, 2, 3].map(i => c[i] === undefined ? null : c[i]).concat(null), pure: s.pure && s.pure.length === 6 ? [0, 1, 2, 3, 5].map(i => s.pure[i]) : [] }; };
   /* v4: ศัตรู 5 ตัว บอส 2 รอบ */
   const renew4 = s => { const c = s.score || [], p = s.pure || []; const { bt, ...r } = s; return { ...r, v: 5, score: Array.from({ length: 6 }, (_, i) => c[i] === undefined ? null : c[i]), pure: p.length === 5 ? [p[0], 0, 0, p[1], p[2], p[3], 0, 0, p[4]] : [] }; };
-  const read = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v > 0 && s.v < 6 ? [renew2, renew, renew3, renew4].slice(s.v - 1).reduce((a, f) => f(a), s) : null; } catch (e) { return null; } };
-  const write = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } };
+  const read = () => { try { const s = JSON.parse(Boot.get(KEY)); return s && s.v > 0 && s.v < 6 ? [renew2, renew, renew3, renew4].slice(s.v - 1).reduce((a, f) => f(a), s) : null; } catch (e) { return null; } };
+  const write = s => Boot.set(KEY, JSON.stringify(s));
   const save = () => L.hunt || L.train ? 0 : write({ v: 5, cp: L.cp, q: L.q, round: boss.round, score: L.score, news: gateN, gems: gems.map(g => g.got), used: W.cps.map(c => c.used ? 1 : 0), pure: friends.map(m => m.st === 'pure' ? 1 : 0), done: false });
-  L.saved = read; L.erase = () => { try { localStorage.removeItem(KEY); } catch (e) { } };
+  L.saved = read; L.erase = () => Save.erase(1);
 
   // ── ชาวบ้าน ──
   const villager = (x, s, z = -.9) => { const m = Cast.make('mushroom'); m.root.position.set(x, 0, z); m.root.scale.setScalar(s); scene.add(m.root); return { x, m }; };
