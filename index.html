@@ -49,6 +49,9 @@ kbd{font:inherit;display:inline-block;min-width:1.9em;text-align:center;backgrou
 #zones{display:flex;gap:7px;list-style:none;padding:0}#zones li{width:11px;height:11px;border-radius:50%;background:#d8ccf0}#zones .done{background:#27aef0}
 #zones .now{background:#27aef0;box-shadow:0 0 0 3px #bfe6fb}
 #prompt{left:0;top:0;white-space:nowrap}
+@media(orientation:landscape){.touch #banner.wide{font-size:23px;max-width:56vw}}
+#fade{position:absolute;inset:0;top:0;right:0;bottom:0;left:0;background:#fff;opacity:0;pointer-events:none}#fade.on{animation:fade .55s ease-out}@keyframes fade{0%{opacity:1}100%{opacity:0}}
+#banner.wide{font-size:25px;max-width:min(860px,62vw);width:-moz-max-content;width:max-content;white-space:normal;text-align:center;text-wrap:balance}#banner u{text-decoration-color:#ffd23f;text-decoration-thickness:3px;text-underline-offset:4px}
 .screen{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;overflow:auto}
 .nb{white-space:nowrap}#title{align-items:flex-start;padding-left:max(5vw,env(safe-area-inset-left))}
 .home{width:440px;display:flex;flex-direction:column;align-items:center;gap:20px}
@@ -308,7 +311,7 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 <div id="banner" class="ui play" role="status" hidden></div>
 <div id="boss" class="ui play" hidden><div><span id="bossName"></span><span id="bossSt"></span></div><div id="bossHp"><div><i></i></div><div><i></i></div><div><i></i></div></div><div id="stun"></div></div>
 <div id="right" class="ui play"><span id="stars" class="pill"></span><button id="pauseBtn">หยุด</button></div>
-<div id="toast" class="ui pill play" role="status" hidden></div><div id="prompt" class="ui pill play" hidden></div>
+<div id="fade" aria-hidden="true"></div><div id="toast" class="ui pill play" role="status" hidden></div><div id="prompt" class="ui pill play" hidden></div>
 <div id="low" class="ui play"><div id="pick" hidden></div><div id="hint" hidden></div><div id="talk" aria-live="polite" hidden><div id="who2"></div><div id="line"></div><div id="more"><span class="kb">กด <kbd>E</kbd> ไปต่อ</span><span class="tp">แตะเพื่อไปต่อ</span></div></div><div id="zonebar"><span id="zoneN"></span><ol id="zones" aria-hidden="true"></ol></div></div>
 <button id="home" class="ui">กลับหน้าแรก</button>
 <div id="title" class="screen" hidden><div class="home"><h1>อาณาจักรเมฆแสนฝัน</h1><button id="cont" class="big">เล่นต่อ<small class="where"></small></button><button id="new" class="big"><span id="newT">เริ่มเล่น</span><small class="where"></small></button><div class="tiles"><button data-open="levels"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.200 5.800 20.600l1.400-6.800L2.100 9.100 9 8.300z" fill="#ffb400"/></svg>เลือกด่าน</button><button data-open="book"><svg viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h7z" fill="#1fa2e8"/></svg>สมุดความรู้</button><button data-m="show"><svg viewBox="0 0 24 24"><path d="M3 22a9 8 0 0 1 18 0z" fill="#1f9d57"/><circle cx="12" cy="8" r="5" fill="#1f9d57"/></svg>ตัวละคร</button><button data-open="settings"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18" stroke="#7a4fd0" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="7" r="3.600" fill="#7a4fd0"/><circle cx="16" cy="17" r="3.600" fill="#7a4fd0"/></svg>ตั้งค่า</button></div></div></div>
@@ -344,14 +347,18 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 <script src="js/world2.js"></script>
 <script src="js/content3.js"></script>
 <script src="js/world3.js"></script>
+<script src="js/content4.js"></script>
+<script src="js/world4.js"></script>
 <script src="js/fly.js"></script>
 <script src="js/save.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/level1.js"></script>
 <script src="js/level2.js"></script>
 <script src="js/level3.js"></script>
+<script src="js/level4.js"></script>
 <script src="js/app.js"></script>
 <script src="js/bot.js"></script>
 <script src="js/bot2.js"></script>
 <script src="js/bot3.js"></script>
+<script src="js/bot4.js"></script>
 <script src="js/dev.js"></script></body></html>

@@ -202,6 +202,19 @@ const Cast = (() => {
       return { faces: [fc], bad: [],
         tick(t, st) { const f = S(t * (st === 'attack' ? 22 : 12)) * .55; w[0].rotation.y = f; w[1].rotation.y = -f;
           k.rotation.x = st === 'attack' ? -1.4 : S(t * 4) * .2; } }; }],
+    spider: [4, 'แมงมุมดักสาย', 0,
+      p => { const V = '#a06be8', g = G(p, 0, .62, 0); B(g, .46, V, 0, 0, 0); B(g, .4, '#7f4fd0', 0, .14, -.42, 1.05, 1, 1.05);
+        for (const [x, y] of [[-.16, .42], [.16, .42], [0, .56]]) B(g, .08, '#ffc2e6', x, y, -.36, 1, .6, 1);
+        const fc = face(g, .46, 0, 0, 0, 1, 1, 1, { s: 36, iris: '#ff8a3c', gap: 1.45, dy: -12 }),
+          line = cap(p, .018, 9, '#ffffff', 0, 5.6, -.2); line.castShadow = false;
+        const legs = [-1, 1].flatMap(d => [0, 1, 2].map(i => { const q = G(g, d * .34, -.04 - i * .07, .16 - i * .2);
+          tube(q, [[0, 0, 0], [d * .3, .2, 0], [d * .5, .04, 0], [d * .56, -.36, 0]], .06, '#7f4fd0', .4); B(q, .085, '#ffb3d9', d * .56, -.4, 0);
+          return [q, d, i]; }));
+        const w = G(g, 0, -.5, .3); tor(w, .2, .02, '#ffffff', 0, 0, 0); tor(w, .11, .02, '#ffffff', 0, 0, 0);
+        for (let i = 0; i < 3; i++) cap(w, .012, .4, '#ffffff', 0, 0, 0, 0, 0, i * PI / 3);
+        return { faces: [fc], bad: [w], good: [star(g, .18, GOLD, 0, .62, .1)],
+          tick(t, st) { line.visible = !['pure', 'hurt'].includes(st); w.rotation.z = S(t * 2) * .2;
+            legs.forEach(([q, d, i]) => { q.rotation.z = d * (S(t * (st === 'warn' ? 26 : 5) + i * 1.3) * .12 + (st === 'attack' ? .5 : 0)); }); } }; }],
     cloud: [5, 'เมฆส่งต่อ', .65,
       p => { const g = G(p, 0, .5, 0), m = mat('#c4b8f5', { rough: .8 }).clone(); m.onBeforeCompile = mat('#fff').onBeforeCompile;
         [[0, 0, 0, .44], [-.42, -.08, -.02, .3], [.42, -.07, -.02, .29], [-.2, .28, -.05, .32], [.2, .33, -.08, .34], [0, -.05, -.3, .36],

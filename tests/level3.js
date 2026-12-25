@@ -53,7 +53,7 @@ module.exports = ({ ready, settle, endTop }) => {
         const miss = Object.keys(Sound.log).filter(n => !Sound.FX[n]); r.sounds = !miss.length; if (miss.length) console.error(miss.join()); return r; }));
       await p.click('#endGo'); const c = await p.locator('#cards').innerText();
       o.endCards = c.includes('1441') && c.includes('เร่งให้รีบทำ') && c.includes('บอกผู้ใหญ่ทันที');
-      o.next = await p.locator('#nextLv').innerText() === 'เลือกด่าน';
+      o.next = await p.locator('#nextLv').innerText() === 'เล่นด่าน 4';
       await p.reload(); await ready(p); await p.click('#title [data-open=book]'); await p.locator('#tabs button').nth(3).click();
       const t = await p.locator('#page').innerText();
       o.book = ['แอบอ้าง', 'รหัสผ่าน', 'ไม่กดลิงก์', '1441', 'ชวนคิดกับคุณครู'].every(s => t.includes(s)) && await p.locator('#tabs .off').count() === 2;
@@ -235,7 +235,7 @@ module.exports = ({ ready, settle, endTop }) => {
         { ...PASSED, passed: [1, 2, 3], medal: { 1: 'gold', 2: 'gold', 3: 'silver' },
           stars: { 3: [...Array(N).keys()].map(i => pick.includes(i) ? 0 : 1).join('') } });
       await p.click('#title [data-open=levels]'); await p.click('[data-hunt="3"]'); o.twoZones = await p.locator('#huntZ button').count() === 2;
-      await p.click('#huntZ button >> nth=1');
+      await Promise.all([p.waitForEvent('load'), p.click('#huntZ button >> nth=1')]); await ready(p);
       Object.assign(o,
         await p.evaluate(pick => {
           const { P, L, mons, W } = demo, { run } = Bot, r = {}, goal = () => document.getElementById('goal'),
