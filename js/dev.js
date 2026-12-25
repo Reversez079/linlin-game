@@ -3,7 +3,7 @@
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '2.3';
+const VERSION = '3.0';
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
@@ -98,20 +98,24 @@ const Dev = !window.demo ? null : (() => {
 
   // ── ไปที่ช่วงไหนก็ได้: สร้างเกมที่เล่นค้างไว้ตรงนั้น แล้วโหลดหน้าใหม่แบบเดียวกับ "เล่นต่อ" ──
   // [ชื่อ, จุดพัก, ลำดับภารกิจ, รอบบอส, x, y, จบด่าน]; ไม่มีจุดพัก = เริ่มด่านใหม่
-  const A2 = World2.AT,
+  const A2 = World2.AT, A3 = World3.AT,
     boss = (cp, q, x, y) => [[1, 0], [2, 1], [3, 2]].map(([n, r]) => ['บอส ' + n, cp, q, r, x, y]).concat([['จบด่าน', cp, q, 2, x + 3, y, 1]]);
   const SPOTS = { 1: [['ลานฝึก'], ['ทุ่งผลึก', 1, 8], ['กระดานโหวต', 2, 9], ['หมู่บ้าน', 3, 10], ['กระดานข่าว', 5, 11, 0, 179, 0], ...boss(6, 12, 202.6, 0)],
     2: [['ประตูเมือง'], ['ถนนลูกกวาด', 1, 2], ['ต่อแชท', 1, 3, 0, A2.order - 7, 0], ['แม่น้ำ', 2, 5], ['ลานหน้ากาก', 3, 7, 0, A2.plaza - 7.5, 27],
-      ...boss(4, 8, A2.boss - 14.4, World2.PEAK)] };
+      ...boss(4, 8, A2.boss - 14.4, World2.PEAK)],
+    3: [['ท่าเรือ'], ['สะพานฟอง', 1, 1], ['จดหมายใบใหญ่', 1, 2, 0, A3.post - 7, 0], ['ดำน้ำ', 2, 3], ['ใต้ทะเลสาบ', 3, 4],
+      ['คัดจดหมาย', 3, 4, 0, A3.sort - 7.4, World3.DEEP], ['ลำฟอง', 3, 5, 0, A3.rise - 2.4, World3.DEEP],
+      ...boss(4, 6, 148, 0)] }, LAST = { 1: 12, 2: 8, 3: 6 };
   const small = () => document.body.classList.contains('touch'); // จอเล็ก: ซ่อนแผงให้เองหลังเลือก
   function goTo(lv, i) {
     if (small()) opt().hide = true;
     const [, cp, q, round = 0, x, y, end] = SPOTS[lv][i], w = Save.worlds[lv], far = (x, y) => w.path ? w.path(x, y) : x; Boot.dev.at = null;
     if (cp === undefined) { Save.erase(lv); Boot.go(`lv=${lv}&new`); return; }
-    const [cx, cy = 0] = [].concat(w.cps[cp]), s = far(x === undefined ? cx : x, y === undefined ? cy : y), last = q === (lv === 1 ? 12 : 8);
+    const [cx, cy = 0] = [].concat(w.cps[cp]), s = far(x === undefined ? cx : x, y === undefined ? cy : y), last = q === LAST[lv];
     Boot.set('linlin-level' + lv,
       JSON.stringify({ v: lv === 1 ? 5 : 1, cp, q, round, score: Array.from({ length: 6 }, (_, k) => end || last && k < 3 + round ? 1 : null),
-        masks: last ? 3 : 0, gems: q > (lv === 1 ? 8 : 2) ? [1, 1, 1] : [], used: [], pure: w.mons.map(m => far(m[1], m[4] || 0) < s ? 1 : 0) }));
+        masks: last || lv === 3 && q === 5 ? 3 : 0, gems: q > (lv === 1 ? 8 : 2) ? [1, 1, 1] : [], used: [],
+          pure: w.mons.map(m => far(m[1], m[4] || 0) < s ? 1 : 0) }));
     if (x !== undefined) Boot.dev.at = [x, y, end]; Boot.go(`lv=${lv}&go`);
   }
   const arrive = () => { const a = Boot.dev.at; if (!a) return; Boot.dev.at = null; P.x = P.safe = a[0]; P.y = P.safeY = World.topOf(a[0], a[1]);
@@ -123,7 +127,7 @@ const Dev = !window.demo ? null : (() => {
   const stopAuto = (text, kind) => { if (!auto) return; auto = null; D.drive = null; D.keys.clear(); msg = text ? { text, kind } : null;
     if (text) opt().hide = false; draw(); };
   function startAuto() {
-    const B = LEVEL === 1 ? Bot : Bot2, it = (function* () { for (const k of B.order) yield* B.gen.parts[k](); })(); Bot.wait = 70;
+    const B = [Bot, Bot2, Bot3][LEVEL - 1], it = (function* () { for (const k of B.order) yield* B.gen.parts[k](); })(); Bot.wait = 70;
     auto = { t: 0, acc: 0, lost: 0, hp: P.hp }; msg = { text: 'เกมกำลังเล่นเอง กดความเร็วเพื่อดูไวขึ้นได้' }; draw();
     D.drive = dt => { auto.acc += dt;
       while (auto && auto.acc >= 1 / 60) { auto.acc -= 1 / 60; let r;
@@ -159,6 +163,8 @@ const Dev = !window.demo ? null : (() => {
       L.targets.forEach(g => { if (g.on()) rect(g.x - g.r, g.y - 1, g.x + g.r, g.y + 1.6, hit, 1); });
       W.stars.forEach(q => { if (q.visible && !q.own) ring(q.position.x, q.position.y, .85, get); });
       W.heals.forEach(q => { if (q.visible) ring(q.position.x, q.position.y, 1, get); }); L.gems.forEach(g => { if (!g.got) ring(g.x, g.y, 1.35, get); });
+      (W.hooks || []).forEach(q => { if (!W.calm) rect(q.x - .5, q.tip, q.x + .3, World3.CEIL, bad); });
+      (W.urchins || []).forEach(q => rect(q.x - .7, World3.DEEP, q.x + .7, q.y, bad));
       rect(P.x - .6, P.y, P.x + .6, P.y + 1.5, me); ring(P.x, P.y + .8, .06, me); const x0 = 14, y0 = h - 52 - LEGEND.length * 19;
       if (!document.body.classList.contains('touch')) LEGEND.forEach(([col, name], i) => { c.fillStyle = '#1f1836d9'; c.fillRect(x0, y0 + i * 19, 130, 19);
         c.fillStyle = col; c.fillRect(x0 + 6, y0 + 5 + i * 19, 9, 9); c.fillStyle = '#ffffff'; c.fillText(name, x0 + 22, y0 + 14 + i * 19); });
@@ -206,7 +212,7 @@ const Dev = !window.demo ? null : (() => {
   const top = t => `<div class="hd"><h2>${t}</h2><button class="no" data-do="close">ปิด</button></div>`,
     tx = s => s.replace(/\*(.+?)\*/g, '<u>$1</u>').replace(/\|/g, ' '),
     li = (a, b, ans) => `<li${ans ? ' class="a"' : ''}>${a}${b ? `<small>${b}</small>` : ''}</li>`, ul = l => `<ul>${l.join('')}</ul>`;
-  const texts = () => { const C = Content, Q = Content2, at = ['ลานหน้ากาก', 'บอส'];
+  const texts = () => { const C = Content, Q = Content2, R = Content3, at = ['ลานหน้ากาก', 'บอส'];
     open(top('โจทย์ทั้งหมด') + '<p>กรอบสีชมพูคือคำตอบ คำที่ขีดเส้นใต้คือคำสำคัญ</p><h3>ด่าน 1 ใบประกาศที่ไม่เหมาะสม</h3>' +
       C.types.map((t, i) => `<p><b>${t.ask}</b> ${t.full}</p>` + ul(C.bad[i].map((s, k) => li(tx(s), k < 2 ? 'กระดานข่าว' : 'บอส', 1)))).join('') +
       '<h3>ด่าน 1 ใบประกาศที่เหมาะสม</h3>' +
@@ -215,12 +221,16 @@ const Dev = !window.demo ? null : (() => {
       ul(Q.parts.map((p, i) => li(tx(p.text), `${i + 1} ${Q.steps[i]}${Q.order.ask[i] ? `<br>${Q.order.ask[i]}` : ''}`, i))) +
       Q.types.map((t, i) => `<h3>ด่าน 2 ${t.ask}</h3>` +
         Q.asks[i].map((p, k) => p.map((q, n) => `<p>${at[k]} ชุดที่ ${n + 1}</p>` +
-          ul([li(tx(q.a[1]), q.a[0], 1), ...q.no.map(([by, s, w]) => li(tx(s), `${by}: ${w}`))])).join('')).join('')).join(''),
+          ul([li(tx(q.a[1]), q.a[0], 1), ...q.no.map(([by, s, w]) => li(tx(s), `${by}: ${w}`))])).join('')).join('')).join('') +
+      '<h3>ด่าน 3 จดหมายใบใหญ่</h3>' + ul(R.mail.lines.map(l => li(l.text, l.tag || 'ไม่ใช่จุดหลอก', l.tag))) +
+      R.types.map((t, i) => `<h3>ด่าน 3 ${t.ask}</h3>` + R.asks[i].map((p, k) => p.map((q, n) => `<p>${['คัดจดหมาย', 'บอส'][k]} ชุดที่ ${n + 1}</p>` +
+        ul([q.a, ...q.no].map(([c, by, s, w]) => li(tx(s), `${R.channels[c]} · ${by}${w ? `: ${w}` : ''}`, !w)))).join('')).join('')).join(''),
       1); };
   const FXN = { step: 'เดิน', jump: 'กระโดด', djump: 'กระโดดซ้ำ', glide: 'ร่อน', land: 'ลงพื้น', slash1: 'ฟาด 1', slash2: 'ฟาด 2', slash3: 'ฟาด 3',
     slam: 'กระแทกพื้น', charge: 'ชาร์จ', ready: 'ชาร์จเต็ม', shoot: 'ยิงดาว', roll: 'กลิ้ง', perfect: 'หลบพอดี', hurt: 'โดนตี', faint: 'หมดแรง',
     splash: 'ตกน้ำ', spawn: 'เกิดใหม่', hit: 'ตีโดน', star: 'เก็บดาว', gem: 'เก็บชิ้นส่วน', heal: 'ได้หัวใจ', bounce: 'เด้ง', checkpoint: 'จุดพัก', wind: 'ลม',
-    spike: 'หนามยื่น', gate: 'ประตูเปิด', bridge: 'สะพานขึ้น', quest: 'ภารกิจสำเร็จ', warn: 'เตือน', horn: 'โทรโข่ง', buzz: 'โฉบ', purify: 'หายคำสาป',
+    spike: 'หนามยื่น', gate: 'ประตูเปิด', bridge: 'สะพานขึ้น', quest: 'ภารกิจสำเร็จ', warn: 'เตือน', horn: 'โทรโข่ง', buzz: 'โฉบ', swing: 'เหวี่ยง',
+      pop: 'ฟองแตก', geyser: 'น้ำพุ', purify: 'หายคำสาป',
     press: 'กดปุ่มแดง', stamp: 'ประทับตรา', crumple: 'ขยำกระดาษ', right: 'ตอบถูก', wrong: 'ตอบผิด', spread: 'ถูกแชร์ต่อ', curse: 'โดนคำสาป', bars: 'กราฟขึ้น',
     wave: 'คลื่นบอส', drop: 'ดอกตูมตก', thud: 'ตกกระแทก', block: 'โล่กัน', shatter: 'เกราะแตก', stun: 'มึน', laugh: 'บอสหัวเราะ', king: 'บอสโดนตี',
     click: 'กดปุ่ม', talk: 'บทพูด', page: 'เปิดหน้า', locked: 'ยังล็อก', unlock: 'ปลดล็อก', fanfare: 'ฉลอง' };
@@ -238,7 +248,7 @@ const Dev = !window.demo ? null : (() => {
     tag.hidden = false; panel.hidden = !!o.hide; document.body.classList.toggle('devopen', !o.hide);
     panel.innerHTML = `<div class="hd">${b('จดปัญหา', 'report', undefined, 'y')}${b('ซ่อนแผง', 'hide')}${b('ออกจากโหมดนี้', 'exit')}</div>` + (
       msg ? `<p${msg.kind ? ` class="${msg.kind}"` : ''}></p>` : '') +
-      [1, 2].map(lv => row(`ไปที่ ด่าน ${lv}`, SPOTS[lv].map((s, i) => b(s[0], `go:${lv}:${i}`)))).join('') +
+      Object.keys(SPOTS).map(lv => row(`ไปที่ ด่าน ${lv}`, SPOTS[lv].map((s, i) => b(s[0], `go:${lv}:${i}`)))).join('') +
       row('ตัวช่วย', CHEAT.map(([k, n]) => b(n, 'opt:' + k, o[k]))) +
       row('ความเร็ว', PACE.map(([v, n]) => b(n, 'pace:' + v, (o.pace || 1) === v))) +
       row('ตรวจ',

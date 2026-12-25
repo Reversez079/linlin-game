@@ -22,7 +22,8 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   const mom = folk('#ffd9ea', 'bow', 0, npcX.mom, 0, -.95, 1.35), kid = folk('#fffaf4', 'cap', 0, K0 + 2.4, PEAK, -2, .95);
 
   // ── คำพูด 3 ใบ: ตัวละครใส่หน้ากากยืนอยู่ใต้ใบ มีปุ่มแดงให้ฟาด (ใช้ทั้งเรียงแชท ลานหน้ากาก และบอส) ──
-  const GL = TX.goal, XP = TX.explain, EDGE = { '': '#cdbcf0', near: '#ffb400', ok: '#2fbf66', stamp: '#ff3b4e' }, plain = s => s.replace(/\*/g, '').replace(/\|/g, ' ');
+  const GL = TX.goal, XP = TX.explain, EDGE = { '': '#cdbcf0', near: '#ffb400', ok: '#2fbf66', stamp: '#ff3b4e' },
+    plain = s => s.replace(/\*/g, '').replace(/\|/g, ' ');
   let wave = null, maskN = -1, wrongN = 0, spread = 0; // wave = { type, part, then, lock, stage } หรือ { order, n }; stage = ช่วงสลับร่างของบอส
   const cols = ['#ffe3b8', '#cdeeff', '#e6d8ff'], bubbles = [0, 1, 2].map(i => {
     const g = G(scene), b = { i, g, on: false, st: '', pop: 0, hot: 0, fade: 1, shake: 0, gone: 0 }; g.visible = false;
@@ -35,7 +36,8 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     b.who.forEach(f => { scene.remove(f.root); g.add(f.root); f.root.position.set(0, 0, -.75); });
     b.btns = [TX.open, TX.order.btn].map(s => W.button(g, 2.3, 1.98, s)); b.btn = b.btns[0]; b.card = G(g, 0, 3.42, 0);
     b.m = W.board(b.card, 3.5, 2.3, 0, 0, .05, (c, w, h) => {
-      const ord = wave && wave.order, H2 = h - 40, col = EDGE[b.st]; c.fillStyle = b.shut ? '#a48bff' : col; c.beginPath(); c.roundRect(4, 4, w - 8, H2 - 8, 60); c.fill();
+      const ord = wave && wave.order, H2 = h - 40, col = EDGE[b.st]; c.fillStyle = b.shut ? '#a48bff' : col; c.beginPath();
+      c.roundRect(4, 4, w - 8, H2 - 8, 60); c.fill();
       if (!ord) { c.beginPath(); c.moveTo(w / 2 - 44, H2 - 12); c.lineTo(w / 2, h - 4); c.lineTo(w / 2 + 44, H2 - 12); c.fill(); }
       c.fillStyle = b.shut ? '#efe6ff' : b.st === 'ok' ? '#edfff3' : '#ffffff'; c.beginPath(); c.roundRect(18, 18, w - 36, H2 - 36, 48); c.fill();
       if (b.shut) { W.txt(c, '?', w / 2, H2 / 2 + 14, 270, '#7a4fd0'); return; }
@@ -408,7 +410,8 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     if (kid.root.visible) { kid.tick(t, dt, ending ? 1 : 0); kid.root.rotation.y = ending ? .2 : -.5; kid.face.mood(ending ? 'happy' : 'hurt'); }
     if (near(npcX.mom, 1.9) && on(0) && !busy && !L.hunt) { const v = project(npcX.mom, 2.3, -.95); ui.prompt({ x: v[0], y: v[1], text: '[E] คุย' });
       if (L.use) ui.talk(L.q ? say.momWait : say.mom, () => L.talked = 'mom'); }
-    else if (wave && wave.stage === 'read' && !busy) { const v = project(XS[1], PEAK - .55, 1.2); ui.prompt({ x: v[0], y: v[1], text: GL.ready }); }
+    else if (wave && wave.stage === 'read' && !busy) { const v = project(XS[1], PEAK - .55, 1.2);
+      ui.prompt({ x: v[0], y: v[1], text: GL.ready, act: 'จำได้' }); }
     else ui.prompt(null);
     L.use = false;
     // บอส
@@ -427,7 +430,8 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     if (q) { g = GL[q.id]; gx = typeof q.gx === 'function' ? q.gx() : q.gx; hint = g && g[1];
       if (q.id === 'boss') {
         g = boss.phase === 'dodge' ? GL.dodge :
-          boss.phase === 'shield' ? ['', wave && wave.stage ? GL[wave.stage] : GL.pickHint] : boss.phase === 'stun' ? GL.stun : boss.phase === 'wait' ? GL.enter : null;
+          boss.phase === 'shield' ? ['', wave && wave.stage ? GL[wave.stage] : GL.pickHint] :
+            boss.phase === 'stun' ? GL.stun : boss.phase === 'wait' ? GL.enter : null;
         hint = boss.phase === 'dodge' ? boss.jump && !boss.jump.st ? TX.slamTip : TX.bossTips[boss.round] : g ? g[1] : ''; } else if (q.id === 'masks' &&
           spread) {
           g = GL.spread;

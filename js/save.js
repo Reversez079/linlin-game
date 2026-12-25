@@ -16,7 +16,8 @@ const Boot = (() => {
 /* ความคืบหน้าที่เก็บถาวรในเบราว์เซอร์ (localStorage `linlin-progress`): ด่านที่ผ่าน เหรียญ และดาวที่เคยเก็บ
    ดาวสะสมข้ามรอบ: stars[ด่าน] = '0110...' ตามลำดับดาวในฉาก บันทึกทันทีที่เก็บได้ */
 const Save = (() => {
-  const KEY = 'linlin-progress', MEDAL = ['bronze', 'silver', 'gold'], worlds = { 1: World1, 2: World2 }, texts = { 1: Content, 2: Content2 };
+  const KEY = 'linlin-progress', MEDAL = ['bronze', 'silver', 'gold'], worlds = { 1: World1, 2: World2, 3: World3 },
+    texts = { 1: Content, 2: Content2, 3: Content3 };
   const raw = k => { try { return JSON.parse(Boot.get(k)); } catch (e) { return null; } };
   const progress = () => { const d = raw(KEY), r = d && d.v === 1 && Array.isArray(d.passed) ? d : { v: 1, passed: [], medal: {} };
     for (const k of ['medal', 'stars']) if (!r[k] || typeof r[k] !== 'object') r[k] = {}; const s = raw('linlin-level1');
@@ -42,7 +43,7 @@ const Save = (() => {
     busy: lv => { const s = raw('linlin-level' + lv); return !!(s && s.v && !s.done); }, // มีเกมค้างไว้
     /* เคยฝึกปุ่มแล้วหรือยัง: ผ่านลานฝึก ผ่านด่านใดด่านหนึ่ง หรือบอกเองว่าเล่นเป็นแล้ว */
     trained(on) { if (on) { Boot.set('linlin-trained', 1); return true; } const v = Boot.get('linlin-trained'), s = raw('linlin-level1');
-      return !!v || progress().passed.length > 0 || !!(s && s.q > 6) || Save.busy(2); },
+      return !!v || progress().passed.length > 0 || !!(s && s.q > 6) || Save.busy(2) || Save.busy(3); },
     medalOf: n => n === 6 ? 'gold' : n >= 4 ? 'silver' : 'bronze'
   };
 })();

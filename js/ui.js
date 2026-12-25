@@ -1,7 +1,9 @@
 /* หน้าจอ: หัวใจ เป้าหมาย บทพูด กล่องคำอธิบาย แถบบอส เมนู สมุดความรู้ เลือกด่าน เสียง และสรุปผล (HTML ทับบนฉาก 3 มิติ) */
 function makeUI() {
   const $ = i => document.getElementById(i), PAD = { A: '◀', D: '▶', Space: 'โดด', J: 'ตี', L: 'พุ่ง', E: 'คุย' },
-    keyed = s => s.replace(/\[([^\]]+)\]/g, (_, k) => PAD[k] ? `<kbd><span class="kb">${k}</span><span class="tp">${PAD[k]}</span></kbd>` : `<kbd>${k}</kbd>`),
+    keyed = s => s.replace(/\[([^\]]+)\]/g,
+      (_, k) => PAD[k[0] === 'E' ? 'E' : k] ? `<kbd><span class="kb">${k.split(':')[0]}</span><span class="tp">${k.split(':')[1] || PAD[k]}</span></kbd>` :
+        `<kbd>${k}</kbd>`),
     tap = t => `<span class="kb">กด <kbd>E</kbd> ${t}</span><span class="tp">แตะเพื่อ${t}</span>`, snd = Sound.play;
   const heart = '<svg viewBox="0 0 44 40"><path d="M22 37C9 28 3 21 3 13 3 7 7.500 3 13 3c4 0 7 2 9 5.500C24 5 27 3 31 3c5.500 0 10 4 10 10 0 8-6 15-19 24Z"/><path class="g" d="M10 13c0-2.500 1.500-4 4-4"/></svg>',
     lock = '<svg class="lock" viewBox="0 0 24 26"><path d="M6 11V8a6 6 0 0 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3.200"/><rect x="2.500" y="10.500" width="19" height="14" rx="4" fill="currentColor"/></svg>';
@@ -13,6 +15,7 @@ function makeUI() {
     medal = m => `<svg class="medal" viewBox="0 0 40 46"><path d="M10 0h8l4 14h-8zM30 0h-8l-4 14h8z" fill="#e8337a"/><circle cx="20" cy="29" r="15" fill="${MED[m][1]}" stroke="#fff" stroke-width="3"/><path d="M20 20l2.800 5.700 6.200.9-4.500 4.400 1 6.200-5.500-2.900-5.500 2.900 1-6.200-4.500-4.400 6.200-.9z" fill="#fff"/></svg>`;
   let talk = null, box = null, wait = 0, toastT = 0, hp0 = 5, arm0 = 0, trail = [], prog = { passed: [], medal: {} }, page = 0;
   const face = { 'ภูตแสง': '#ffd23f', 'ลุงเห็ด': '#ff9aa6', 'น้องเห็ด': '#ff9ac0', 'ชาวเห็ด': '#ffb27a', 'ราชาดอกลำโพง': '#c79bff', 'พิ้งค์มาร์ช': '#ffc2dc',
+    'ปิงปอง': '#ffe07a', 'แม่ปิงปอง': '#ffd9e6', 'วาฬเบ็ดทอง': '#9fc4ff',
     'น้องมาร์ช': '#bfe9ff', 'ชาวเมืองขนม': '#ffd59a', 'มาดามคัสตาร์ด': '#e3b3ff' };
   document.querySelectorAll('.where').forEach(e => e.textContent = Lv.level); $('bossName').textContent = Lv.boss;
   const put = (id, html) => { const e = $(id); if (e.dataset.v !== html) { e.dataset.v = html; e.innerHTML = html; } },
@@ -26,7 +29,8 @@ function makeUI() {
         '');
     if (s) snd('fanfare'); };
   const showLine = () => { const [who, text, pic] = talk.lines[talk.i]; put('who2', who); $('who2').style.background = face[who] || '#ffd23f';
-    put('line', keyed(text)); show('talk', true); if (pic) put('info', PICS[pic]()); $('info').dataset.pic = pic || ''; show('info', !!pic);
+    put('line', keyed(text)); show('talk', true); if (pic) put('info', PICS[pic]()); $('info').dataset.pic = pic ? LIST[pic] ? 'safe' : pic : '';
+    show('info', !!pic);
     wait = pic === 'info' ? 1.2 : .35; snd('talk'); };
   // ── ภาพผลไม้ (วาดเอง) และภาพประกอบกลางจอ ──
   const leaf = '<path d="M17 7c2-5 7-5 9-4-1 4-5 6-9 4z" fill="#4fbf5a"/>', FRUIT = {
@@ -44,13 +48,30 @@ function makeUI() {
     '<circle cx="11" cy="9" r="5.500" fill="#ffb37a"/><path d="M2 29c0-9 4-12 9-12s9 3 9 12z" fill="#5fcf8a"/><circle cx="24" cy="15" r="4" fill="#ffd59a"/><path d="M17 29c0-6 3-8 7-8s7 2 7 8z" fill="#ff8fbd"/>'],
     safe = () => Content2.safe.map((s, i) => `<div><svg viewBox="0 0 32 32" class="fr">${SAFE[i]}</svg><b>${s}</b></div>`).join(''),
     chain = () => Content2.steps.map((s, i) => `${i ? '<i>➜</i>' : ''}<div class="c${i}">${chat(i)}<b>${s}</b></div>`).join('');
-  const PICS = { chain, safe,
+  // ภาพของด่าน 3: รายการสั้นใน Content3.lists
+  const PK = '#e8337a', no = `<path d="M6 6l20 20" stroke="${PK}" stroke-width="4" stroke-linecap="round"/>`,
+    padlock = c => `<path d="M10 15v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#7a4fd0" stroke-width="3.500"/><rect x="6" y="14" width="20" height="14" rx="4" fill="${c}"/>`,
+    LIST = {
+      spot: ['<circle cx="16" cy="12" r="7" fill="#a48bff"/><path d="M3 30c0-8 6-11 13-11s13 3 13 11z" fill="#a48bff"/><path d="M13 10q0-3 3-3t3 3q0 2-3 3" stroke="#fff" stroke-width="2.500" fill="none"/>',
+        '<circle cx="16" cy="17" r="12" fill="#fff" stroke="#f08a24" stroke-width="4"/><path d="M16 10v7l5 3" stroke="#f08a24" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M12 2h8" stroke="#f08a24" stroke-width="4"/>',
+        '<rect x="2" y="7" width="28" height="19" rx="4" fill="#8fd0ff"/><path d="M3 9l13 10L29 9" stroke="#fff" stroke-width="3" fill="none"/><path d="M23 14v9a4 4 0 0 1-8 0v-2" stroke="#e8337a" stroke-width="3.500" fill="none"/>'],
+      block: ['<path d="M13 19l6-6M11 14l-3 3a5 5 0 0 0 7 7l3-3M21 18l3-3a5 5 0 0 0-7-7l-3 3" stroke="#2f7fd6" stroke-width="3.500" fill="none" stroke-linecap="round"/>' +
+        no,
+        padlock('#ffd23f') + no, SAFE[2]],
+      fix: [SAFE[2], padlock('#5fcf8a') + '<path d="M11 21l4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+      priv: [padlock('#ffd23f'),
+        '<path d="M3 16L16 4l13 12z" fill="#ff8fa8"/><path d="M7 15h18v13H7z" fill="#ffe3c2"/><path d="M13 28v-8h6v8z" fill="#a86b38"/>',
+        '<rect x="8" y="2" width="16" height="28" rx="4" fill="#4a55c4"/><rect x="11" y="6" width="10" height="16" fill="#bfe6ff"/><circle cx="16" cy="26" r="1.600" fill="#fff"/>',
+        '<rect x="2" y="6" width="28" height="20" rx="4" fill="#7fd0a8"/><circle cx="10" cy="14" r="3.500" fill="#fff"/><path d="M5 23c0-5 10-5 10 0z" fill="#fff"/><path d="M18 13h8M18 19h8" stroke="#fff" stroke-width="2.500"/>'] },
+    list = id => Content3.lists[id].map((s, i) => `<div><svg viewBox="0 0 32 32" class="fr">${LIST[id][i]}</svg><b>${s}</b></div>`).join(''),
+    steps = id => id === 'chain' ? chain() : id === 'safe' ? safe() : list(id), look = id => id === 'chain' ? 'chain' : 'safe';
+  const PICS = { chain, safe, ...Object.fromEntries(Object.keys(LIST).map(id => [id, () => list(id)])),
     parts: () => Content2.parts.map((v, i) => `<div class="${ui.got[i] ? 'have' : 'want'}">${chat(i)}<b>ชิ้นที่ ${i + 1}</b></div>`).join(''),
     need: () => Content.votes.map((v, i) => `<div class="${ui.got[i] ? 'have' : 'want'}">${icon(v, 1)}<b>${v.name}</b>${ui.got[i] ? '<span>เก็บแล้ว</span>' : ''}</div>`).join(''),
 info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.map(v => `<span>โหวต${v.name} <b>${v.n} คน</b></span>`).join('')}<em>${elder(0)}${Content.ask}</em></div><i class="st s2">➜</i><div class="mid st s2"><small>ประมวลผล</small><p>${Content.votes.map(v => `<u style="height:${v.n / 8 * 100}%;background:${v.col}"></u>`).join('')}</p><span>เปรียบเทียบ</span></div><i class="st s3">➜</i><div class="out st s3"><small>สารสนเทศ</small>${icon(Content.votes[1], 1)}<span><b>${Content.result}</b></span></div><div class="use st s4">${elder(1)}<span>นำไปใช้: <b>${Content.use}</b></span></div>` };
   // ── สมุดความรู้ ──
   const cardHTML = (c, short) => {
-    return `<p>${c.text}</p>${c.steps ? `<ul class="${c.steps}">${c.steps === 'chain' ? chain() : safe()}</ul>` : ''}${c.call ? `<p class="call">${c.call}</p>` : ''}${c.list ? '<ol>' + Content.types.map(t => `<li>ข้อมูลที่${t.full}</li>`).join('') + '</ol>' : short || !c.ex ? '' : `<p class="ex">${c.ex}</p>`}${c.src ? `<small>${c.src}</small>` : ''}`; };
+    return `${c.text ? `<p>${c.text}</p>` : ''}${c.steps ? `<ul class="${look(c.steps)}">${steps(c.steps)}</ul>` : ''}${c.call ? `<p class="call">${c.call}</p>` : ''}${c.list ? '<ol>' + Content.types.map(t => `<li>ข้อมูลที่${t.full}</li>`).join('') + '</ol>' : short || !c.ex ? '' : `<p class="ex">${c.ex}</p>`}${c.src ? `<small>${c.src}</small>` : ''}`; };
   // ตัวอย่างในสมุดความรู้: กดปุ่มแล้วแท่งกราฟโต ผลลัพธ์ขึ้นตาม
   const tryHTML = () => `<h4>${Content.tryTitle}</h4><div class="tries">${Content.tries.map((t, i) => { const top = Math.max(...t.data.map(q => q[1])); return `<section class="try"><b>${t.name}</b><small>ข้อมูล</small><div class="bars">${t.data.map(([n, v]) => `<span class="${v === top ? 'top' : ''}"><em>${v}${t.unit}</em><u style="--h:${Math.round((v - t.from) / (top - t.from) * 74)}px"></u>${n}</span>`).join('')}</div><button data-try="${i}">${Content.tryBtn}</button><div class="res"><p><small>สารสนเทศ</small><strong>${t.result}</strong></p><p><small>นำไปใช้</small>${t.use}</p></div></section>`; }).join('')}</div>`;
   const open1 = e => prog.passed.includes(e.level), book = () => {
@@ -59,7 +80,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
     const e = Content.book[page];
     put('page',
       open1(e) ?
-        `<small>ความรู้จากด่าน ${e.level}</small><h3>${e.name}</h3>${e.card !== undefined ? cardHTML(Content.cards[e.card]) + (e.tries ? tryHTML() : '') : e.text.map(t => `<p>${t}</p>`).join('') + (e.more ? `<h4>จำง่าย ๆ 3 ขั้น</h4><ul class="chain">${chain()}</ul><h4>${Content2.cards[1].name}</h4>${cardHTML(Content2.cards[1])}` : '') + (e.law ? `<h4>${Content.lawTitle}</h4><dl>${e.law.map(([n, t]) => `<dt>มาตรา ${n}</dt><dd>${t}</dd>`).join('')}</dl>` : '')}${Save.has(e.level) && (Content.book[page + 1] || {}).level !== e.level ? `<p class="teach">${Save.texts[e.level].teacher}</p>` : ''}` :
+        `<small>ความรู้จากด่าน ${e.level}</small><h3>${e.name}</h3>${e.card !== undefined ? cardHTML(Content.cards[e.card]) + (e.tries ? tryHTML() : '') : e.text.map(t => `<p>${t}</p>`).join('') + (e.more && e.level === 3 ? Content3.more.map(c => `<h4>${c.name}</h4>${cardHTML(c)}`).join('') : e.more ? `<h4>จำง่าย ๆ 3 ขั้น</h4><ul class="chain">${chain()}</ul><h4>${Content2.cards[1].name}</h4>${cardHTML(Content2.cards[1])}` : '') + (e.law ? `<h4>${Content.lawTitle}</h4><dl>${e.law.map(([n, t]) => `<dt>มาตรา ${n}</dt><dd>${t}</dd>`).join('')}</dl>` : '')}${Save.has(e.level) && (Content.book[page + 1] || {}).level !== e.level ? `<p class="teach">${Save.texts[e.level].teacher}</p>` : ''}` :
         `<div class="shut">${lock}<h3>หน้านี้ยังล็อกอยู่</h3><p>ผ่านด่าน ${e.level} เพื่อเปิดหน้านี้</p></div>`);
     $('page').scrollTop = 0;
     $('page').querySelectorAll('[data-try]').forEach(b => { const box = b.parentNode; box.classList.remove('go'); b.textContent = Content.tryBtn;
@@ -114,7 +135,8 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
       show('explain', true); show('hint', false); wait = .7; },
     /* โจทย์ใหญ่กลางจอ: { n, text } */
     ask(o, then) { box = { then }; $('explain').className = 'ask';
-      put('exBox', `<h2>${o.n}</h2><p class="q">${o.text}</p><p>${keyed(o.how || Lv.askHow)}</p><div class="go">${tap('เริ่มหา')}</div>`); show('explain', true);
+      put('exBox', `<h2>${o.n}</h2><p class="q">${o.text}</p><p>${keyed(o.how || Lv.askHow)}</p><div class="go">${tap('เริ่มหา')}</div>`);
+      show('explain', true);
       show('hint', false); show('banner', false); wait = .5; },
     /* แถบโจทย์ค้างด้านบนระหว่างหาใบประกาศ */
     banner(o) {
@@ -154,6 +176,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
       put('bossSt', b.stun > 0 ? 'มึนอยู่ โจมตีได้!' : b.shield ? 'มีเกราะ' : ''); $('stun').style.width = Math.max(0, b.stun) * 100 + '%'; },
     prompt(v) { const on = !!v && !talk && !box, B = document.body.dataset; show('prompt', on); $('prompt').classList.toggle('cue', !!(v && v.cue));
       if (B.can !== (on && !v.cue ? 'e' : '')) B.can = on && !v.cue ? 'e' : '';
+      if (on && !v.cue) { const e = document.querySelector('#pad [data-k=e]'), s = v.act || PAD.E; if (e.textContent !== s) e.textContent = s; }
       if (v) { put('prompt', keyed(v.text)); $('prompt').style.transform = `translate(-50%,-100%) translate(${v.x}px,${v.y}px)`; } },
     huntLv: 1, hunt(lv) { ui.huntLv = lv; ui.open('hunt'); },
     open(name) { if (name === 'hunt') huntPage(); const k = trail.indexOf(name);
@@ -174,7 +197,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
         `${medal(r.medal)}<h3>เหรียญ${MED[r.medal][0]}</h3><p>${r.hunt ? 'เหรียญที่ดีที่สุดของด่านนี้' : `ถูกในครั้งแรก ${r.first} จาก ${r.all} ข้อ`}</p><ul><li class="${full ? 'full' : ''}"><b>★ ${n.have}/${n.all}</b> ดาว</li>${r.hunt ? '' : `<li><b>${r.saved}/${r.savedAll}</b> เพื่อนที่ช่วย</li>`}</ul>`);
       show('endHunt', !full);
       put('cards',
-        Lv.brief.map(c => `<article><h3>${c.name}</h3>${c.text ? `<p>${c.text}</p>` : ''}${c.list ? `<ol>${c.list.map(t => `<li>${t}</li>`).join('')}</ol>` : ''}${c.steps ? `<ul class="${c.steps}">${c.steps === 'chain' ? chain() : safe()}</ul>` : ''}${c.call ? `<p class="call">${c.call}</p>` : ''}</article>`).join(''));
+        Lv.brief.map(c => `<article><h3>${c.name}</h3>${c.text ? `<p>${c.text}</p>` : ''}${c.list ? `<ol>${c.list.map(t => `<li>${t}</li>`).join('')}</ol>` : ''}${c.steps ? `<ul class="${look(c.steps)}">${steps(c.steps)}</ul>` : ''}${c.call ? `<p class="call">${c.call}</p>` : ''}</article>`).join(''));
       party(!r.hunt && Lv.party && r.saved === r.savedAll ? Lv.party.replace('{n}', r.savedAll) : ''); ui.open('end'); ui.endPage(1, r.hunt); },
     /* จบด่าน 2 หน้า: 1 = ผลการเล่น 2 = ความรู้และไปต่อ; กลับมาเก็บดาวจนครบ (hunt) มีหน้าเดียว */
     endPage(p, hunt) { if (p === 2) party(''); show('endA', p === 1); show('endB', p === 2); show('endGo', p === 1 && !hunt);

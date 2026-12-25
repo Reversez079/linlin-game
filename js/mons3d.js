@@ -130,13 +130,15 @@ const Cast = (() => {
       const fc = face(g, .53, 0, 0, 0, .92, .95, 1.1, { s: 34, iris: '#ff7a2c', gap: 1.6, dy: -18, mouth: 0, teeth: 1, span: 1.8 });
       tube(g, [[0, .48, .1], [0, .85, .25], [0, .98, .6], [0, .8, .82]], .03, '#b87a3c');
       const l = G(g, 0, .6, .84), e = env(l, .42, 0, 0, 0), gl = glow(l, 1, '#ffe066', 0, 0, -.05, .7), st2 = star(l, .16, GOLD, 0, 0, 0);
-      return { faces: [fc], bad: [e, gl], good: [st2],
+      return { faces: [fc], bad: [e, gl], good: [st2], lure: l,
         tick(t, st) { tail.rotation.y = S(t * 8) * .4; fin.forEach((f, i) => f.rotation.z = S(t * 9) * .4 * (i ? 1 : -1)); l.position.y = .6 + S(t * 3) * .05;
           g.scale.setScalar(st === 'attack' ? 1.08 + S(t * 24) * .06 : 1); } }; }],
     crab: [3, 'ปูซองจดหมาย', 0,
       p => { const R = '#ff6a4d', b = G(p, 0, .5, 0); puff(b, rrect(1, .62, .14), .34, .1, '#fff3dd', 0, 0, 0, 0, 0, 0, false);
-        puff(b, [[-.48, .31], [.48, .31], [.06, -.06], [-.06, -.06]], .03, .04, '#ffc9a3', 0, 0, .29, 0, 0, 0, false);
-        const seal = B(b, .13, '#ff3f6e', 0, -.05, .37, 1, 1, .45), sg = B(b, .13, '#4fcf86', 0, -.05, .375, 1, 1, .45); star(b, .07, '#ffffff', 0, -.05, .43);
+        const flap = G(b, 0, .31, .29);
+        puff(flap, [[-.48, 0], [.48, 0], [.06, -.37], [-.06, -.37]], .03, .04, '#ffc9a3', 0, 0, 0, 0, 0, 0, false); // ฝาซอง เปิดตอนมึน
+        const seal = B(flap, .13, '#ff3f6e', 0, -.36, .08, 1, 1, .45), sg = B(flap, .13, '#4fcf86', 0, -.36, .085, 1, 1, .45);
+        star(flap, .07, '#ffffff', 0, -.36, .14);
       const legs = [];
       for (const d of [-1,
         1]) for (let i = 0; i < 3; i++) { const l = G(p, d * .5, .4, -.2 + i * .2); cap(l, .06, .16, R, d * .1, .02, 0, 0, 0, d * -1.1);
@@ -151,7 +153,22 @@ const Cast = (() => {
         tick(t, st) { legs.forEach((l, i) => l.rotation.z = S(t * 12 + i * 2) * .14);
           claw.forEach((c, i) => { const d = i ? 1 : -1; c.rotation.z = (st === 'attack' ? -.5 + S(t * 20) * .3 : st === 'warn' ? .25 : S(t * 3) * .08) * d;
             c.position.y = st === 'warn' ? .75 : .55; });
-          b.position.y = .5 + Math.abs(S(t * 6)) * .03; } }; }],
+          b.position.y = .5 + Math.abs(S(t * 6)) * .03; flap.rotation.x += ((st === 'hurt' ? -2.5 : 0) - flap.rotation.x) * .25; } }; }],
+    /* กล่องรางวัลปลอม: เหมือนกล่องของขวัญจริง (giftBox) แต่มีเบ็ดกับสายโผล่จากฝา เข้าใกล้แล้วฝาเปิดงับ; shy = ไม่มีออร่าตอนแอบอยู่ */
+    gift: [3, 'กล่องรางวัลปลอม', 0,
+      p => { const g = G(p), au = mat(GOLD, { rough: .2, metal: .3 }), top = giftBox(g, '#ff8fbd', 1), jaw = G(g, 0, 1.02, -.55);
+        top.position.set(0, 0, .55); jaw.add(top);
+        const fc = face(g, .62, 0, .52, .12, 1, .8, .86, { s: 40, iris: '#e8337a', gap: 1.5, dy: -14 }), teeth = G(g, 0, 1.0, .52), up = G(jaw, 0, .02, 1.12);
+        for (let i = 0; i < 5; i++) { lathe(teeth, [[.11, 0], [.08, .1], [0, .24]], '#ffffff', -.48 + i * .24, 0, 0);
+          lathe(up, [[.11, 0], [.08, -.1], [0, -.24]], '#ffffff', -.48 + i * .24, 0, 0); }
+        const hk = G(g, .62, 1.2, .3); tube(hk, [[-.3, -.1, 0], [-.05, .16, 0], [.16, .1, 0], [.2, -.16, 0], [.08, -.34, 0], [-.08, -.24, 0]], .045, au);
+        lathe(hk, [[0, 0], [.09, .02], [0, .18]], au, -.09, -.25, 0);
+        const ln = cap(g, .012, 1.5, '#ffffff', .32, 1.9, .3, 0, 0, .04);
+        return { faces: [fc], bad: [hk, ln], good: [star(g, .2, GOLD, 0, 1.95, 0)], shy: 1,
+          tick(t, st) { const op = st === 'attack' ? 1 : st === 'warn' ? .35 : st === 'hurt' ? .5 : st === 'pure' ? .25 : 0;
+            jaw.rotation.x += (-op - jaw.rotation.x) * .35; teeth.visible = up.visible = !['idle', 'pure'].includes(st);
+            fc.visible = st !== 'idle'; hk.rotation.z = S(t * 3) * .12; g.scale.setScalar(st === 'attack' ? 1.12 : 1);
+            g.rotation.z = st === 'warn' ? S(t * 46) * .06 : 0; } }; }],
     mole: [4, 'ตุ่นก๊อปปี้', 0,
       p => { const V = '#8d6be8', f = feet(p, '#ff9c8c', .26, .2); lathe(p, [[0, .06], [.46, .08], [.58, .3], [.52, .66], [.3, .96], [0, 1.02]], V);
         B(p, .33, '#eddcff', 0, .36, .33, 1, .95, .9);
@@ -340,13 +357,21 @@ const Cast = (() => {
           hd.forEach((h, i) => { h.position.y = .05 + S(t * 2 + i * 2) * .1 + (st === 'warn' ? .7 : 0); h.rotation.x = st === 'attack' ? S(t * 14) * .5 : 0; });
           orb.forEach((o, i) => { const a = t * .9 + i * 1.2566; o.position.set(C(a) * 2.0, .7 + S(a * 2) * .1, S(a) * 1.5); }); } }; }]
   };
+  /* กล่องของขวัญ ใช้ทั้งกล่องจริงและกล่องปลอม; split = แยกฝาคืนมาเป็นกลุ่ม */
+  function giftBox(p, col, split) { const b = G(p); puff(b, rrect(1.24, .95, .1), 1.1, .06, col, 0, .52, 0, 0, 0, 0, false);
+    put(b, new T.BoxGeometry(.24, 1.08, 1.27), '#fff6fb', 0, .54, 0); Clay.bake(b);
+    const l = G(p); puff(l, rrect(1.42, .26, .1), 1.28, .05, '#ffd23f', 0, 1.13, 0, 0, 0, 0, false);
+    put(l, new T.BoxGeometry(.24, .3, 1.42), '#fff6fb', 0, 1.13, 0);
+    for (const d of [-1, 1]) { const q = B(l, .22, '#ff4f7f', d * .22, 1.39, 0, 1.2, .75, .7); q.rotation.z = d * .4; } B(l, .12, '#e8337a', 0, 1.37, .06);
+    Clay.bake(l);
+    if (split) l.children.forEach(c => c.position.y -= 1.02); return l; }
   function make(id) {
     const [world, name, fly, build] = defs[id], root = new T.Group(), body = G(root, 0, 0, 0), m = build(body),
       boss = world && ['flower', 'custard', 'whale', 'dragon', 'storm'].includes(id);
     const aura = Array.from({ length: boss ? 7 : 4 }, () => { const s = glow(root, 1, '#a45cf0', 0, 0, -.3, .3); return s; }), H = boss ? 3 : 1.1;
     const warn = G(root, 0, (boss ? 4.15 : 1.55) + fly, 0); const wm = mat('#ff2f5a', { glow: .5 });
     lathe(warn, [[0, .08], [.07, .12], [.12, .42], [0, .5]], wm); B(warn, .075, wm, 0, 0, 0); if (boss) warn.scale.setScalar(1.6);
-    const o = { root, body, id, world, name, fly, boss, H, tick(t, st) {
+    const o = { root, body, id, world, name, fly, boss, H, lure: m.lure, tick(t, st) {
       m.tick(t, st); const mood = { idle: 'bad', warn: 'angry', attack: 'angry', hurt: 'hurt', pure: 'happy' }[st];
       m.faces.forEach(f => f.mood(m.sleepy ? (st === 'pure' ? 'cute' : st === 'hurt' ? 'hurt' : 'sleep') : mood));
       m.bad.forEach(b => { if (st === 'pure') b.visible = false; else if (!(id === 'mushroom' && b !== m.bad[0])) b.visible = true; });
@@ -356,10 +381,10 @@ const Cast = (() => {
       body.position.set(st === 'warn' ? S(t * 50) * .025 : 0, fly + (fly ? S(t * 3) * .08 : 0) + (st === 'pure' && !boss ? Math.abs(S(t * 5)) * .15 : 0), 0);
       body.rotation.x = st === 'attack' ? .14 : st === 'hurt' ? -.2 : 0;
       warn.visible = st === 'warn'; warn.scale.setScalar((boss ? 1.6 : 1) * (1 + S(t * 16) * .12));
-      aura.forEach((s, i) => { const q = (t * .4 + i / aura.length) % 1; s.visible = st !== 'pure';
+      aura.forEach((s, i) => { const q = (t * .4 + i / aura.length) % 1; s.visible = st !== 'pure' && !(m.shy && st === 'idle');
         s.position.set(S(i * 2.6 + t) * H * .45, fly + q * H * 1.1, -H * .3); s.scale.setScalar(H * .75); s.material.opacity = S(q * PI) * .3;
         s.material.color.set(st === 'warn' ? '#ff3f6a' : '#a45cf0'); }); } };
     o.tick(0, 'idle'); return o;
   }
-  return { defs, make, leaf, crown };
+  return { defs, make, leaf, crown, giftBox, envelope: env };
 })();

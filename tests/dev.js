@@ -18,12 +18,14 @@ module.exports = ({ ready }) => {
   const spots = lv => async p => {
     const o = {}, bad = []; await open(p);
     const want = { 1: ['walk', 'field', 'machine', 'village', 'gate', 'boss', 'boss', 'boss', 'boss'],
-      2: ['meet', 'parts', 'order', 'river', 'masks', 'boss', 'boss', 'boss', 'boss'] };
-    for (let i = 0; i < 9; i++) { await jump(p, `[data-do="go:${lv}:${i}"]`);
+      2: ['meet', 'parts', 'order', 'river', 'masks', 'boss', 'boss', 'boss', 'boss'],
+      3: ['meet', 'bridge', 'mail', 'dive', 'sort', 'sort', 'rise', 'boss', 'boss', 'boss', 'boss'] }, n = want[lv].length;
+    for (let i = 0; i < n; i++) { await jump(p, `[data-do="go:${lv}:${i}"]`);
       const r = await p.evaluate(() => { Bot.run(20);
         const { L, P, ui } = demo, q = L.quests[L.q], r = { lv: LEVEL, q: q.id, round: L.boss.round, ground: P.ground, hp: P.hp }; if (ui.talking) Bot.read();
         return r; });
-      if (r.lv !== lv || r.q !== want[lv][i] || !r.ground || r.hp !== 5 || i > 4 && i < 8 && r.round !== i - 5) bad.push(`${lv}:${i} ${JSON.stringify(r)}`); }
+      if (r.lv !== lv || r.q !== want[lv][i] || !r.ground || r.hp !== 5 ||
+        i > n - 5 && i < n - 1 && r.round !== i - n + 4) bad.push(`${lv}:${i} ${JSON.stringify(r)}`); }
     o.all = !bad.length; if (bad.length) console.error(bad.join('\n')); return o;
   };
   return {
@@ -59,7 +61,7 @@ module.exports = ({ ready }) => {
       return o;
     },
     // ข้ามไปได้ทุกช่วง ยืนบนพื้น และไปถึงภารกิจที่ถูกต้อง
-    devSpots1: spots(1), devSpots2: spots(2),
+    devSpots1: spots(1), devSpots2: spots(2), devSpots3: spots(3),
     async devTools(p) {
       const o = {}; await open(p); await jump(p, '[data-do="go:2:4"]'); for (const k of ['god', 'ans', 'box']) await p.click(`[data-do="opt:${k}"]`);
       o.god = await p.evaluate(() => { demo.P.hp = 2; demo.tick(.016); return demo.P.hp === 5; });
@@ -73,8 +75,8 @@ module.exports = ({ ready }) => {
       await p.waitForFunction(() => document.querySelector('#devBox .e').textContent); o.copies = true; await p.keyboard.press('Escape');
       o.closes = !await p.locator('#devBox').isVisible() && await p.evaluate(() => !demo.hold);
       await p.click('[data-do=texts]');
-      o.texts = await p.evaluate(() => document.querySelectorAll('#devBox li').length === 12 + 12 + 3 + 36 &&
-        document.querySelectorAll('#devBox li.a').length === 12 + 2 + 12);
+      o.texts = await p.evaluate(() => document.querySelectorAll('#devBox li').length === 12 + 12 + 3 + 36 + 4 + 36 &&
+        document.querySelectorAll('#devBox li.a').length === 12 + 2 + 12 + 3 + 12);
       await p.click('#devBox [data-do=close]'); await p.click('[data-do=music]'); await p.click('[data-song=boss]');
       o.song = await p.evaluate(() => demo.song === 'boss') &&
         await p.evaluate(() => [...document.querySelectorAll('[data-fx]')].every(b => b.textContent !== b.dataset.fx));
@@ -87,7 +89,7 @@ module.exports = ({ ready }) => {
       o.pace = await p.evaluate(() => demo.tempo === 2); await p.click('[data-do=hide]');
       o.hides = !await p.locator('#devPanel').isVisible() && await p.locator('#devTag').isVisible(); return o;
     },
-    devAuto1: auto(1), devAuto2: auto(2),
+    devAuto1: auto(1), devAuto2: auto(2), devAuto3: auto(3),
     // จอจริงทีละเฟรม: เกมเล่นเองเดินหน้า และเปิดหน้าต่างแล้วโลกหยุด
     async realtimeDev(p) { const o = {}; await p.waitForFunction(() => window.STARTED);
       await Promise.all([p.waitForEvent('load'),
