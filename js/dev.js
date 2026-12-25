@@ -1,0 +1,272 @@
+/* โหมดทดสอบสำหรับผู้พัฒนา
+   ทางเข้า: หน้าตั้งค่า แตะเลขรุ่นล่างสุด 7 ครั้ง แล้วใส่รหัส; ปิดแท็บหรือกด "ออกจากโหมดนี้" แล้วหาย
+   ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
+   กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
+   ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
+const VERSION = '2.3';
+const Dev = !window.demo ? null : (() => {
+  const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
+  const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
+
+  // ── รหัส: SHA-256 เขียนเอง เพราะ crypto.subtle ใช้ไม่ได้เมื่อเปิดเกมแบบ file:// ในบางเบราว์เซอร์ ──
+  const KS = [], H0 = [];
+  for (let n = 2; KS.length < 64; n++) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) p = false;
+    if (p) { const f = x => (x - Math.floor(x)) * 4294967296 | 0; if (H0.length < 8) H0.push(f(Math.sqrt(n))); KS.push(f(Math.cbrt(n))); } }
+  const sha = m => {
+    const N = (m.length + 72) >> 6, b = new Uint8Array(N * 64), v = new DataView(b.buffer), w = new Int32Array(64), h = H0.slice(),
+      r = (x, k) => x >>> k | x << 32 - k;
+    b.set(m); b[m.length] = 128; v.setUint32(N * 64 - 4, m.length * 8);
+    for (let q = 0; q < N; q++) {
+      for (let i = 0; i < 64; i++) w[i] = i < 16 ? v.getInt32(q * 64 + i * 4) :
+        w[i - 16] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ w[i - 15] >>> 3) + w[i - 7] + (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ w[i - 2] >>> 10);
+      let [a, c, d, e, f, g, j, k] = h;
+      for (let i = 0; i < 64; i++) {
+        const t = k + (r(f, 6) ^ r(f, 11) ^ r(f, 25)) + (f & g ^ ~f & j) + KS[i] + w[i] | 0, u = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + (a & c ^ a & d ^ c & d) | 0;
+        k = j; j = g; g = f; f = e + t | 0; e = d; d = c; c = a; a = t + u | 0; }
+      [a, c, d, e, f, g, j, k].forEach((x, i) => h[i] = h[i] + x | 0); }
+    const o = new Uint8Array(32), z = new DataView(o.buffer); h.forEach((x, i) => z.setInt32(i * 4, x)); return o; };
+  const bytes = s => new Uint8Array(Array.from(unescape(encodeURIComponent(s)), c => c.charCodeAt(0))),
+    hex = a => Array.from(a, x => x.toString(16).padStart(2, '0')).join('');
+  const hash = (code, salt, n) => { const s = bytes(salt); let h = sha(bytes(salt + code)); const m = new Uint8Array(32 + s.length); m.set(s, 32);
+    for (let i = 1; i < n; i++) { m.set(h); h = sha(m); } return hex(h); };
+  // ผิด 5 ครั้งต้องรอ 1 นาที (จำข้ามการโหลดหน้าใหม่)
+  const TRY = 'linlin-dev-try',
+    tries = v => {
+      try { if (v) localStorage.setItem(TRY, JSON.stringify(v)); return JSON.parse(localStorage.getItem(TRY)) || mem; } catch (e) { return mem = v || mem; } };
+  let mem = { n: 0, t: 0 };
+
+  // ── หน้าต่างและแผง ──
+  const root = document.createElement('div'); root.id = 'dev';
+  root.innerHTML = '<canvas id="devView" hidden></canvas><button id="devTag" hidden></button><div id="devPanel" hidden></div><div id="devBox" role="dialog" aria-modal="true" hidden><div></div></div>';
+  document.body.append(root);
+  const css = document.createElement('style');
+  css.textContent = `#dev{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;z-index:60;pointer-events:none;color:#3d2360}#dev [hidden]{display:none}#dev>*{pointer-events:auto}
+#devView{position:absolute;left:0;top:0;pointer-events:none!important}
+#devTag{position:absolute;left:14px;bottom:12px;background:#1f1836e6;color:#fff;border-radius:9px;padding:5px 12px;font-size:14px;line-height:1.3;box-shadow:none;text-align:left}
+.touch #devTag{bottom:auto;left:auto;top:50px;right:8px;font-size:12px;padding:4px 9px}.touch.devopen #devTag{display:none}
+@media(orientation:portrait){.touch #devTag{top:auto;bottom:calc(var(--panel) - 34px)}}
+#devPanel{position:absolute;right:14px;top:62px;bottom:14px;width:356px;max-width:calc(100vw - 16px);height:max-content;max-height:calc(100% - 76px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#1f1836f2;color:#fff;border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.35}
+.touch #devPanel{right:8px;top:54px;max-height:calc(100% - 62px);width:330px}
+#devPanel h4{font-weight:500;font-size:14px;color:#c9b8ff;margin:10px 0 5px}#devPanel h4:first-child{margin-top:0}
+#devPanel div{display:flex;flex-wrap:wrap;gap:6px}
+#devPanel button{background:#3a2f5e;color:#fff;border-radius:9px;padding:6px 11px;font-size:15px;box-shadow:none}#devPanel button:active{transform:none}
+#devPanel button:hover{background:#51427f}#devPanel button[aria-pressed=true]{background:#1b8a4c}#devPanel .y{background:#ffd23f;color:#3d2360}
+#devPanel .hd{position:sticky;top:-12px;margin:-12px -14px 0;padding:12px 14px 8px;background:#1f1836;z-index:1}
+#devPanel p{margin:9px 0 0;background:#3a2f5e;border-radius:9px;padding:7px 11px;overflow-wrap:anywhere}#devPanel p.bad{background:#8c2340}
+#devPanel p.good{background:#1b6f40}
+#devBox{position:absolute;top:0;right:0;bottom:0;left:0;background:#36225ecc;display:flex;padding:14px;overflow:auto;touch-action:pan-y}
+#devBox>div{margin:auto;background:#fff;border-radius:26px;padding:24px 30px;width:min(470px,100%);text-align:center;box-shadow:0 8px 0 #b9a4e6}
+#devBox>.w{width:min(860px,100%);text-align:left}#devBox h2{font-size:27px;font-weight:500;color:#5b2fb0}
+#devBox h3{font-size:19px;font-weight:500;color:#5b2fb0;margin:18px 0 6px}#devBox p{font-size:17px;margin:6px 0 14px}
+#devBox .e{color:#a3163f;min-height:26px;margin:0 0 10px}
+#devBox input,#devBox textarea{width:100%;box-sizing:border-box;font:inherit;border:3px solid #cbbaf0;border-radius:14px;padding:9px 14px;font-size:18px;color:#3d2360;background:#fff;-webkit-user-select:text;user-select:text}
+#devBox input{text-align:center;font-size:26px;letter-spacing:6px}
+#devBox .go{background:#e8337a;color:#fff;font-size:20px;padding:10px 36px;box-shadow:0 5px 0 #9c1b4d}
+#devBox .r{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;align-items:center}
+#devBox .no{background:#f1eaff;color:#5b2fb0;box-shadow:0 4px 0 #cbbaf0;font-size:17px;padding:9px 20px}
+#devBox pre{font:inherit;font-size:16px;line-height:1.6;background:#f3edff;border-radius:14px;padding:10px 16px;text-align:left;white-space:pre-wrap;margin:0 0 12px;-webkit-user-select:text;user-select:text}
+#devBox .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-14px;background:#fff;padding:6px 0;z-index:1}
+#devBox ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+#devBox li{background:#f3edff;border-radius:12px;padding:8px 13px;font-size:16px;line-height:1.45}#devBox li small{display:block;color:#6f5a92;font-size:14px}
+#devBox li.a{background:#fff0f4;box-shadow:inset 0 0 0 2px #e8557f}#devBox .t{display:flex;flex-wrap:wrap;gap:8px}
+#devBox .t button{background:#f1eaff;color:#5b2fb0;box-shadow:0 3px 0 #cbbaf0;font-size:16px;padding:7px 14px}
+#devBox .t [aria-pressed=true]{background:#7a4fd0;color:#fff}
+#ver{display:block;margin:12px auto 0;background:none;box-shadow:none;color:#9d8fb5;font-size:14px;padding:4px 14px}#ver:active{transform:none}
+@media(max-width:520px){#devBox>div{padding:18px 16px}}`;
+  document.head.append(css);
+  const box = $('devBox'), sheet = box.firstChild, tag = $('devTag'), panel = $('devPanel'), view = $('devView'); let msg = null;
+  const open = (html, wide) => { sheet.className = wide ? 'w' : ''; sheet.innerHTML = html; box.hidden = false; box.scrollTop = 0; D.hold = true;
+    D.keys.clear(); D.press.clear(); const f = sheet.querySelector('input,textarea') || sheet.querySelector('button'); if (f) f.focus(); },
+    close = () => { box.hidden = true; D.hold = false; D.song = null; };
+  // ระหว่างเปิดหน้าต่างนี้ ปุ่มที่กดต้องไม่ไปถึงเกม (เช่น พิมพ์ M แล้วเสียงปิด) ไม่ว่าโฟกัสอยู่ที่ไหน
+  addEventListener('keydown', e => { if (box.hidden) return; e.stopPropagation(); if (e.key === 'Escape') close(); }, true);
+
+  // ── ทางเข้า ──
+  const ask = () => {
+    open('<h2>สำหรับผู้พัฒนา</h2><p>ใส่รหัสเพื่อเข้าโหมดทดสอบ</p><form><input type="password" autocomplete="off" aria-label="รหัส"><p class="e" role="alert"></p><div class="r"><button class="go">เข้า</button><button class="no" type="button" data-do="close">ปิด</button></div></form>');
+    sheet.querySelector('form').onsubmit = e => { e.preventDefault();
+      const f = sheet.querySelector('input'), say = s => { sheet.querySelector('.e').textContent = s; }, t = tries(),
+        left = Math.ceil((t.t + 60000 - Date.now()) / 1000);
+      if (t.n >= 5 && left > 0) { say(`ผิดครบ 5 ครั้ง รออีก ${left} วินาที`); return; } if (!f.value) return; const n = t.n >= 5 ? 0 : t.n; say('กำลังตรวจ...');
+      setTimeout(() => {
+        if (hash(f.value, LOCK.salt, LOCK.n) === LOCK.hash) { tries({ n: 0, t: 0 }); Boot.dev = { box: { 'linlin-trained': '1' }, opt: {} };
+          Boot.go('lv=' + LEVEL); } else { tries({ n: n + 1, t: Date.now() }); f.value = '';
+          say(n + 1 >= 5 ? 'ผิดครบ 5 ครั้ง รอ 1 นาที' : `รหัสไม่ถูก ลองได้อีก ${4 - n} ครั้ง`); f.focus(); } },
+        30); }; };
+  let taps = 0, tapT = 0; $('ver').textContent = 'รุ่น ' + VERSION;
+  $('ver').onclick = () => { const t = Date.now(); taps = t - tapT < 1500 ? taps + 1 : 1; tapT = t; if (taps >= 7) { taps = 0; if (!on()) ask(); } };
+
+  // ── ไปที่ช่วงไหนก็ได้: สร้างเกมที่เล่นค้างไว้ตรงนั้น แล้วโหลดหน้าใหม่แบบเดียวกับ "เล่นต่อ" ──
+  // [ชื่อ, จุดพัก, ลำดับภารกิจ, รอบบอส, x, y, จบด่าน]; ไม่มีจุดพัก = เริ่มด่านใหม่
+  const A2 = World2.AT,
+    boss = (cp, q, x, y) => [[1, 0], [2, 1], [3, 2]].map(([n, r]) => ['บอส ' + n, cp, q, r, x, y]).concat([['จบด่าน', cp, q, 2, x + 3, y, 1]]);
+  const SPOTS = { 1: [['ลานฝึก'], ['ทุ่งผลึก', 1, 8], ['กระดานโหวต', 2, 9], ['หมู่บ้าน', 3, 10], ['กระดานข่าว', 5, 11, 0, 179, 0], ...boss(6, 12, 202.6, 0)],
+    2: [['ประตูเมือง'], ['ถนนลูกกวาด', 1, 2], ['ต่อแชท', 1, 3, 0, A2.order - 7, 0], ['แม่น้ำ', 2, 5], ['ลานหน้ากาก', 3, 7, 0, A2.plaza - 7.5, 27],
+      ...boss(4, 8, A2.boss - 14.4, World2.PEAK)] };
+  const small = () => document.body.classList.contains('touch'); // จอเล็ก: ซ่อนแผงให้เองหลังเลือก
+  function goTo(lv, i) {
+    if (small()) opt().hide = true;
+    const [, cp, q, round = 0, x, y, end] = SPOTS[lv][i], w = Save.worlds[lv], far = (x, y) => w.path ? w.path(x, y) : x; Boot.dev.at = null;
+    if (cp === undefined) { Save.erase(lv); Boot.go(`lv=${lv}&new`); return; }
+    const [cx, cy = 0] = [].concat(w.cps[cp]), s = far(x === undefined ? cx : x, y === undefined ? cy : y), last = q === (lv === 1 ? 12 : 8);
+    Boot.set('linlin-level' + lv,
+      JSON.stringify({ v: lv === 1 ? 5 : 1, cp, q, round, score: Array.from({ length: 6 }, (_, k) => end || last && k < 3 + round ? 1 : null),
+        masks: last ? 3 : 0, gems: q > (lv === 1 ? 8 : 2) ? [1, 1, 1] : [], used: [], pure: w.mons.map(m => far(m[1], m[4] || 0) < s ? 1 : 0) }));
+    if (x !== undefined) Boot.dev.at = [x, y, end]; Boot.go(`lv=${lv}&go`);
+  }
+  const arrive = () => { const a = Boot.dev.at; if (!a) return; Boot.dev.at = null; P.x = P.safe = a[0]; P.y = P.safeY = World.topOf(a[0], a[1]);
+    if (a[2]) Object.assign(L.boss, { phase: 'end', round: 3, hp: 0, st: 'pure', t: .5 }); };
+  const noFoes = () => { mons.forEach(m => { if (!m.extra) m.st = 'pure'; }); L.onPure(); };
+
+  // ── เกมเล่นเองให้ดู (bot.js, bot2.js): เดินเกมทีละ 1/60 วินาทีเท่ากันทุกเครื่อง ──
+  let auto = null; const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const stopAuto = (text, kind) => { if (!auto) return; auto = null; D.drive = null; D.keys.clear(); msg = text ? { text, kind } : null;
+    if (text) opt().hide = false; draw(); };
+  function startAuto() {
+    const B = LEVEL === 1 ? Bot : Bot2, it = (function* () { for (const k of B.order) yield* B.gen.parts[k](); })(); Bot.wait = 70;
+    auto = { t: 0, acc: 0, lost: 0, hp: P.hp }; msg = { text: 'เกมกำลังเล่นเอง กดความเร็วเพื่อดูไวขึ้นได้' }; draw();
+    D.drive = dt => { auto.acc += dt;
+      while (auto && auto.acc >= 1 / 60) { auto.acc -= 1 / 60; let r;
+        try { r = it.next(); } catch (e) { stopAuto(`หยุดที่ ${mmss(auto.t)}: ${e.message}`, 'bad'); return; }
+        if (r.done) { stopAuto(`เล่นจบด่าน ${LEVEL} ได้ ใช้เวลา ${mmss(auto.t)} นาที เสียหัวใจ ${auto.lost} ดวง`, 'good'); return; }
+        D.step(1 / 60, 1000 + (auto.t += 1 / 60)); if (P.hp < auto.hp) auto.lost += auto.hp - P.hp; auto.hp = P.hp; } };
+  }
+
+  // ── กรอบชน: วาดบนผ้าใบที่ทับเกมไว้ ใช้ตัวเลขเดียวกับฟิสิกส์ใน app.js ──
+  const LEGEND = [['#4dff9a', 'ลิ่นลิ่น'], ['#5fd8ff', 'พื้นและแท่น'], ['#ff5a72', 'ศัตรูและอันตราย'], ['#ffd23f', 'เป้าที่ฟาดได้'],
+    ['#ff9cf0', 'ของที่เก็บได้']];
+  function paint() {
+    const s = $('stage'), w = s.clientWidth, h = s.clientHeight, show = on() && D.mode === 'play' && !ui.screen && (opt().box || opt().ans);
+    view.hidden = !show; if (!show) return; if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
+    const c = view.getContext('2d'), pt = D.project; c.clearRect(0, 0, w, h); c.lineWidth = 2; c.font = '500 14px Mitr, sans-serif'; c.textAlign = 'left';
+    const rect = (a, y0, b, y1, col, dash) => {
+      if (Math.abs((a + b) / 2 - P.x) > 26 + (b - a) / 2 || Math.min(Math.abs(y0 - P.y), Math.abs(y1 - P.y)) > 14 && (y0 > P.y || y1 < P.y)) return;
+      const [x0, q0] = pt(a, y1, 0), [x1, q1] = pt(b, y0, 0); c.strokeStyle = col; c.setLineDash(dash ? [6, 5] : []); c.strokeRect(x0, q0, x1 - x0, q1 - q0);
+      if (!dash) { c.globalAlpha = .14; c.fillStyle = col; c.fillRect(x0, q0, x1 - x0, q1 - q0); c.globalAlpha = 1; } },
+      ring = (x, y, r, col) => { if (Math.abs(x - P.x) > 26 || Math.abs(y - P.y) > 14) return; const [a, b] = pt(x, y, 0), [d] = pt(x + r, y, 0);
+        c.strokeStyle = col; c.setLineDash([]); c.beginPath(); c.arc(a, b, Math.abs(d - a), 0, 7); c.stroke(); };
+    if (opt().box) {
+      const [me, land, bad, hit, get] = LEGEND.map(l => l[0]); World.grounds.forEach(([a, b, t, low = t - 5]) => rect(a, Math.max(low, t - 9), b, t, land));
+      World.pads.forEach(q => { if (!q.off) rect(q[0] - q[2], q[1] - .18, q[0] + q[2], q[1], land); });
+      World.gaps.forEach(([a, b, t = 0]) => rect(a, t - 3, b, t - 1.3, bad, 1));
+      W.gates.forEach(g => { if (!g.open) rect(g.x - .1, (g.y || 0), g.x + .1, (g.y || 0) + 4.5, bad); });
+      W.beds.forEach(b => rect(b.x - b.w - .3, 0, b.x + b.w + .3, 1.4, b.hot ? bad : '#ffffff', !b.hot));
+      W.winds.forEach(q => rect(q.x - q.r, q.y0, q.x + q.r, q.y1, '#ffffff', 1));
+      mons.forEach(m => { if (!m.root.visible || m.st === 'pure') return; const y = World.topOf(m.x, m.y0); rect(m.lo, y, m.hi, y + .1, bad, 1);
+        rect(m.x - .8, y + (m.fly ? m.alt : 0), m.x + .8, y + (m.fly ? m.alt : 0) + 1.5, bad); });
+      D.waves.forEach(q => rect(q.x - .5, q.gy, q.x + .5, q.gy + .65, bad));
+      (L.boss.shots || []).forEach(q => { const g = q.g.position; rect(g.x - .62, g.y - (q.kind === 'wave' ? 0 : .5), g.x + .62, g.y + .75, bad); });
+      L.targets.forEach(g => { if (g.on()) rect(g.x - g.r, g.y - 1, g.x + g.r, g.y + 1.6, hit, 1); });
+      W.stars.forEach(q => { if (q.visible && !q.own) ring(q.position.x, q.position.y, .85, get); });
+      W.heals.forEach(q => { if (q.visible) ring(q.position.x, q.position.y, 1, get); }); L.gems.forEach(g => { if (!g.got) ring(g.x, g.y, 1.35, get); });
+      rect(P.x - .6, P.y, P.x + .6, P.y + 1.5, me); ring(P.x, P.y + .8, .06, me); const x0 = 14, y0 = h - 52 - LEGEND.length * 19;
+      if (!document.body.classList.contains('touch')) LEGEND.forEach(([col, name], i) => { c.fillStyle = '#1f1836d9'; c.fillRect(x0, y0 + i * 19, 130, 19);
+        c.fillStyle = col; c.fillRect(x0 + 6, y0 + 5 + i * 19, 9, 9); c.fillStyle = '#ffffff'; c.fillText(name, x0 + 22, y0 + 14 + i * 19); });
+    }
+    if (opt().ans && L.wave && !L.wave.lock) { const b = L.bubbles.find(b => b.on && (L.wave.order ? b.id === L.orderN : b.bad));
+      if (b) { const g = b.g.position, [x, y] = pt(g.x - 1.15, g.y + 4.5, g.z); c.font = '500 17px Mitr, sans-serif'; c.textAlign = 'center';
+        const t = 'คำตอบ', m = c.measureText(t).width / 2 + 12; c.setLineDash([]); c.fillStyle = '#1b8a4c'; c.beginPath();
+        c.roundRect(x - m, y - 15, m * 2, 28, 14); c.fill(); c.fillStyle = '#ffffff'; c.fillText(t, x, y + 5); } }
+  }
+
+  // ── จดปัญหา ──
+  const ST = { idle: 'ยืน', run: 'กำลังเดิน', jump: 'กำลังกระโดด', fall: 'กำลังตก', glide: 'กำลังร่อน', dodge: 'กำลังกลิ้ง', hurt: 'โดนตี', shoot: 'กำลังยิง',
+    charge: 'กำลังชาร์จ', win: 'ดีใจ' };
+  let fps = 60, fault = ''; addEventListener('error', e => { fault = String(e.message || '').slice(0, 160); });
+  const where = () => { const z = World.zoneAt ? World.zoneAt(P.x, P.y) : Math.max(0, World.zones.findIndex((a, i) => P.x < World.zones[i + 1]));
+    return `ด่าน ${LEVEL} ${Save.texts[LEVEL].zones[z] || ''}`; },
+    spot = () => `x ${P.x.toFixed(1)} y ${P.y.toFixed(1)}`;
+  const gear = () => {
+    const u = navigator.userAgent, m = u.match(/(Edg|OPR|SamsungBrowser|CriOS|FxiOS|Firefox|Chrome|Version)\/(\d+)/) || [],
+      name = { Edg: 'Edge', OPR: 'Opera', SamsungBrowser: 'Samsung', CriOS: 'Chrome', FxiOS: 'Firefox', Version: 'Safari' }[m[1]] || m[1] || 'เบราว์เซอร์อื่น',
+      os = /iPhone|iPad/.test(u) || /Mac/.test(u) && navigator.maxTouchPoints > 1 ? 'iPhone/iPad' :
+        /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'Chromebook' : 'Linux',
+      e = document.documentElement;
+    return `${/Line\//.test(u) ? 'LINE ' : /FBAN|FBAV|Messenger/.test(u) ? 'Messenger ' : ''}${navigator.brave ? 'Brave' : name} ${m[2] || ''} บน ${os} · จอ ${e.clientWidth}×${e.clientHeight}${document.body.classList.contains('touch') ? ' (นิ้ว)' : ''}`; };
+  function report() {
+    const q = L.quests[L.q], o = opt(), used = [...CHEAT, ...SEE].filter(([k]) => o[k]).map(c => c[1]),
+      info = [`${where()} · ${spot()}`,
+        `หัวใจ ${P.hp} · ${ST[P.st] || 'กำลังฟาด'}${P.st === 'run' ? P.face > 0 ? 'ขวา' : 'ซ้าย' : ''} · ภารกิจ ${q ? q.id : 'จบแล้ว'} · ${Math.round(fps)} เฟรมต่อวินาที`,
+        `${gear()} · รุ่น ${VERSION}`, ...used.length ? ['ตัวช่วยที่เปิด: ' + used.join(', ')] : [],
+        ...msg && msg.kind === 'bad' ? ['เกมเล่นเอง: ' + msg.text] : [], ...fault ? ['ข้อผิดพลาด: ' + fault] : []].join('\n');
+    open('<h2>จดปัญหา</h2><p>เกมกรอกให้แล้ว พิมพ์อาการ แล้วคัดลอกไปวางในแชทกับ Claude</p><pre></pre><textarea rows="3" aria-label="อาการ" placeholder="อาการ เช่น กระโดดแล้วทะลุแท่น"></textarea><p class="e" role="status"></p><div class="r"><button class="go" data-do="copy">คัดลอก</button><button class="no" data-do="close">ปิด</button></div>');
+    sheet.querySelector('pre').textContent = info;
+  }
+  const copy = () => {
+    const pre = sheet.querySelector('pre'), text = `${pre.textContent}\nอาการ: ${sheet.querySelector('textarea').value.trim() || '-'}`,
+      say = s => { sheet.querySelector('.e').textContent = s; },
+      old = () => { const t = document.createElement('textarea'); t.value = text; sheet.append(t); t.select(); let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { } t.remove();
+        if (ok) say('คัดลอกแล้ว ไปวางในแชทได้เลย'); else { pre.textContent = text; const r = document.createRange(); r.selectNodeContents(pre);
+          const g = getSelection(); g.removeAllRanges(); g.addRange(r); say('เครื่องนี้คัดลอกให้ไม่ได้ เลือกข้อความไว้ให้แล้ว กดคัดลอกเองได้เลย'); } };
+    if (navigator.clipboard &&
+      navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => say('คัดลอกแล้ว ไปวางในแชทได้เลย'), old); else old(); };
+
+  // ── โจทย์ทั้งหมด เพลงและเสียง ──
+  const top = t => `<div class="hd"><h2>${t}</h2><button class="no" data-do="close">ปิด</button></div>`,
+    tx = s => s.replace(/\*(.+?)\*/g, '<u>$1</u>').replace(/\|/g, ' '),
+    li = (a, b, ans) => `<li${ans ? ' class="a"' : ''}>${a}${b ? `<small>${b}</small>` : ''}</li>`, ul = l => `<ul>${l.join('')}</ul>`;
+  const texts = () => { const C = Content, Q = Content2, at = ['ลานหน้ากาก', 'บอส'];
+    open(top('โจทย์ทั้งหมด') + '<p>กรอบสีชมพูคือคำตอบ คำที่ขีดเส้นใต้คือคำสำคัญ</p><h3>ด่าน 1 ใบประกาศที่ไม่เหมาะสม</h3>' +
+      C.types.map((t, i) => `<p><b>${t.ask}</b> ${t.full}</p>` + ul(C.bad[i].map((s, k) => li(tx(s), k < 2 ? 'กระดานข่าว' : 'บอส', 1)))).join('') +
+      '<h3>ด่าน 1 ใบประกาศที่เหมาะสม</h3>' +
+      ul(C.ok.map(([s, w], k) => li(tx(s), `${k < 6 ? 'กระดานข่าว' : 'บอส'}: ${w}`))) +
+      '<h3>ด่าน 2 ต่อแชทของน้องมาร์ช</h3>' +
+      ul(Q.parts.map((p, i) => li(tx(p.text), `${i + 1} ${Q.steps[i]}${Q.order.ask[i] ? `<br>${Q.order.ask[i]}` : ''}`, i))) +
+      Q.types.map((t, i) => `<h3>ด่าน 2 ${t.ask}</h3>` +
+        Q.asks[i].map((p, k) => p.map((q, n) => `<p>${at[k]} ชุดที่ ${n + 1}</p>` +
+          ul([li(tx(q.a[1]), q.a[0], 1), ...q.no.map(([by, s, w]) => li(tx(s), `${by}: ${w}`))])).join('')).join('')).join(''),
+      1); };
+  const FXN = { step: 'เดิน', jump: 'กระโดด', djump: 'กระโดดซ้ำ', glide: 'ร่อน', land: 'ลงพื้น', slash1: 'ฟาด 1', slash2: 'ฟาด 2', slash3: 'ฟาด 3',
+    slam: 'กระแทกพื้น', charge: 'ชาร์จ', ready: 'ชาร์จเต็ม', shoot: 'ยิงดาว', roll: 'กลิ้ง', perfect: 'หลบพอดี', hurt: 'โดนตี', faint: 'หมดแรง',
+    splash: 'ตกน้ำ', spawn: 'เกิดใหม่', hit: 'ตีโดน', star: 'เก็บดาว', gem: 'เก็บชิ้นส่วน', heal: 'ได้หัวใจ', bounce: 'เด้ง', checkpoint: 'จุดพัก', wind: 'ลม',
+    spike: 'หนามยื่น', gate: 'ประตูเปิด', bridge: 'สะพานขึ้น', quest: 'ภารกิจสำเร็จ', warn: 'เตือน', horn: 'โทรโข่ง', buzz: 'โฉบ', purify: 'หายคำสาป',
+    press: 'กดปุ่มแดง', stamp: 'ประทับตรา', crumple: 'ขยำกระดาษ', right: 'ตอบถูก', wrong: 'ตอบผิด', spread: 'ถูกแชร์ต่อ', curse: 'โดนคำสาป', bars: 'กราฟขึ้น',
+    wave: 'คลื่นบอส', drop: 'ดอกตูมตก', thud: 'ตกกระแทก', block: 'โล่กัน', shatter: 'เกราะแตก', stun: 'มึน', laugh: 'บอสหัวเราะ', king: 'บอสโดนตี',
+    click: 'กดปุ่ม', talk: 'บทพูด', page: 'เปิดหน้า', locked: 'ยังล็อก', unlock: 'ปลดล็อก', fanfare: 'ฉลอง' };
+  const music = () => open(top('เพลงและเสียง') +
+    `<p class="e" role="status">${Sound.set.mute ? 'ตอนนี้ปิดเสียงอยู่ กด M หรือเปิดในหน้าตั้งค่าก่อน' : ''}</p><h3>เพลง</h3><div class="t">${Object.entries(Sound.TUNES).map(([k, n]) => `<button data-song="${k}" aria-pressed="false">${n}</button>`).join('')}<button data-song="" aria-pressed="false">หยุดเพลง</button></div><h3>เสียงเอฟเฟกต์</h3><div class="t">${Object.keys(Sound.FX).map(k => `<button data-fx="${k}">${FXN[k] || k}</button>`).join('')}</div>`,
+    1);
+
+  // ── แผง ──
+  const CHEAT = [['god', 'ไม่เสียหัวใจ'], ['one', 'ตีครั้งเดียว'], ['calm', 'ไม่มีศัตรู'], ['ans', 'เห็นคำตอบ']], SEE = [['box', 'กรอบชน']],
+    PACE = [[.4, 'ช้า'], [1, 'ปกติ'], [2, 'เร็ว 2 เท่า']];
+  function draw() {
+    const o = opt(),
+      b = (name, act, press, cls) => `<button data-do="${act}"${press === undefined ? '' : ` aria-pressed="${!!press}"`}${cls ? ` class="${cls}"` : ''}>${name}</button>`,
+      row = (h, l) => `<h4>${h}</h4><div>${l.join('')}</div>`;
+    tag.hidden = false; panel.hidden = !!o.hide; document.body.classList.toggle('devopen', !o.hide);
+    panel.innerHTML = `<div class="hd">${b('จดปัญหา', 'report', undefined, 'y')}${b('ซ่อนแผง', 'hide')}${b('ออกจากโหมดนี้', 'exit')}</div>` + (
+      msg ? `<p${msg.kind ? ` class="${msg.kind}"` : ''}></p>` : '') +
+      [1, 2].map(lv => row(`ไปที่ ด่าน ${lv}`, SPOTS[lv].map((s, i) => b(s[0], `go:${lv}:${i}`)))).join('') +
+      row('ตัวช่วย', CHEAT.map(([k, n]) => b(n, 'opt:' + k, o[k]))) +
+      row('ความเร็ว', PACE.map(([v, n]) => b(n, 'pace:' + v, (o.pace || 1) === v))) +
+      row('ตรวจ',
+        [b(auto ? 'หยุดเล่นเอง' : 'ให้เกมเล่นเอง', 'auto', auto), ...SEE.map(([k, n]) => b(n, 'opt:' + k, o[k])), b('โจทย์ทั้งหมด', 'texts'),
+          b('เพลงและเสียง', 'music'), b('ลองเป็นเด็กใหม่', 'kid')]);
+    if (msg) panel.querySelector('p').textContent = msg.text; Boot.keep();
+  }
+  const act = { close, copy, texts, music, report, go: (lv, i) => goTo(+lv, +i),
+    opt(k) { const o = opt(); o[k] = !o[k]; if (k === 'calm' && o.calm && !ui.atTitle) noFoes(); draw(); }, pace(v) { opt().pace = D.tempo = +v; draw(); },
+    hide() { opt().hide = true; draw(); },
+    auto() {
+      if (auto) stopAuto(); else { if (small()) opt().hide = true; Object.assign(Boot.dev, { auto: 1, at: null }); Save.erase(LEVEL);
+        Boot.go(`lv=${LEVEL}&new`); } },
+    kid() { Boot.dev.box = {}; Boot.dev.opt = { hide: true }; Boot.dev.at = null; Boot.go('lv=1'); }, exit() { Boot.dev = null; Boot.go('lv=' + LEVEL); } };
+  root.addEventListener('click',
+    e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.do) { const [f, ...a] = d.do.split(':');
+        act[f](...a); } else if (d.fx) Sound.play(d.fx); else if (d.song !== undefined) { D.song = d.song || null;
+          sheet.querySelectorAll('[data-song]').forEach(q => q.setAttribute('aria-pressed', !!d.song && q === b)); }
+      if (!box.hidden) return; b.blur(); });
+  tag.onclick = () => { opt().hide = !opt().hide; draw(); };
+
+  // ── ทุกเฟรม ──
+  let shown = 0;
+  const tick = raw => { fps += (1 / Math.max(.004, raw) - fps) * .05; const o = opt(); if (o.god && P.hp < 5 && L.down <= 0) { P.hp = 5; ui.hp(5, P.arm); }
+    if (o.one) { mons.forEach(m => { if (m.st !== 'pure') m.hp = Math.min(m.hp, 1); }); if (L.boss.phase === 'stun') L.boss.hp = Math.min(L.boss.hp, 1); }
+    if ((shown += raw) > .25) { shown = 0; tag.textContent = `โหมดทดสอบ · ${Math.round(fps)} เฟรม · ${spot()}`; } paint(); };
+  if (on()) { Boot.dev.opt = Boot.dev.opt || {}; D.tempo = opt().pace || 1; tag.textContent = 'โหมดทดสอบ'; D.tick = tick; arrive();
+    if (opt().calm && !ui.atTitle) noFoes(); const a = Boot.dev.auto; delete Boot.dev.auto; draw(); if (a && !ui.atTitle) startAuto(); }
+  return { LOCK, hash, SPOTS, get auto() { return auto; }, get msg() { return msg; }, tick };
+})();
