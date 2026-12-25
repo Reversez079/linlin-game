@@ -114,11 +114,11 @@ const Sound = (() => {
 
   /* ── เพลง ──
      โหลดทีละเพลงเมื่อต้องใช้ (รวมไฟล์เดียวแล้วเพลงอยู่ท้ายหน้า จึงรอให้หน้าโหลดจบก่อน) แปลงเป็นเสียงแล้วจำไว้ 2 เพลงล่าสุด ไม่ให้กินหน่วยความจำมือถือ */
-  const TUNES = { title: 'หน้าแรก', field: 'ด่าน 1 ทุ่งดอกไม้ลำโพง', village: 'หมู่บ้านเห็ด', candy: 'ด่าน 2 เมืองขนมหวาน', lake: 'ด่าน 3 ทะเลสาบฟองสบู่',
+  const TUNES = { title: 'หน้าแรก', field: 'ด่าน 1 ทุ่งดอกไม้ลำโพง', village: 'หมู่บ้านเห็ด', candy: 'ด่าน 2 เมืองขนมหวาน', lake: 'ด่าน 3 ทะเลสาบฟองสบู่', cave: 'ด่าน 4 ถ้ำผลึกสายรุ้ง',
     news: 'ช่วงอ่านข้อความ',
     boss: 'สู้บอส', win: 'จบด่าน' },
     HEAD = .1,
-    NEXT = { title: 1, field: 'village', village: 'news', candy: 'news', lake: 'news', news: 'boss',
+    NEXT = { title: 1, field: 'village', village: 'news', candy: 'news', lake: 'news', cave: 'news', news: 'boss',
       boss: 'win' }; // HEAD = เสียงเผื่อหัวไฟล์, NEXT = เพลงที่โหลดรอไว้ (1 = เพลงแรกของด่าน)
   const files = {}, ready = {}, fetchTune = name => files[name] || (files[name] = new Promise((ok, no) => {
     const get = () => { if (Tunes[name]) return ok(Tunes[name]); const s = document.createElement('script'); s.src = `js/tunes/${name}.js`;
@@ -145,7 +145,7 @@ const Sound = (() => {
       const src = ctx.createBufferSource(), out = ctx.createGain(), t = ctx.currentTime; src.buffer = buf; src.loop = true; src.loopStart = HEAD;
       src.loopEnd = HEAD + sec; out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(1, t + .05, .2); src.connect(out); out.connect(mus);
       src.start(t + .05, HEAD); Object.assign(me, { src, out }); const nx = NEXT[want];
-      if (nx) fetchTune(nx === 1 ? ['field', 'candy', 'lake'][LEVEL - 1] : nx).catch(() => 0); },
+      if (nx) fetchTune(nx === 1 ? ['field', 'candy', 'lake', 'cave'][LEVEL - 1] : nx).catch(() => 0); },
       () => { setTimeout(() => { if (cur === me) { cur = null; swap(); } }, 9000); }); };
   /* เปิดเสียงบนโทรศัพท์และ iPad: เบราว์เซอร์ให้สิทธิ์ตอนยกนิ้ว ไม่ใช่ตอนเริ่มแตะ จึงฟังหลายเหตุการณ์และลองใหม่ทุกครั้งที่แตะจนกว่าเสียงจะเดิน */
   const nav = navigator, ios = /iP(hone|ad|od)/.test(nav.userAgent) || nav.platform === 'MacIntel' && nav.maxTouchPoints > 1;

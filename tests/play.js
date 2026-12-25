@@ -552,7 +552,7 @@ const suites = {
       shut = () => p.evaluate(() => localStorage.clear());
     o.first = await vis('#new') && !await vis('#cont') && (await p.locator('#new').innerText()).startsWith('เริ่มเล่น');
     await p.click('#title [data-open=levels]');
-    o.allOpen = await p.locator('#lvs [data-new]').count() === 3 && await p.locator('#lvs li').count() === 4 &&
+    o.allOpen = await p.locator('#lvs [data-new]').count() === 4 && await p.locator("#lvs li").count() === 5 &&
       (await p.locator('#lvs li').first().innerText()).includes('เริ่มที่นี่');
     // เริ่มที่ด่าน 2 ครั้งแรก > ฝึกที่ลานฝึก > ไปด่าน 2 เอง โดยไม่ทิ้งเกมค้างไว้ที่ด่าน 1
     await p.click('#lvs [data-new="2"]'); o.asksTrain = await vis('#train'); await p.click('#trYes');
@@ -722,7 +722,8 @@ const suites = {
   }
 };
 const ready = p => p.waitForFunction('window.READY');
-Object.assign(suites, require('./level2.js')({ ready, settle, endTop }), require('./level3.js')({ ready, settle, endTop }), require('./dev.js')({ ready }));
+Object.assign(suites, require('./level2.js')({ ready, settle, endTop }), require('./level3.js')({ ready, settle, endTop }), require('./level4.js')({ ready, settle, endTop }),
+  require('./dev.js')({ ready }));
 (async () => {
   const opt = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
   if (process.env.CHROME) opt.executablePath = process.env.CHROME;

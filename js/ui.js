@@ -15,7 +15,7 @@ function makeUI() {
     medal = m => `<svg class="medal" viewBox="0 0 40 46"><path d="M10 0h8l4 14h-8zM30 0h-8l-4 14h8z" fill="#e8337a"/><circle cx="20" cy="29" r="15" fill="${MED[m][1]}" stroke="#fff" stroke-width="3"/><path d="M20 20l2.800 5.700 6.200.9-4.500 4.400 1 6.200-5.500-2.900-5.500 2.900 1-6.200-4.500-4.400 6.200-.9z" fill="#fff"/></svg>`;
   let talk = null, box = null, wait = 0, toastT = 0, hp0 = 5, arm0 = 0, trail = [], prog = { passed: [], medal: {} }, page = 0;
   const face = { 'ภูตแสง': '#ffd23f', 'ลุงเห็ด': '#ff9aa6', 'น้องเห็ด': '#ff9ac0', 'ชาวเห็ด': '#ffb27a', 'ราชาดอกลำโพง': '#c79bff', 'พิ้งค์มาร์ช': '#ffc2dc',
-    'ปิงปอง': '#ffe07a', 'แม่ปิงปอง': '#ffd9e6', 'วาฬเบ็ดทอง': '#9fc4ff',
+    'ปิงปอง': '#ffe07a', 'กรวดน้อย': '#bfe0ff', 'มังกรผลึกปลอม': '#a5ecd4', 'แม่ปิงปอง': '#ffd9e6', 'วาฬเบ็ดทอง': '#9fc4ff',
     'น้องมาร์ช': '#bfe9ff', 'ชาวเมืองขนม': '#ffd59a', 'มาดามคัสตาร์ด': '#e3b3ff' };
   document.querySelectorAll('.where').forEach(e => e.textContent = Lv.level); $('bossName').textContent = Lv.boss;
   const put = (id, html) => { const e = $(id); if (e.dataset.v !== html) { e.dataset.v = html; e.innerHTML = html; } },
@@ -121,7 +121,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
     goal(text, dir, votes) {
       put('goal',
         text ?
-          `<b>${text}</b>${votes ? Lv.parts ? `<b>${ui.got.filter(Boolean).length}/3</b>` : `<span class="frs">${icons()}</span>` : ''}${dir ? `<i class="${dir > 0 ? '' : 'back'}">➜</i>` : ''}` :
+          `<b>${text}</b>${votes ? Lv.parts ? `<b>${ui.got.filter(Boolean).length}/3</b>` : `<span class="frs">${votes === true ? icons() : votes.map(([c, on]) => `<em class="${on ? 'on' : ''}" style="--c:${c}"></em>`).join('')}</span>` : ''}${dir ? `<i class="${dir > 0 ? '' : 'back'}">➜</i>` : ''}` :
           '');
       show('goal', !!text); },
     hint(s, bad) { put('hint', s ? keyed(s) : ''); show('hint', !!s && !talk && !box); $('hint').dataset.on = s ? 1 : '';
@@ -146,7 +146,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
             `<small>${o.n}</small>${o.text}${o.bar === undefined ? '' : `<div class="wt"><b style="width:${Math.round(o.bar * 25) * 4}%"></b></div>`}` :
             o.text +
               `<div class="steps">${Content2.parts.map((p, i) => `<i class="${i < o.chat ? '' : i === o.chat ? 'e' : 'w'}">${i < o.chat ? p.text.split('|')[0] + '...' : i === o.chat ? 'ต่อด้วย?' : '?'}</i>`).join('›')}</div>`);
-        $('banner').classList.toggle('low', !!o.low); }
+        $('banner').classList.toggle('low', !!o.low); $('banner').classList.toggle('wide', !!o.wide); $('banner').classList.toggle('say', !!o.say); }
       if ($('banner').hidden === !!o) { show('banner', !!o); document.body.classList.toggle('asking', !!o); } },
     /* โทรศัพท์ของน้องมาร์ช (ด่าน 2): n = จำนวนข้อความที่ต่อแล้ว; จอกว้างอยู่ข้างขวาตลอด (side) จอเล็กเด้งขึ้นครู่หนึ่งเมื่อ pop */
     side: () => document.body.classList.contains('side'),
@@ -156,6 +156,8 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
           `<header><i>?</i><div>${O.from}<small>${O.head}</small></div></header><ol>${Content2.parts.map((p, i) => `<li class="${i < c.n ? i === c.n - 1 ? 'new' : '' : i === c.n ? 'on' : 'off'}">${i < c.n ? `<p>${p.text.split('|').map(s => `<span>${s}</span>`).join('')}</p><b>${i + 1} ${Content2.steps[i]}</b>${O.reply[i] ? `<em>${O.reply[i]}</em>` : ''}` : `<q>${i === c.n ? O.slot[i] : ''}</q>`}</li>`).join('')}</ol>`);
         $('chat').classList.toggle('pop', !!c.pop); }
       B.toggle('popped', on && !!c.pop); if ($('chat').hidden === on) { show('chat', on); B.toggle('chatting', on); } },
+    /* แสงวาบตอนเข้าออกประตู (ด่าน 4) */
+    fade() { const e = $('fade'); again(e, 'on'); },
     /* แนวตั้ง: ข้อความของใบประกาศที่ยืนอยู่ ขยายให้อ่านชัด */
     pick(o) { if (o) put('pick', `<small>${o.by}</small>${o.text.replace(/\|/g, ' ').replace(/\*([^*]+)\*/g, o.hint ? '<u>$1</u>' : '$1')}`);
       if ($('pick').hidden === !!o) { show('pick', !!o); document.body.classList.toggle('picking', !!o); } },

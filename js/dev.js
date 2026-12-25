@@ -3,7 +3,7 @@
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '3.1';
+const VERSION = '4.1';
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
@@ -109,10 +109,12 @@ const Dev = !window.demo ? null : (() => {
       ...boss(4, 8, A2.boss - 14.4, World2.PEAK)],
     3: [['ท่าเรือ'], ['สะพานฟอง', 1, 1], ['หอจดหมาย', 1, 2, 0, A3.post - 7, 0], ['ดำน้ำ', 2, 3], ['ใต้ทะเลสาบ', 3, 4],
       ['คัดจดหมาย', 3, 4, 0, A3.sort - 7.4, World3.DEEP], ['ลำฟอง', 3, 5, 0, A3.rise - 2.4, World3.DEEP],
-      ...boss(4, 6, 148, 0)] }, LAST = { 1: 12, 2: 8, 3: 6 },
+      ...boss(4, 6, 148, 0)],
+    4: [['ปากถ้ำ'], ['โถงผลึก', 1, 2], ['ห้องกุญแจ', 2, 2], ['ห้องสายส่ง', 3, 2], ['ห้องภาพผลึก', 4, 2], ...boss(5, 3, World4.AT.arena - 1, 0)] },
+    LAST = { 1: 12, 2: 8, 3: 6, 4: 3 },
     // ให้เกมเล่นเองต่อจากช่วงนั้น: ชื่อท่าของบอตที่เริ่ม เรียงตาม SPOTS (บอสและจบด่านเริ่มที่ท่า boss)
     SELF = { 1: ['train', 'field', 'machine', 'village', 'toGate'], 2: ['town', 'road', 'order', 'river', 'masks'],
-      3: ['dock', 'bridge', 'mail', 'dive', 'deep', 'sort', 'rise'] };
+      3: ['dock', 'bridge', 'mail', 'dive', 'deep', 'sort', 'rise'], 4: ['mouth', 'cross', 'key', 'wire', 'pic'] };
   const small = () => document.body.classList.contains('touch'); // จอเล็ก: ซ่อนแผงให้เองหลังเลือก
   function goTo(lv, i) {
     if (small()) opt().hide = true;
@@ -122,8 +124,9 @@ const Dev = !window.demo ? null : (() => {
     const [cx, cy = 0] = [].concat(w.cps[cp]), s = far(x === undefined ? cx : x, y === undefined ? cy : y), last = q === LAST[lv];
     Boot.set('linlin-level' + lv,
       JSON.stringify({ v: lv === 1 ? 5 : 1, cp, q, round,
-        score: Array.from({ length: lv === 3 ? 5 : 6 }, (_, k) => end || last && k < (lv === 3 ? 2 : 3) + round ? 1 : null),
+        score: Array.from({ length: lv === 3 ? 5 : 6 }, (_, k) => end || last && k < (lv === 3 ? 2 : 3) + round || lv === 4 && k < cp - 2 ? 1 : null),
         masks: last || lv === 3 && q === 5 ? 3 : 0, gems: q > (lv === 1 ? 8 : 2) ? [1, 1, 1] : [], used: [],
+          rooms: [0, 1, 2].map(k => lv === 4 && (last || k < cp - 2) ? 2 : 0),
           pure: w.mons.map(m => far(m[1], m[4] || 0) < s ? 1 : 0) }));
     if (x !== undefined) Boot.dev.at = [x, y, end]; Boot.go(`lv=${lv}&go`);
   }
@@ -137,7 +140,7 @@ const Dev = !window.demo ? null : (() => {
     msg = text ? { text, kind } : null;
     if (text) opt().hide = false; draw(); };
   function startAuto(i = 0) {
-    const B = [Bot, Bot2, Bot3][LEVEL - 1], from = SELF[LEVEL][i] || 'boss', it = (function* () {
+    const B = [Bot, Bot2, Bot3, Bot4][LEVEL - 1], from = SELF[LEVEL][i] || 'boss', it = (function* () {
       // เริ่มที่บอส: เดินเข้าลานก่อน
       if (from === 'boss') { yield* Bot.gen.run(900, () => { Bot.steer(P.x + 5); return L.boss.phase !== 'wait' || ui.talking; }); D.keys.clear();
         yield* Bot.gen.read(); }
@@ -187,6 +190,7 @@ const Dev = !window.demo ? null : (() => {
       const m = c.measureText(t).width / 2 + 12;
       c.setLineDash([]); c.fillStyle = '#1b8a4c'; c.beginPath(); c.roundRect(x - m, y - 15, m * 2, 28, 14); c.fill(); c.fillStyle = '#ffffff';
       c.fillText(t, x, y + 5); };
+    if (opt().ans && L.answer) { const a = L.answer(); if (a) mark(...a); return; }
     if (opt().ans && L.wave && !L.wave.lock) { const b = L.bubbles.find(b => b.on && (L.wave.order ? b.id === L.orderN : b.bad));
       if (b) { const g = b.g.position; mark(g.x - 1.15, g.y + 4.5, g.z); } }
     if (opt().ans && L.tower && L.tower.on && !L.tower.lock) { const p = L.plates[L.tower.f].find(p => !p.bad); mark(p.x, p.y + .5, 0); }
@@ -229,7 +233,7 @@ const Dev = !window.demo ? null : (() => {
   const top = t => `<div class="hd"><h2>${t}</h2><button class="no" data-do="close">ปิด</button></div>`,
     tx = s => s.replace(/\*(.+?)\*/g, '<u>$1</u>').replace(/\|/g, ' '),
     li = (a, b, ans) => `<li${ans ? ' class="a"' : ''}>${a}${b ? `<small>${b}</small>` : ''}</li>`, ul = l => `<ul>${l.join('')}</ul>`;
-  const texts = () => { const C = Content, Q = Content2, R = Content3, at = ['ลานหน้ากาก', 'บอส'];
+  const texts = () => { const C = Content, Q = Content2, R = Content3, Y = Content4, at = ['ลานหน้ากาก', 'บอส'];
     open(top('โจทย์ทั้งหมด') + '<p>กรอบสีชมพูคือคำตอบ คำที่ขีดเส้นใต้คือคำสำคัญ</p><h3>ด่าน 1 ใบประกาศที่ไม่เหมาะสม</h3>' +
       C.types.map((t, i) => `<p><b>${t.ask}</b> ${t.full}</p>` + ul(C.bad[i].map((s, k) => li(tx(s), k < 2 ? 'กระดานข่าว' : 'บอส', 1)))).join('') +
       '<h3>ด่าน 1 ใบประกาศที่เหมาะสม</h3>' +
@@ -243,7 +247,10 @@ const Dev = !window.demo ? null : (() => {
       R.tower.floors.map((f, i) => ul(f.sets.flatMap((s, k) => [li(tx(s.bad), `ชั้น ${i + 1} ชุดที่ ${k + 1} ${f.tag}: ${s.why}`, 1),
         li(tx(s.ok), `ชั้น ${i + 1} ชุดที่ ${k + 1} ปลอดภัย`)]))).join('') +
       R.types.map((t, i) => `<h3>ด่าน 3 ${t.ask}</h3>` + R.asks[i].map((p, k) => p.map((q, n) => `<p>${['คัดจดหมาย', 'บอส'][k]} ชุดที่ ${n + 1}</p>` +
-        ul([q.a, ...q.no].map(([c, by, s, w]) => li(tx(s), `${R.channels[c]} · ${by}${w ? `: ${w}` : ''}`, !w)))).join('')).join('')).join(''),
+        ul([q.a, ...q.no].map(([c, by, s, w]) => li(tx(s), `${R.channels[c]} · ${by}${w ? `: ${w}` : ''}`, !w)))).join('')).join('')).join('') +
+      '<h3>ด่าน 4 แบบนี้เรียกว่าอะไร</h3>' +
+        Y.asks.map((p, i) => p.map((q, n) => `<p>${tx(q.text)}</p>` + ul([li(Y.acts[i].name, `${i < 3 ? 'โถงผลึก' : 'บอส'} ชุดที่ ${n + 1}`, 1),
+        ...q.no.map(k => li(Y.acts[k].name))])).join('')).join(''),
       1); };
   const FXN = { step: 'เดิน', jump: 'กระโดด', djump: 'กระโดดซ้ำ', glide: 'ร่อน', land: 'ลงพื้น', slash1: 'ฟาด 1', slash2: 'ฟาด 2', slash3: 'ฟาด 3',
     slam: 'กระแทกพื้น', charge: 'ชาร์จ', ready: 'ชาร์จเต็ม', shoot: 'ยิงดาว', roll: 'กลิ้ง', perfect: 'หลบพอดี', hurt: 'โดนตี', faint: 'หมดแรง',

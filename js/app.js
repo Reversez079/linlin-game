@@ -112,7 +112,7 @@
     if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) b.remove(); });
   const project = (x, y, z) => { const v = new T.Vector3(x, y, z).project(cam), b = $('stage');
     return [(v.x + 1) / 2 * b.clientWidth, (1 - v.y) / 2 * b.clientHeight]; };
-  const L = [0, makeLevel1, makeLevel2, makeLevel3][LEVEL]({ scene, W, P, fx: fx0, mons, ui, topAt, keys, project }),
+  const L = [0, makeLevel1, makeLevel2, makeLevel3, makeLevel4][LEVEL]({ scene, W, P, fx: fx0, mons, ui, topAt, keys, project }),
     pause = on => { if (L.over) return; Sound.play('click'); $('restart').hidden = !!(L.hunt || L.train); ui.open(on ? 'pause' : null); keys.clear();
       press.clear(); };
   /* เสียหัวใจ 1 ดวง (หัวใจเกราะรับแทนก่อน) ถ้าหมดให้กลับจุดพัก */
@@ -185,7 +185,8 @@
      เยลลี่หน้ากาก: ทำเป็นมิตร เผยหน้าจริง (เตือน) แล้วกระโดดทับจุดที่ผู้เล่นยืน ให้กลิ้งลอดใต้ตัว แล้วตีตอนมันแบน
      ลูกอมล่อใจ: ลอยห้อยหัวใจปลอม พอเข้าใกล้ทิ้งตัวกลิ้งไปตามพื้น ให้กระโดดข้าม แล้วตีตอนมึน
      หน้ากากจอมหลอก: ลอยสูง โฉบลงมาครั้งเดียว ให้กลิ้งหลบ แล้วตีตอนมึน (ซ้อมก่อนเจอหน้ากากโฉบของบอสรอบ 3) */
-  const HOP = .8, ROLL = 7, DIVE = .66, near2 = (m, d, gy) => !P.swim && Math.abs(d) < 7 && Math.abs(P.y - gy) < 3.4 && P.x > m.lo - 3.5 && P.x < m.hi + 3.5,
+  const HOP = .8, ROLL = 7, DIVE = .66, DIG = 1.25,
+    near2 = (m, d, gy) => !P.swim && Math.abs(d) < 7 && Math.abs(P.y - gy) < 3.4 && P.x > m.lo - 3.5 && P.x < m.hi + 3.5,
     set2 = (m, s, k) => { m.st = s; m.tm = k; };
   const reachTo = (m, gy, x) => { x = cl(x, m.lo - 2.6, m.hi + 2.6); if (topAt(x, m.y0) !== gy) x = cl(x, m.lo, m.hi);
     return Fly.move(World, gy, m.x, x, .75); };
@@ -194,6 +195,42 @@
     if (!sees) { if (m.x > Math.min(m.home + 1.6, m.hi - .05)) m.dir = -1; if (m.x < Math.max(m.home - 1.6, m.lo + .05)) m.dir = 1; w(m.dir * .8); return; }
     m.dir = d > 0 ? -1 : 1; if (Math.abs(d) > stay) w(m.dir * v); };
   const BRAIN = {
+    /* ศัตรูด่าน 4
+       ค้างคาวกุญแจ: โฉบลงมาครั้งเดียวแบบเดียวกับหน้ากากจอมหลอก ให้กลิ้งหลบ แล้วตีตอนมึน
+       ตุ่นก๊อปปี้: มุดดินตามเท้าผู้เล่น แล้วหยุดสั่นเตือนก่อนโผล่ ให้เดินหนี แล้วตีตอนโผล่ (ใต้ดินตีไม่เข้า)
+       แมงมุมดักสาย: ห้อยสูงตามผู้เล่น สั่นเตือนแล้วหย่อนลงมา ให้เดินออก แล้วตีตอนอยู่บนพื้น (slow = ตัวแรก หย่อนช้าให้หัดหลบ) */
+    bat: (...a) => BRAIN.mask(...a),
+    mole(m, dt, t, d, gy) {
+      const sees = m.awake = near2(m, d, gy) && (m.awake || P.ground), down = m.st === 'attack' && !m.out;
+      m.alt += ((down ? -1.7 : 0) - m.alt) * Math.min(1, dt * (m.out ? 22 : 9));
+      if (m.st === 'idle') { m.out = false; stroll(m, dt, d, sees, 1.4, 3);
+        if (sees && m.tm < 0 && Math.abs(d) < 5.2 && ready()) { set2(m, 'warn', .5); fx.warn(m.x, gy); } }
+      else if (m.st === 'warn') { if (m.tm < 0) { set2(m, 'attack', DIG); m.out = false; m.from = m.x; m.goal = m.x; Sound.play('drop'); } }
+      else if (m.st === 'attack') { const k = 1 - m.tm / DIG;
+        if (!m.out) {
+          if (k < .55) { m.goal = reachTo(m, gy, P.x); m.x += cl(m.goal - m.x, -7.5 * dt, 7.5 * dt);
+            m.told = false; } else if (!m.told) { m.told = true; fx.warn(m.x, gy); }
+          if (Math.floor(t * 12) !== Math.floor((t - dt) * 12)) fx0.step(m.x, gy, m.dir);
+          if (m.tm < 0) { m.out = true; m.tm = .3; fx0.land(m.x, gy, true); Sound.play('thud');
+            if (Math.abs(m.x - P.x) < 1 && P.y - gy < 1.3) hurt(m.x); } }
+        else if (m.tm < 0) { set2(m, 'rest', 1.9); Sound.play('stun'); } }
+      else if (m.st === 'rest') dizzy(m, gy, t, dt, .8);
+      else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .5)); m.left = 0; }
+    },
+    spider(m, dt, t, d, gy) {
+      const sees = m.awake = near2(m, d, gy) && (m.awake || P.ground), low = ['attack', 'rest', 'hurt'].includes(m.st);
+      if (m.st !== 'attack') m.alt += ((low ? 0 : 2.5) - m.alt) * Math.min(1, dt * 5);
+      if (m.st === 'idle') { stroll(m, dt, d, sees, 1.7, .6);
+        if (sees && m.tm < 0 && Math.abs(d) < 3.4 && m.alt > 2 && ready()) { set2(m, 'warn', m.slow ? 1.6 : WARN); m.goal = reachTo(m, gy, P.x);
+          fx.warn(m.goal, gy); } }
+      else if (m.st === 'warn') { m.x += (m.goal - m.x) * Math.min(1, dt * 9);
+        if (m.tm < 0) { set2(m, 'attack', m.slow ? .5 : .26); m.a0 = m.alt; Sound.play('swing'); } }
+      else if (m.st === 'attack') { const k = cl(1 - m.tm / (m.slow ? .5 : .26), 0, 1); m.alt = m.a0 * (1 - k * k);
+        if (m.tm < 0) { m.alt = 0; fx0.land(m.x, gy, true); Sound.play('thud'); if (Math.abs(m.x - P.x) < 1 && P.y - gy < 1.2) hurt(m.x); set2(m, 'rest', 2);
+          Sound.play('stun'); } }
+      else if (m.st === 'rest') dizzy(m, gy, t, dt, .8);
+      else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .5)); m.left = 0; }
+    },
     jelly(m, dt, t, d, gy) {
       const sees = m.awake = near2(m, d, gy) && (m.awake || P.ground), flat = m.st === 'rest' ? .5 : m.st === 'warn' ? .8 + S(t * 40) * .04 : 1;
       m.root.scale.y += (flat * m.root.scale.x - m.root.scale.y) * Math.min(1, dt * 14);
@@ -285,7 +322,9 @@
         ln.position.set(x0 + dx / 2, y0 + dy / 2, .1);
       ln.scale.y = Math.hypot(dx, dy); ln.rotation.z = Math.atan2(dy, dx) - Math.PI / 2; } }; };
   // โล่ของเห็ดหัวหน้ากันการฟาดจากด้านหน้า ยกเว้นตอนเหนื่อย; ปูปิดซองกันทุกด้าน; ดาวทะลุโล่ได้
-  const guarded = m => m.st !== 'rest' && m.st !== 'hurt' && (m.id === 'crab' || m.id === 'chief' && (P.x - m.x) * m.dir > 0); let guardT = 0;
+  const guarded = m => m.st !== 'rest' && m.st !== 'hurt' && (
+    m.id === 'crab' || m.id === 'mole' && m.st === 'attack' && !m.out || m.id === 'chief' && (P.x - m.x) * m.dir > 0);
+  let guardT = 0;
   L.clear = () => { clearWaves();
     mons.forEach(m => { if (m.cast) m.cast.g.visible = false; if (m.st !== 'pure') Object.assign(m, { st: 'idle', tm: 1, x: m.home, alt: 0, up: false }); }); };
   /* ข้างเนิน: ตรวจทุกเฟรมว่าตัวเกยเนินที่สูงกว่าเท้าไหม (ไม่ใช่แค่ตอนเริ่มแตะ ไม่งั้นเกยมุมแล้วเดินทะลุตกแมพ)
@@ -416,6 +455,8 @@
   }
   let cx = 0, cy = 0; let cz = 15.5, cw = 1.25, home = 0;
   function playCam(dt) { const k = L.cam();
+    if (L.snap) { L.snap = false; cx = k ? k[0] : cl(P.x, ...World.camX); cy = 0;
+      fairy.root.position.set(P.x + 1, P.y + 2, .5); } // ผ่านประตูย้ายห้อง (ด่าน 4) กล้องตามไปทันที
     cx += ((k ? k[0] : cl(P.x + P.face * (W.tall ? 1.9 : 1.4), ...World.camX)) - cx) * Math.min(1, dt * (k ? 2.2 : 3.5));
     cy += ((k && k[3] !== undefined ? k[3] : World.camY(P.x, P.y) * (k ? .3 : 1)) - cy) * Math.min(1, dt * (Math.abs(P.vy) > 14 ? 9 : 3));
     cz += ((k ? k[1] : 15.5) - cz) * Math.min(1, dt * 2.5); cw += ((k ? k[2] : 1.25) - cw) * Math.min(1, dt * 2.5);
