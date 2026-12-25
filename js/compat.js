@@ -11,7 +11,7 @@
     old: ['เปิดเกมบนเบราว์เซอร์นี้ไม่ได้', 'ให้เปิดลิงก์ด้วย Chrome หรือ Safari และอัปเดตให้เป็นรุ่นล่าสุด'],
     stop: ['เกมสะดุดไป', 'แตะปุ่มด้านล่าง แล้วกด "เล่นต่อ" เพื่อกลับไปที่จุดพักล่าสุด']
   };
-  var fail = window.showFail = function (kind) { var e = document.getElementById('fail'); if (!e || !e.hidden) return; e.querySelector('b').textContent = TEXT[kind][0]; e.querySelector('span').textContent = TEXT[kind][1]; e.hidden = false; };
+  var fail = window.showFail = function (kind) { var e = document.getElementById('fail'); if (!e || !e.hidden) return; e.querySelector('b').textContent = TEXT[kind][0]; e.querySelector('span').textContent = TEXT[kind][1]; e.hidden = false; e = document.getElementById('boot'); if (e) e.hidden = true; };
   var has3d = function () { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (x) { return false; } };
   var FRAMES = 0; window.beat = function () { FRAMES++; };
   // ก่อนเริ่มเกม: เปิดไม่ได้ทันที / หลังเริ่มแล้ว: ขึ้นเฉพาะเมื่อภาพหยุดเดินจริง

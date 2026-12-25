@@ -158,7 +158,9 @@ const suites = {
   async oldBrowser(p) {
     const o = {}; await p.addInitScript(() => { if (location.hash === '#old') delete CanvasRenderingContext2D.prototype.roundRect; if (location.hash === '#nogl') { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; } });
     await p.goto(url + '#old'); await p.reload(); await ready(p); o.filled = await p.evaluate(() => /arcTo/.test(CanvasRenderingContext2D.prototype.roundRect.toString())); o.opens = await p.locator('#title').isVisible() && await p.locator('#fail').isHidden();
-    await p.goto(url + '#nogl'); await p.reload(); await p.waitForSelector('#fail:not([hidden])'); o.explains = (await p.locator('#fail').innerText()).includes('3 มิติ'); p.expected = /WebGL/; return o;
+    await p.goto(url + '#nogl'); await p.reload(); await p.waitForSelector('#fail:not([hidden])'); o.explains = (await p.locator('#fail').innerText()).includes('3 มิติ'); p.expected = /WebGL/;
+    // หน้าพรีวิวที่ไม่รันโค้ด (แอปแชท ตัวดูไฟล์): ต้องบอกวิธีเปิด ไม่ใช่จอว่าง และเกมปกติต้องไม่ค้างหน้านี้
+    await p.goto(url); await p.reload(); await ready(p); o.bootGone = await p.locator('#boot').isHidden(); const c = await p.context().browser().newContext({ javaScriptEnabled: false }), q = await c.newPage(); await q.goto(url); await q.waitForTimeout(3300); await q.screenshot({ path: process.env.BOOT || undefined }); o.noScript = await q.locator('#boot').isVisible() && (await q.locator('#boot').innerText()).includes('Chrome'); await c.close(); return o;
   },
   // ตั้งค่าในหน้าหยุดพัก: ปุ่มบนจอและภาพ จำไว้หลังโหลดใหม่ และค่าเริ่มต้นบนคอมไม่มีปุ่ม
   async settings(p) {
