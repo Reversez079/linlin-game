@@ -44,7 +44,7 @@ const Save = (() => {
     /* เคยฝึกปุ่มแล้วหรือยัง: ผ่านลานฝึก ผ่านด่านใดด่านหนึ่ง หรือบอกเองว่าเล่นเป็นแล้ว */
     trained(on) { if (on) { Boot.set('linlin-trained', 1); return true; } const v = Boot.get('linlin-trained'), s = raw('linlin-level1');
       return !!v || progress().passed.length > 0 || !!(s && s.q > 6) || Save.busy(2) || Save.busy(3); },
-    medalOf: n => n === 6 ? 'gold' : n >= 4 ? 'silver' : 'bronze'
+    medalOf: (n, all = 6) => n >= all ? 'gold' : n >= all - 2 ? 'silver' : 'bronze'
   };
 })();
 /* ด่านที่เปิดอยู่: ตามปลายทางใน Boot.to (มาจากหน้าเลือกด่าน หรือ # ในลิงก์) หรือด่านที่เล่นล่าสุด หรือด่านแรกที่ยังไม่ผ่าน; ครูส่งลิงก์ลงท้าย #lv=2 ให้เข้าด่าน 2 ได้เลย */

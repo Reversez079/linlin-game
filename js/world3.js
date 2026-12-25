@@ -2,7 +2,7 @@
 const World3 = (() => {
   const { T, G, B, cap, tor, lathe, puff, tube, star, canvas, glow, mat, put, rrect, face } = Clay, S = Math.sin, C = Math.cos, PI = Math.PI;
   /* จุดหลักของผัง ใช้ร่วมกับ level3.js: ย้ายที่นี่แล้วกลไกย้ายตาม
-     post = จดหมายใบใหญ่ | shore = ขอบเกาะที่เริ่มดำน้ำ | roof = เริ่มเพดานถ้ำ | pop = ฟองดำน้ำแตก | sort = จุดคัดจดหมาย
+     post = หอจดหมาย | shore = ขอบเกาะที่เริ่มดำน้ำ | roof = เริ่มเพดานถ้ำ | pop = ฟองดำน้ำแตก | sort = จุดคัดจดหมาย
      rise = ลำฟองขึ้นผิวน้ำ | arena = ขอบซ้ายลานวาฬ | brim = ขอบขวาลาน | boss = วาฬ */
   const AT = { post: 64, shore: 72, roof: 77.6, pop: 98, sort: 121.2, rise: 138, arena: 140.6, brim: 161.8, boss: 164.6 }, DEEP = -13, CEIL = -5.8;
   // พื้น [ซ้าย, ขวา, สูง, ท้อง]; ไม่มีพื้นซ้อนกันใน x เดียวกัน
@@ -11,19 +11,21 @@ const World3 = (() => {
   const gaps = [[20.5, 26.5, 0], [36.5, 48.5, 0], [AT.brim, 190, 0]];
   const deepAt = x => x > AT.shore && x < AT.arena, base = (y, x) => deepAt(x) ? DEEP : 0;
   const topOf = x => { let t = -99; for (const g of grounds) if (x > g[0] - .15 && x < g[1] + .15) t = Math.max(t, g[2]); return t; };
-  /* แท่น: [x, สูง, กว้างครึ่งหนึ่ง, สี, แรงเด้ง, ชนิด]; pop = ฟองเด้งแล้วแตก (กลับมาใน POP วินาที), lily = ใบบัว, raft = ฟองลอยหนีน้ำท่วมของบอส */
-  const POP = .95, RAFT = [6, 7, 8], RX = [149.6, 153.6, 157.6];
+  /* แท่น: [x, สูง, กว้างครึ่งหนึ่ง, สี, แรงเด้ง, ชนิด]; pop = ฟองเด้งแล้วแตก (กลับมาใน POP วินาที), lily = ใบบัว, raft = ฟองลอยหนีน้ำท่วมของบอส,
+     mail = แผ่นจดหมายของหอ ชั้นละ 2 แผ่น (ภาพและการเปิดปิดอยู่ใน level3.js) */
+  const POP = .95, RAFT = [6, 7, 8], RX = [149.6, 153.6, 157.6], RAFTY = 1.4, FLOOR = 3, TX = [-2.1, 2.1].map(d => AT.post + d), TOWER = 9;
   const pads = [[23.5, .2, 1.4, '#a5e8ff', 13.6, 'pop'], [39, .2, 1.4, '#ffc2e6', 13.6, 'pop'], [42.5, .2, 1.4, '#c9c0ff', 13.6, 'pop'],
     [46, .2, 1.4, '#a5e8ff', 13.6, 'pop'], [42.5, 4.7, 1.5, '#5fcf8a', 0, 'lily'], [107.4, DEEP + 2.9, 1.4, '#ff9ab8', 0, 'coral'],
-    ...RX.map((x, i) => [x, 1.7, 1.35, ['#a5e8ff', '#ffc2e6', '#c9c0ff'][i], 0, 'raft'])];
-  RAFT.forEach(i => pads[i].off = true);
+    ...RX.map((x, i) => [x, RAFTY, 1.35, ['#a5e8ff', '#ffc2e6', '#c9c0ff'][i], 0, 'raft']),
+    ...[1, 2, 3].flatMap(f => TX.map(x => [x, f * FLOOR, 1.55, '', 0, 'mail']))];
+  pads.forEach((q, i) => { if (RAFT.includes(i) || i >= TOWER) q.off = true; });
   const ease = { hook: false };
   const gateX = { pong: 9.2, mail: 69, sort: 128.6 }, cps = [[0, 0], [28, 0], [70.6, 0], [99.8, DEEP], [142.8, 0]], npcX = { pong: 6.6 };
-  /* ศัตรู 12 ตัว: [ชนิด, x, ขอบซ้าย, ขอบขวา, พื้น]; แต่ละชนิดเจอตัวเดียวก่อน แล้วค่อยมาเป็นคู่ */
+  /* ศัตรู 11 ตัว (ก่อนถึงวาฬไม่มีศัตรู ให้ได้พัก): [ชนิด, x, ขอบซ้าย, ขอบขวา, พื้น]; แต่ละชนิดเจอตัวเดียวก่อน แล้วค่อยมาเป็นคู่ */
   const mons = [['crab', 14.6, 13.2, 16, 0], ['angler', 32.2, 31, 33.4, 0], ['gift', 51.6, 51.6, 51.6, 0], ['crab', 55.4, 54.4, 56.4, 0],
     ['angler', 57.8, 57, 58.6, 0], ['crab', 101.8, 101, 102.8, DEEP], ['angler', 104, 103.2, 104.6, DEEP], ['gift', 109.8, 109.8, 109.8, DEEP],
       ['crab', 113.4, 112.8, 114.2, DEEP],
-    ['angler', 131, 130.2, 131.6, DEEP], ['crab', 133.8, 133, 134.8, DEEP], ['angler', 145.6, 144.8, 146.2, 0]];
+    ['angler', 131, 130.2, 131.6, DEEP], ['crab', 133.8, 133, 134.8, DEEP]];
   const extras = [['crab', AT.sort - 6.4, AT.sort - 8, AT.sort - 5.2, DEEP], ['crab', AT.sort + 6.4, AT.sort + 4.8, AT.sort + 7, DEEP]];
   const heals = [[59, .95]], posts = [], boxes = [[18.6, 0, 1], [111.6, DEEP, 1], [144.2, 0, 1]]; // กล่องของขวัญจริง: [x, พื้น, มีหัวใจไหม]
   // ดำน้ำ: เบ็ด [x, จังหวะเริ่ม] หย่อนจากเพดาน, เม่นทะเล [x, สูง] ที่พื้น; ช่วงแรก (ก่อน roof) ยังไม่มีอะไรให้หลบ
@@ -228,6 +230,7 @@ const World3 = (() => {
     sign(100.4, DEEP, 3.5, Z.deep, '#4a55c4', 2.9); const plazaSign = sign(AT.sort, DEEP, 4.3, Z.sort, '#7a4fd0', 5);
     // ── แท่นเหยียบ ──
     const padM = pads.map(([x, y, r, col, , kind], i) => { const g = G(p, x, 0, 0), h = G(g, 0, y, 0); h.g = g; h.s = 1; h.kind = kind;
+      if (kind === 'mail') return h;
       if (kind === 'pop' || kind === 'raft') { const o = bubble(h, r * 1.08, col, 0, -r * .82, .5); o.scale.set(r * 1.08, r * .92, 1); h.o = o;
         const d = flat(put(h, new T.SphereGeometry(r, 28, 18), mat(col, { op: .3, rough: .05 }), 0, -r * .82, 0)); d.scale.y = .86;
         if (kind === 'raft') { const q = put(h, new T.CylinderGeometry(r * .8, r * .72, .12, 32), mat('#ffffff', { op: .75, rough: .2 }), 0, -.06, 0);
@@ -346,6 +349,7 @@ const World3 = (() => {
     return (x, y = 0) => { const k = Math.max(0, Math.min(1, -y / 9)); sun.color.copy(dry).lerp(wet, k); sun.intensity = 2.3 - k * .5;
       sun.position.set(x - 7 + k * 4, y + 15 - k * 8, 12 + k * 6); sun.target.position.set(x, y, -2); };
   }
-  return { AT, DEEP, CEIL, POP, RAFT, RX, HOOKS, URCHINS, base, camY, zoneAt, path, way, swimAt, fit, drop: 3.4, minX: -6, maxX: 160.6, camX: [-1, 150],
+  return { AT, DEEP, CEIL, POP, RAFT, RX, FLOOR, TX, TOWER, HOOKS, URCHINS, base, camY, zoneAt, path, way, swimAt, fit, drop: 3.4, minX: -6, maxX: 160.6,
+    camX: [-1, 150],
     roll: -99, stars, posts, build, lights, topOf, stumps, grounds, gaps, pads, gateX, cps, npcX, mons, extras };
 })();

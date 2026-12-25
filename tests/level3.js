@@ -24,17 +24,17 @@ module.exports = ({ ready, settle, endTop }) => {
     if (bad.length) console.error(bad.join()); return bn.width > 0 && !bad.length && !['#hp', '#pauseBtn'].some(s => hit(bn, rect(s))); }); };
   const screens = async p => { const o = {}; await load(p, { cp: 1, q: 2 }); if (await p.locator('#upBtn').isVisible()) await p.click('#upBtn');
     await p.evaluate(() => { calm(); set(World3.AT.post - 4.4, 0); Bot.run(60, () => demo.ui.talking); Bot.read();
-      Bot.run(300, () => demo.L.mail.got[0] && !demo.L.mail.lock); set(demo.L.X4[2], 0); Bot.run(50); });
+      Bot.run(300, () => !demo.L.tower.lock); set(World3.TX[1], 0); Bot.run(50); });
     await settle(p);
-    o.mail = await p.evaluate(() => { const q = (x, y) => { const v = demo.cam.position.clone().set(x, y, -2.1).project(demo.cam); return at2(v); },
-      a = q(World3.AT.post - 4, 5.8), b = q(World3.AT.post + 4, 1.5), n = document.getElementById('banner').getBoundingClientRect();
+    o.mail = await p.evaluate(() => { const q = (x, y) => { const v = demo.cam.position.clone().set(x, y, -.5).project(demo.cam); return at2(v); },
+      a = q(World3.TX[0] - 1.7, World3.FLOOR - .1), b = q(World3.TX[1] + 1.7, 1.5), n = document.getElementById('banner').getBoundingClientRect();
         return a[0] >= 0 && b[0] <= innerWidth && a[1] >= n.bottom - 2; });
-    await p.evaluate(() => { const L = demo.L; for (const i of [2, 3]) { set(L.X4[i], 0); Bot.run(50); Bot.tap('a'); Bot.run(70); }
+    await p.evaluate(() => { const L = demo.L; for (let i = 0; i < 3; i++) Bot3.climb(false);
       Bot.run(300, () => demo.ui.talking); Bot.read(); Bot.run(20); L.q = 4; set(World3.AT.sort - 5, World3.DEEP); Bot.run(60, () => demo.ui.talking); });
     await settle(p);
     o.talk = await p.evaluate(() => { const r = document.getElementById('talk').getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight; });
     await p.evaluate(() => { Bot.read(); Bot.run(20); Bot.read(); Bot.run(120); }); o.sort = await cardsClear(p);
-    await p.evaluate(() => { for (let i = 0; i < 3; i++) { Bot3.pickMail(true); Bot.run(300, () => demo.ui.talking); Bot.read(); Bot.run(20); Bot.read(); }
+    await p.evaluate(() => { for (let i = 0; i < 2; i++) { Bot3.pickMail(true); Bot.run(300, () => demo.ui.talking); Bot.read(); Bot.run(20); Bot.read(); }
       Bot.run(30); demo.L.q = 6; set(150.4, 0); demo.L.cp = 4;
       Bot3.parts.toBoss(); Bot3.parts.dodge(); Bot.run(110); }); o.boss = await cardsClear(p); o.end = await endTop(p); return o; };
   return {
@@ -48,7 +48,7 @@ module.exports = ({ ready, settle, endTop }) => {
         if (twice.length) console.error('พูดซ้ำ', twice.join()); const g = Save.progress();
         console.log(`ด่าน 3 บอตใช้ ${Math.round(Bot.t)} วิ เสียหัวใจ ${Bot.lost.hit}+${Bot.lost.boss || 0} ถูก ${demo.L.score.join('')}`);
         r.short = Bot.t < 175; r.fair = Bot.lost.hit < 8;
-        r.score = demo.L.score.join('') === '011111'; r.medal = g.medal[3] === 'silver' && g.passed.includes(3);
+        r.score = demo.L.score.join('') === '01111'; r.medal = g.medal[3] === 'silver' && g.passed.includes(3);
         r.kept = g.medal[1] === 'gold' && g.medal[2] === 'gold'; r.saveGone = !localStorage.getItem('linlin-level3');
         const miss = Object.keys(Sound.log).filter(n => !Sound.FX[n]); r.sounds = !miss.length; if (miss.length) console.error(miss.join()); return r; }));
       await p.click('#endGo'); const c = await p.locator('#cards').innerText();
@@ -69,7 +69,7 @@ module.exports = ({ ready, settle, endTop }) => {
       o.continues = await p.evaluate(() => { Bot.run(3); const { L, P, W } = demo;
         return L.quests[L.q].id === 'sort' && Math.abs(P.x - World3.cps[L.cp][0]) < 1 && P.y === World3.cps[L.cp][1] &&
           W.gates.filter(g => g.open).length === 2 &&
-          L.mail.got.filter(Boolean).length === 3; });
+          L.plates.every(r => r.every(p => p.pad.off === p.bad && p.st === (p.bad ? 'stamp' : 'ok'))); });
       o.other2 = await p.evaluate(() => !localStorage.getItem('linlin-level2') && !localStorage.getItem('linlin-level1'));
       await p.evaluate(() => localStorage.setItem('linlin-level3', '{เสีย')); await p.reload(); await ready(p);
       o.broken = await p.locator('#cont').isHidden(); return o; },
@@ -100,7 +100,7 @@ module.exports = ({ ready, settle, endTop }) => {
       if (!o.back) console.error('ว่ายกลับ', P.x.toFixed(1), P.y.toFixed(1)); W.calm = false;
       set(19.6, 0); run(5); P.x = 25.4; P.y = -.5; P.vy = -4; run(200, () => P.hp < 5); run(5); o.waterCosts1 = P.hp === 4 && P.x < 20.6;
       if (!o.waterCosts1) console.error('ตกน้ำ', P.hp, P.x, P.y); return o; }); },
-    // ศัตรู 12 ตัว: ยืนเฉยโดน, หลบได้ทุกระยะด้วยท่าที่บอก, ปูกันตอนปิดซอง, กล่องปลอมไม่งับคนที่อยู่ไกล, ออกมาไม่เกิน 2 ตัวต่อจอ
+    // ศัตรู 11 ตัว: ยืนเฉยโดน, หลบได้ทุกระยะด้วยท่าที่บอก, ปูกันตอนปิดซอง, กล่องปลอมไม่งับคนที่อยู่ไกล, ออกมาไม่เกิน 2 ตัวต่อจอ
     async foes3(p) { await load(p, { cp: 1, q: 5 });
       return p.evaluate(() => { const { P, mons, keys, press } = demo, { run } = Bot, o = {}; free();
         const foes = mons.filter(m => !m.extra), keep = foes.map(() => ({ st: 'idle', hp: 3 })),
@@ -112,7 +112,7 @@ module.exports = ({ ready, settle, endTop }) => {
               if (was !== 'attack') { atk++; if (mode === 'roll') { P.face = m.x > P.x ? 1 : -1; keys.add(P.face > 0 ? 'r' : 'l'); press.add('d'); } }
           if (mode === 'jump' && Math.abs(m.x - P.x) < 2.2 && P.ground && (P.x - m.x) * m.dir > 0) { press.add('j'); keys.add('j'); } } else keys.clear();
           if (mode === 'back' && m.st === 'warn') keys.add(s > 0 ? 'l' : 'r'); was = m.st; return m.st === 'rest'; }); return [P.hp, atk]; };
-      o.count = foes.length === 12 && ['angler', 'crab', 'gift'].map(k => foes.filter(m => m.id === k).length).join() === '5,5,2';
+      o.count = foes.length === 11 && ['angler', 'crab', 'gift'].map(k => foes.filter(m => m.id === k).length).join() === '4,5,2';
       const miss = { hit: 0, n: 0, bad: [] };
       for (const m of foes) for (const s of [-1,
         1]) for (const d of m.id === 'gift' ? [1, 1.5] : [1.75, 2.45, 3.15, 3.85, 4.5]) {
@@ -143,13 +143,19 @@ module.exports = ({ ready, settle, endTop }) => {
         best = Math.max(best, P.hp); }
       o.clean = best === 5; if (!o.clean) console.error('หัวใจมากสุด', best);
       set(99, w.DEEP); run(5); o.pops = !P.swim && P.ground; return o; }); },
-    // จดหมายใบใหญ่ผิดไม่เสียอะไร; คัดจดหมายและบอสผิดโดนบทลงโทษแบบเดียวกับด่านอื่น; ทุกชุดโจทย์ครบ
+    // หอจดหมาย: ผิดครั้งที่ 1 ไม่เสียหัวใจ ครั้งที่ 2 เสีย 1 และมีตัวช่วย ครั้งที่ 3 ภูตแสงไปนั่งบนใบที่ถูก; คัดจดหมายและบอสผิดโดนบทลงโทษแบบเดียวกับด่านอื่น; ทุกชุดโจทย์ครบ
     async wrong3(p) { await load(p, { cp: 1, q: 2 });
       return p.evaluate(() => { const { P, L, ui } = demo, { run, read } = Bot, o = {}; calm(); set(World3.AT.post - 4.4, 0); run(60, () => ui.talking);
-        read(); run(300, () => L.mail.got[0] && !L.mail.lock);
-      set(L.X4[1], 0); run(40); Bot.tap('a'); run(80); o.mailFree = P.hp === 5 && !L.mail.got[1] && L.mail.got[0];
-      for (const i of [2, 3]) { set(L.X4[i], 0); run(50); Bot.tap('a'); run(70); } run(300, () => ui.talking); read(); run(10);
-      o.mail3 = L.quests[L.q].id === 'dive';
+        read(); const w = L.tower, ready = () => run(300, () => !w.lock && !w.pull), txt = () => L.plates[w.f].map(p => p.text).sort().join();
+      ready(); let was = txt(); Bot3.climb(true); ready(); o.fall1 = w.miss === 1 && P.hp === 5 && P.y === 0 && P.ground && txt() !== was && !L.guide;
+      Bot3.climb(false); ready(); was = txt(); Bot3.climb(true); ready(); run(60);
+      o.fall2 = w.f === 1 && w.miss === 2 && P.hp === 4 && P.y === World3.FLOOR && txt() !== was; Bot3.climb(true); ready(); run(5);
+      const right = L.plates[1].find(p => !p.bad); o.fall3 = w.miss === 3 && P.hp === 4 && !!L.guide && L.guide[0] === right.x && right.glow.visible;
+      // แตะปุ่มสั้น ๆ 2 ครั้งก็ขึ้นถึงแผ่นได้
+      demo.press.add('j'); run(8); demo.press.add('j'); run(70); o.shortTap = w.f === 2 || w.miss === 4; ready(); if (w.f === 1) Bot3.climb(false);
+      P.hp = 3; Bot3.climb(false); run(3); o.topHeart = P.hp === 4 && P.y === World3.FLOOR * 3; run(300, () => ui.talking); read(); run(10);
+      o.mail3 = L.quests[L.q].id === 'dive' && L.cp === 2; P.hp = 5;
+      o.words = Content3.tower.floors.every(f => f.sets.length === 2 && f.sets.every(s => s.why && s.bad.includes('*') && !s.ok.includes('*')));
       const pick = (bad, key) => { Bot3.pickMail(bad, key); run(400, () => ui.talking); }, texts = () => L.bubbles.map(b => b.text).sort().join(); L.q = 4;
       set(World3.AT.sort - 5, World3.DEEP); run(60, () => ui.talking); read(); run(20); read(); run(20); const a = texts();
       pick(false); read(); run(200, () => L.crowd.some(m => m.st !== 'pure')); run(30);
@@ -158,18 +164,16 @@ module.exports = ({ ready, settle, endTop }) => {
       o.second = L.crowd.filter(m => m.st !== 'pure').length === 2 && P.hp === 4; Bot3.rescue(); P.hp = 1; pick(false); read(); run(10);
       o.lastHeart = P.hp === 1; P.hp = 5; Bot3.rescue();
       o.hint = L.bubbles.every(b => b.hint) && L.bubbles.find(b => b.bad).text.includes('*');
-      for (let i = 0; i < 3; i++) { pick(true); read(); run(20); read(); } o.score = L.score.slice(0, 3).join('') === '011'; run(30); L.q = 6; L.cp = 4;
+      for (let i = 0; i < 2; i++) { pick(true); read(); run(20); read(); } o.score = L.score.slice(0, 2).join('') === '01'; run(30); L.q = 6; L.cp = 4;
       set(150.4, 0);
       Bot3.parts.toBoss(); Bot3.parts.dodge(); pick(false); const note = document.getElementById('explain').textContent.includes('โจมตีอีกชุด'); read();
-      run(5); o.angry = note && L.boss.phase === 'dodge' && L.boss.round === 0 && L.boss.hp === 1; Bot3.parts.dodge(); P.hp = 5;
-      pick(true, 'e'); o.took = document.getElementById('explain').textContent.includes(Content3.explain.took); read(); run(3);
-      o.bossHeart = P.hp === 4 && L.score[3] === 0;
+      run(5); o.angry = note && L.boss.phase === 'dodge' && L.boss.round === 0 && L.boss.hp === 1 && L.score[2] === 0;
       const all = Content3.asks.flat(2);
-      o.asks = all.length === 12 &&
+      o.asks = all.length === 10 && !Content3.asks[0][0].length &&
         all.every(q => q.a[2].includes('*') && q.no.length === 2 && q.no.every(n => n[3] && !n[2].includes('*')) &&
           [q.a, ...q.no].every(n => Content3.channels[n[0]]));
       return o; }); },
-    // บอส: ทุกท่าโดนจริงและหลบได้, อ่านได้ไม่จำกัดเวลา, รับใบจริงได้หัวใจ, ตีกลับแล้วจบรอบทันที, ล้มแล้วเริ่มที่จุดพักรอบเดิม
+    // บอส: ทุกท่าโดนจริงและหลบได้, อ่านได้ไม่จำกัดเวลา, ตีใบปลอมแล้วใบจริงลอยมาให้หัวใจ, ตีโต้ 1 2 3 ครั้งตามรอบ พลาดไม่เสียอะไร, น้ำท่วมครั้งแรกเป็นการซ้อม, ล้มแล้วเริ่มที่จุดพักรอบเดิม
     async boss3(p) { await load(p, { cp: 4, q: 6 });
       return p.evaluate(() => { const { P, L, W, keys, press, ui } = demo, { run } = Bot, b = L.boss, o = {}; calm(); Bot3.parts.toBoss();
       const quiet = r => { b.shots.forEach(s => demo.scene.remove(s.g)); b.shots.length = 0; W.raft(false);
@@ -184,20 +188,30 @@ module.exports = ({ ready, settle, endTop }) => {
       const gap = () => { if (!b.shots.length) return; const ok = x => x > L.LX + .2 && x < World3.maxX && b.shots.every(s => Math.abs(s.x - x) > 1.3);
         for (let k = 0; k < 6; k += .1) for (const s of [-1, 1]) if (ok(P.x + s * k)) { Bot.steer(P.x + s * k, .05); return; } };
       o.geyserWalk = [L.LX + .5, M, World3.maxX].every(x => act(1, 'geyser', x, gap) === 5);
-      o.flood = act(2, 'flood', L.RX ? 0 : 151.6, null, 420) < 5;
+      o.practice = act(2, 'flood', 151.6, null, 560) === 5 && P.ground && World3.RX.some(x => Math.abs(x - P.x) < .1) && !b.flood;
+      o.flood = act(2, 'flood', 151.6, null, 460) < 5;
+      act(2, 'flood', 151.6, null, 60); o.guide = !!L.guide && document.getElementById('banner').textContent.includes(Content3.flood.text); run(420);
       o.raft = [L.LX + .4, 151.6, M,
         World3.maxX].every(x => act(2, 'flood', x,
           i => { const r = World3.RX.reduce((a, q) => Math.abs(q - x) < Math.abs(a - x) ? q : a); Bot.steer(r, .2); if (i === 30) press.add('j');
             if (i > 30 && i < 60) keys.add('j'); if (i > 60 && P.ground && P.y < .5 && i % 40 === 0) { press.add('j'); }
             if (i > 60 && P.y < 1.6) keys.add('j'); },
-          420) === 5);
+          460) === 5);
       o.raftGone = World3.RAFT.every(i => World3.pads[i].off);
       quiet(0); set(M, 0); b.t = 0; run(300, () => ui.talking); Bot.read(); run(110); const x0 = L.bubbles.map(c => c.g.position.x.toFixed(1)).join();
       run(1800);
       o.noClock = L.wave && !L.wave.lock && L.bubbles.every(c => c.on) && P.hp === 5 && x0 === L.bubbles.map(c => c.g.position.x.toFixed(1)).join();
-      P.hp = 3; Bot3.pickMail(false, 'e'); run(60); o.heart = P.hp === 4 && L.wave && L.bubbles.filter(c => c.on).length === 2 && L.score[3] === null;
-      Bot3.pickMail(true); run(80); const left = document.querySelectorAll('#bossHp i'); o.drops = b.hp === 0; run(300, () => ui.talking); Bot.read(); run(5);
-      o.next = b.round === 1 && b.phase === 'dodge' && L.score[3] === 1;
+      P.hp = 3; Bot3.pickMail(true); run(80); o.heart = P.hp === 4; o.drops = b.hp === 0; run(300, () => ui.talking); Bot.read(); run(5);
+      o.next = b.round === 1 && b.phase === 'dodge' && L.score[2] === 1;
+      const volleys = r => { quiet(r); set(M, 0); b.t = 0; run(300, () => ui.talking); Bot.read(); run(110); Bot3.pickMail(true); let miss = P.hp;
+        // รอบ 2 ปล่อยให้ตก จดหมายต้องลอยรอและไม่เสียหัวใจ
+        if (r === 1) { run(900); o.waits = L.wave.rally.st === 'wait' && P.hp >= miss && b.hp === 1; } let n = 1, was = 0;
+        for (let k = 0; k < 9 && !ui.talking; k++) { run(300, () => ui.talking || ['in', 'wait'].includes(L.wave.rally.st));
+          if (!ui.talking) { n++; was = L.wave.rally.n;
+          run(400, i => { const f = L.wave.rally.b.fly; if (f && f.t < .7) return; Bot.steer(L.wave.rally.b.g.position.x, .8); if (i % 12 === 0) press.add('a');
+            return L.wave.rally.st === 'out'; }); keys.clear(); } }
+        Bot.read(); run(5); return n; };
+      o.rally = volleys(1) === 2 && volleys(2) === 3; b.phase = 'dodge'; b.round = 1;
       quiet(1); W.heals.forEach(h => { h.visible = false; }); set(M, 0); P.hp = 1; L.fire('hook'); run(300, () => L.down > 0); run(140);
       o.retry = P.hp === 5 && Math.abs(P.x - World3.cps[4][0]) < 1 && b.phase === 'wait' && b.round === 1; return o; }); },
     // ดาว 50 ดวงเก็บถึงทุกดวง ไม่ซ้อนแท่น และโหมดเก็บดาวที่เหลือไปถูกช่วง
@@ -252,7 +266,7 @@ module.exports = ({ ready, settle, endTop }) => {
               return P.ground && P.y > -.2 && P.x > w.AT.arena; });
           keys.clear(); return ok; });
       return o; });
-      o.party = await p.evaluate(() => { demo.ui.open(null); demo.ui.end({ medal: 'gold', isNew: true, saved: 12, savedAll: 12, first: 6, all: 6 });
+      o.party = await p.evaluate(() => { demo.ui.open(null); demo.ui.end({ medal: 'gold', isNew: true, saved: 11, savedAll: 11, first: 5, all: 5 });
         return document.getElementById('party').textContent.includes('ทะเลสาบ'); });
       return o; },
     async desktop3(p) { const o = await screens(p); o.noPad = await p.locator('#pad').isHidden(); return o; }, phone3: screens, upright3: screens

@@ -142,7 +142,8 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
     banner(o) {
       if (o) {
         put('banner',
-          o.chat === undefined ? `<small>${o.n}</small>${o.text}` :
+          o.chat === undefined ?
+            `<small>${o.n}</small>${o.text}${o.bar === undefined ? '' : `<div class="wt"><b style="width:${Math.round(o.bar * 25) * 4}%"></b></div>`}` :
             o.text +
               `<div class="steps">${Content2.parts.map((p, i) => `<i class="${i < o.chat ? '' : i === o.chat ? 'e' : 'w'}">${i < o.chat ? p.text.split('|')[0] + '...' : i === o.chat ? 'ต่อด้วย?' : '?'}</i>`).join('›')}</div>`);
         $('banner').classList.toggle('low', !!o.low); }

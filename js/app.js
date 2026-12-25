@@ -407,7 +407,8 @@
     hero.root.visible = !(P.inv > .47 && P.hurt <= 0 && P.dodge <= 0 && Math.floor(t * 14) % 2);
     let sy = topAt(P.x); World.pads.forEach(q => { if (!q.off && Math.abs(P.x - q[0]) < q[2] && P.y >= q[1] - .05) sy = Math.max(sy, q[1]); });
     hs.position.set(P.x, sy + .025, .05); hs.scale.setScalar(1.35 - Math.min(.8, (P.y - sy) * .15));
-    const low2 = L.quiet(), ax = P.x + P.face * (low2 ? -1.2 : 1.1), ay = P.y + (low2 ? 1.25 : 2.1) + S(t * 3) * .12;
+    const low2 = L.quiet(), [ax, ay] = L.guide ? [L.guide[0], L.guide[1] + S(t * 3) * .1] :
+      [P.x + P.face * (low2 ? -1.2 : 1.1), P.y + (low2 ? 1.25 : 2.1) + S(t * 3) * .12]; // L.guide = จุดที่ให้ภูตแสงบินไปชี้
     fairy.root.position.x += (ax - fairy.root.position.x) * dt * 4; fairy.root.position.y += (ay - fairy.root.position.y) * dt * 4;
     { const f = fairy.root.position, over = World.pads.some(q => Math.abs(f.x - q[0]) < q[2] * 1.15 + .5 && f.y > q[1] - 1.4 && f.y < q[1] + .6);
       f.z += ((over ? 2.1 : .5) - f.z) * Math.min(1, dt * 9); }
