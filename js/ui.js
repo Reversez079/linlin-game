@@ -121,7 +121,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
     goal(text, dir, votes) {
       put('goal',
         text ?
-          `<b>${text}</b>${votes ? Lv.parts ? `<b>${ui.got.filter(Boolean).length}/3</b>` : `<span class="frs">${icons()}</span>` : ''}${dir ? `<i class="${dir > 0 ? '' : 'back'}">➜</i>` : ''}` :
+          `<b>${text}</b>${votes ? Lv.parts ? `<b>${ui.got.filter(Boolean).length}/3</b>` : `<span class="frs">${votes === true ? icons() : votes.map(([c, on]) => `<em class="${on ? 'on' : ''}" style="--c:${c}"></em>`).join('')}</span>` : ''}${dir ? `<i class="${dir > 0 ? '' : 'back'}">➜</i>` : ''}` :
           '');
       show('goal', !!text); },
     hint(s, bad) { put('hint', s ? keyed(s) : ''); show('hint', !!s && !talk && !box); $('hint').dataset.on = s ? 1 : '';
@@ -146,7 +146,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
             `<small>${o.n}</small>${o.text}${o.bar === undefined ? '' : `<div class="wt"><b style="width:${Math.round(o.bar * 25) * 4}%"></b></div>`}` :
             o.text +
               `<div class="steps">${Content2.parts.map((p, i) => `<i class="${i < o.chat ? '' : i === o.chat ? 'e' : 'w'}">${i < o.chat ? p.text.split('|')[0] + '...' : i === o.chat ? 'ต่อด้วย?' : '?'}</i>`).join('›')}</div>`);
-        $('banner').classList.toggle('low', !!o.low); $('banner').classList.toggle('wide', !!o.wide); }
+        $('banner').classList.toggle('low', !!o.low); $('banner').classList.toggle('wide', !!o.wide); $('banner').classList.toggle('say', !!o.say); }
       if ($('banner').hidden === !!o) { show('banner', !!o); document.body.classList.toggle('asking', !!o); } },
     /* โทรศัพท์ของน้องมาร์ช (ด่าน 2): n = จำนวนข้อความที่ต่อแล้ว; จอกว้างอยู่ข้างขวาตลอด (side) จอเล็กเด้งขึ้นครู่หนึ่งเมื่อ pop */
     side: () => document.body.classList.contains('side'),

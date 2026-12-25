@@ -198,7 +198,7 @@
     /* ศัตรูด่าน 4
        ค้างคาวกุญแจ: โฉบลงมาครั้งเดียวแบบเดียวกับหน้ากากจอมหลอก ให้กลิ้งหลบ แล้วตีตอนมึน
        ตุ่นก๊อปปี้: มุดดินตามเท้าผู้เล่น แล้วหยุดสั่นเตือนก่อนโผล่ ให้เดินหนี แล้วตีตอนโผล่ (ใต้ดินตีไม่เข้า)
-       แมงมุมดักสาย: ห้อยสูงตามผู้เล่น สั่นเตือนแล้วหย่อนลงมา ให้เดินออก แล้วตีตอนอยู่บนพื้น */
+       แมงมุมดักสาย: ห้อยสูงตามผู้เล่น สั่นเตือนแล้วหย่อนลงมา ให้เดินออก แล้วตีตอนอยู่บนพื้น (slow = ตัวแรก หย่อนช้าให้หัดหลบ) */
     bat: (...a) => BRAIN.mask(...a),
     mole(m, dt, t, d, gy) {
       const sees = m.awake = near2(m, d, gy) && (m.awake || P.ground), down = m.st === 'attack' && !m.out;
@@ -221,9 +221,11 @@
       const sees = m.awake = near2(m, d, gy) && (m.awake || P.ground), low = ['attack', 'rest', 'hurt'].includes(m.st);
       if (m.st !== 'attack') m.alt += ((low ? 0 : 2.5) - m.alt) * Math.min(1, dt * 5);
       if (m.st === 'idle') { stroll(m, dt, d, sees, 1.7, .6);
-        if (sees && m.tm < 0 && Math.abs(d) < 3.4 && m.alt > 2 && ready()) { set2(m, 'warn', WARN); m.goal = reachTo(m, gy, P.x); fx.warn(m.goal, gy); } }
-      else if (m.st === 'warn') { m.x += (m.goal - m.x) * Math.min(1, dt * 9); if (m.tm < 0) { set2(m, 'attack', .26); m.a0 = m.alt; Sound.play('swing'); } }
-      else if (m.st === 'attack') { const k = cl(1 - m.tm / .26, 0, 1); m.alt = m.a0 * (1 - k * k);
+        if (sees && m.tm < 0 && Math.abs(d) < 3.4 && m.alt > 2 && ready()) { set2(m, 'warn', m.slow ? 1.6 : WARN); m.goal = reachTo(m, gy, P.x);
+          fx.warn(m.goal, gy); } }
+      else if (m.st === 'warn') { m.x += (m.goal - m.x) * Math.min(1, dt * 9);
+        if (m.tm < 0) { set2(m, 'attack', m.slow ? .5 : .26); m.a0 = m.alt; Sound.play('swing'); } }
+      else if (m.st === 'attack') { const k = cl(1 - m.tm / (m.slow ? .5 : .26), 0, 1); m.alt = m.a0 * (1 - k * k);
         if (m.tm < 0) { m.alt = 0; fx0.land(m.x, gy, true); Sound.play('thud'); if (Math.abs(m.x - P.x) < 1 && P.y - gy < 1.2) hurt(m.x); set2(m, 'rest', 2);
           Sound.play('stun'); } }
       else if (m.st === 'rest') dizzy(m, gy, t, dt, .8);

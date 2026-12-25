@@ -25,9 +25,9 @@ const World4 = (() => {
     [153.4, 2.85, 1.5, '#8fdcff', 0, 'gem'], [156.8, 2.85, 1.5, '#c9a5ff', 0, 'gem']];
   pads[0].off = true;
   const gateX = { light: 18.2, cave: 62.4 }, cps = [[0, 0], [27.4, 0], [102.2, 0], [142.2, 0], [186.2, 0], [65.4, 0]], npcX = { pebble: 4.4 };
-  // ศัตรู 10 ตัว: [ชนิด, x, ขอบซ้าย, ขอบขวา, พื้น]
+  // ศัตรู 9 ตัว (ใยแรกของห้องสายส่งไม่มีแมงมุม ให้หัดฟาดใยก่อน): [ชนิด, x, ขอบซ้าย, ขอบขวา, พื้น]
   const mons = [['mole', 30.6, 29.4, 31.6, 0], ['bat', 106.4, 105.4, 107.4, 0], ['bat', 113.4, 112.4, 114.6, 0], ['bat', 119.4, 118.4, 120.4, 0],
-    ['spider', 147.6, 146.8, 148.6, 0], ['spider', 161, 160.4, 162, 0], ['spider', 165.4, 164.6, 166, 0],
+    ['spider', 161, 160.4, 162, 0], ['spider', 165.4, 164.6, 166, 0],
     ['mole', 189.2, 188.4, 190, 0], ['spider', 193.3, 192.7, 194, 0], ['mole', 197.6, 196.8, 198.4, 0]];
   const extras = [['mole', 47.2, 46.2, 48.2, 0], ['mole', 60.4, 59.6, 61.2, 0]];
   const heals = [[125.6, .95], [169.6, .95], [207.4, .95], [63.8, .95]], posts = [], beds = [];
@@ -143,7 +143,7 @@ const World4 = (() => {
         if (d.done) { c.strokeStyle = '#2fbf66'; c.lineWidth = 15; c.lineCap = c.lineJoin = 'round'; c.beginPath(); const q = w / 2 + 222;
           c.moveTo(q - 22, 84); c.lineTo(q - 4, 104);
           c.lineTo(q + 30, 60); c.stroke(); } });
-      d.set = v => { d.done = v; d.m.draw(); }; g.scale.setScalar(k); return d; };
+      d.set = v => { d.done = v; d.m.draw(); in1.material.color.set(v ? '#6a5aa8' : col); }; g.scale.setScalar(k); return d; };
     const doors = ROOMS.map((r, i) => door(r.door, r.col, Content4.rooms[i], 1)), exits = ROOMS.map((r, i) => door(REG[i + 1].x0 + 1.9, r.col, Content4.back));
     // ── แท่นเหยียบ ──
     const padM = pads.map(([x, y, r, col, , kind]) => { const g = G(p, x, 0, 0), h = G(g, 0, y, 0); h.kind = kind; h.s = 0;
@@ -202,7 +202,7 @@ const World4 = (() => {
         { const h = padM[0], k = pads[0].off ? .01 : 1; h.scale.x += (k - h.scale.x) * Math.min(1, dt * 5); h.visible = h.scale.x > .02;
           h.children.forEach((q, i) => q.material.opacity = .72 + S(t * 4 + i) * .16); }
         padM.forEach((h, i) => { if (i && h.kind === 'gem') h.scale.y += (1 - h.scale.y) * .15; });
-        [...doors, ...exits].forEach((d, i) => { d.in.material.opacity = (d.done ? .2 : .5) + S(t * 3 + i) * .08;
+        [...doors, ...exits].forEach((d, i) => { d.in.material.opacity = .5 + S(t * 3 + i) * (d.done ? 0 : .08);
           d.glow.material.opacity = d.done ? .15 : .5 + S(t * 3 + i) * .15; });
         houses.forEach(h => { const k = h.done ? 1 : 0; h.open += (k - h.open) * Math.min(1, dt * 4); h.dr.rotation.y = -h.open * 1.3;
           h.lamp.material.opacity = h.open * .9; });

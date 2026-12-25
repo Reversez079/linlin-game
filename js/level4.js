@@ -79,15 +79,15 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     wave = { type, text: q.text, ids, lock: true, boss: type > 2 }; const go = () => { if (!wave) return; wave.lock = false;
       if (wave.boss) { picks.forEach((c, i) => c.put(ids[i])); snd('page'); } else { m1.ids = ids; m1.keep = false;
         m1.load(ids.map(i => ACT[i].name), (ids.indexOf(type) + 1 + (Math.random() * 2 | 0)) % 3); } };
-    ui.ask({ n: wave.boss ? `รอบ ${boss.round + 1} จาก ${ROUNDS}` : `โจทย์ข้อ ${rs.filter(v => v === 2).length + 1} จาก 3`,
-      text: plain(q.text) + `<br>${TX.askTitle}`,
-      how: wave.boss ? TX.bossHow : TX.askHow }, go); }
+    if (wave.boss) { ui.talk([['มังกรผลึกปลอม', plain(q.text) + TX.bragEnd], ...boss.round ? [] : [say.brag]], go); return; }
+    ui.ask({ n: `โจทย์ข้อ ${rs.filter(v => v === 2).length + 1} จาก 3`, text: plain(q.text) + `<br>${TX.askTitle}`, how: TX.askHow }, go); }
   const loseHeart = () => {
     if (P.arm || P.hp > 1) { if (P.arm) P.arm = 0; else P.hp--; ui.hp(P.hp, P.arm); fx.hurt(P.x, P.y); snd('hurt'); } }; // ตอบผิดไม่ทำให้หัวใจดวงสุดท้ายหาย
-  const quote = () => ({ by: TX.event, text: plain(wave.text) });
+  const quote = () => ({ by: wave.boss ? TX.brag : TX.event, text: plain(wave.text) });
   function judge(id, x) { const w = wave, a = ACT[w.type], ok = id === w.type, n = w.type; w.lock = true;
     if (ok) { if (L.score[n] === null) L.score[n] = 1; const why = `เรียกว่า <b>${a.name}</b> คือ${a.what} ${lawOf(a)}`;
-      if (w.boss) { picks.forEach(c => c.end(c.id === n ? 'ok' : '')); snd('right'); later(.8, () => { picks.forEach(c => c.hide()); startRoute(why); });
+      if (w.boss) { picks.forEach(c => c.end(c.id === n ? 'ok' : '')); snd('right'); boss.st = 'warn';
+        later(.5, () => { const c = picks.find(c => c.id === n); picks.forEach(c => c.hide()); fly.go(c, a.name, () => startRoute(why)); });
         return; }
       m1.look('ok'); snd('right'); fx.gem(x, 3, ROOMS[n].col);
       later(.7,
@@ -175,15 +175,45 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
   const webs = WIRE.webs.map(([x, y], i) => { const g = G(scene, x, y, -.7), M = mat('#ffffff', { glow: .4 });
     for (const r of [.25, .55, .85]) tor(g, r, .028, M, 0, 0, 0);
     for (let k = 0; k < 4; k++) cap(g, .022, 1.9, M, 0, 0, 0, 0, 0, k * PI / 4); Clay.bake(g).traverse(o => { o.castShadow = false; });
-    const w = { x, y, g, hp: 2, s: sOf(x), k: 1, shake: 0, high: y > 3 };
+    const w = { x, y, g, hp: i ? 2 : 1, s: sOf(x), k: 1, shake: 0, high: y > 3 }; // ใยแรกฟาดครั้งเดียวขาด ให้เห็นผลทันที
     targets.push({ solo: true, x, y: w.high ? 4 : 1, r: 1.7, ball: .9, on: () => w.hp > 0 && reg === 2 && !ui.talking && (!w.high || P.y > 1.8),
       hit(n) { w.hp -= n; w.shake = .4; fx.hit(x, y, P.face); snd(w.hp > 0 ? 'swing' : 'crumple'); if (w.hp <= 0) fx.gem(x, y, '#ffffff'); } }); return w; });
-  function wireStep(dt, t) { if (!orb.done && !orb.on && P.x > PT[0][0] - 2.4 && !ui.talking) orb.on = true;
+  // สอนเล่นทีละอย่างโดยไม่หยุดเกม: ข้อความร้องเรียก > เงาลิ่นลิ่นกระโดดให้ดูเมื่อยืนนิ่ง > แมงมุมตัวแรกหย่อนช้าพร้อมวงแดง
+  const cry = G(scene); W.board(cry, 2.7, .95, 0, 0, 0, (c, w, h) => { c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(6, 6, w - 12, h - 44, 60); c.fill();
+    c.beginPath(); c.moveTo(w * .66, h - 42); c.lineTo(w * .8, h - 4); c.lineTo(w * .82, h - 42); c.fill();
+    W.txt(c, TX.wire.help, w / 2, h / 2 - 14, 72, '#b0245e'); });
+  const ghost = makeLinRig(), ghM = new Map(); // เงา = ลิ่นลิ่นแบบโปร่งใส ใช้วัสดุสำเนา ไม่ให้ตัวจริงโปร่งตาม
+  ghost.root.traverse(o => { if (!o.isMesh) return; let m = ghM.get(o.material);
+    if (!m) { ghM.set(o.material, m = o.material.clone()); m.onBeforeCompile = o.material.onBeforeCompile;
+      Object.assign(m, { transparent: true, opacity: .5 }); }
+    o.material = m; o.castShadow = o.receiveShadow = false; }); scene.add(ghost.root); ghost.root.visible = false;
+  const teach = { idle: 0, t: 0, cue: null }, slow = mons.find(m => m.id === 'spider' && regOf(m.home) === 2), PAD0 = World4.pads.find(q => q[0] > 150);
+  slow.slow = true;
+  // ท่าของเงา: [เวลาจบ, x, y, ท่า, ข้อความที่], ขาขึ้นชะลอที่ยอด ขาลงเร่งลงพื้น
+  const GX = PAD0[0] - PAD0[2], GH = [[.7, GX - 1.2, 0, 'idle', 0], [1.15, GX - .6, 1.9, 'jump', 0], [1.7, GX + .4, 4, 'jump', 1],
+    [2.05, GX + .9, PAD0[1], 'fall', 1], [2.5, GX + 1.9, PAD0[1], 'run', 2], [2.95, GX + 1.9, PAD0[1], 'hit1', 2], [3.6, GX + 1.9, PAD0[1], 'idle', 2]];
+  function ghostStep(dt) { const on = webs[0].hp <= 0 && webs[1].hp > 0 && !ui.talking && P.y < 1 && P.x > GX - 7 && P.x < GX + 6;
+    teach.idle = on && P.ground && Math.abs(P.vx) < .3 && P.atk <= 0 ? teach.idle + dt : 0; ghost.root.visible = teach.idle > 3;
+    if (!ghost.root.visible) { teach.t = 0; return; } teach.t = (teach.t + dt) % GH[GH.length - 1][0];
+    const i = GH.findIndex(g => teach.t < g[0]), b = GH[i], a = i ? GH[i - 1] : [0, ...b.slice(1)], k = (teach.t - a[0]) / (b[0] - a[0]),
+      e = b[3] === 'jump' ? S(k * PI / 2) : b[3] === 'fall' ? k * k : k;
+    ghost.root.position.set(a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * e, .2); ghost.spin.rotation.y = 1.12;
+    ghost.pose(teach.t, b[3], k, Math.min(1, dt * 22), dt);
+    teach.cue = [ghost.root.position.x, ghost.root.position.y + 2.3, TX.wire.ghost[b[4]]]; }
+  // ปุ่มที่ลอยในฉากของห้องสายส่ง: [x, y, ข้อความ]
+  const wireCue = () => { if (slow.up && ['warn', 'attack'].includes(slow.st) && near(slow.goal, 1.3)) return [P.x, P.y + 2.9, TX.wire.out];
+    if (teach.cue) return teach.cue;
+    const w = webs.find(w => w.hp > 0); return w && near(w.x, 2.6) && (!w.high || P.y > 1.8) ? [w.x, w.y + 1.65, TX.wire.cut] : null; };
+  function wireStep(dt, t) { teach.cue = null; ghostStep(dt); if (!orb.done && !orb.on && P.x > PT[0][0] - 2.4 && !ui.talking) orb.on = true;
     if (orb.on && !orb.done) { const w = webs.find(w => w.hp > 0), to = w ? w.s - .85 : ALL; orb.s = Math.min(to, orb.s + dt * 5.2);
       const st = w && orb.s >= to;
       if (st && (orb.stuck += dt) > .3 && !orb.told) { orb.told = true; ui.toast(TX.wire.stuck, 3.4); snd('warn'); }
       if (!w && orb.s >= ALL) { orb.done = true; snd('right'); ui.toast(TX.wire.ok, 3); fx.gem(...along(ALL), '#7fd8ff'); P.cheer = 1; later(.4, finish); } }
     const p = along(orb.s); orb.g.visible = !orb.done; orb.g.position.set(p[0], p[1] + S(t * 5) * .05, -.85); orb.g.rotation.z = S(t * 7) * .08;
+    const up = p[1] > 3; cry.visible = !ghost.root.visible && !orb.done && orb.stuck > 0 && webs.some(w => w.hp > 0 && orb.s >= w.s - .9);
+    cry.position.set(p[0] - (up ? 1.9 : 1.05), p[1] + (up ? .55 : 1.12) + S(t * 6) * .05, -.6);
+    { const m = mons.find(m => m.id === 'spider' && regOf(m.x) === 2 && m.up && (m.st === 'warn' || m.st === 'attack')); red.visible = !!m;
+      if (m) { red.position.x = m.goal; red.fillr.scale.setScalar(m.st === 'warn' ? cl(1 - m.tm / (m.slow ? 1.6 : .7), .05, 1) : 1); } }
     webs.forEach(w => { w.shake = Math.max(0, w.shake - dt); w.k += ((w.hp > 0 ? 1 : 0) - w.k) * Math.min(1, dt * 9); w.g.visible = w.k > .03;
       w.g.scale.setScalar(Math.max(.01, w.k)); w.g.rotation.z = S(w.shake * 40) * w.shake * .5; }); }
 
@@ -228,17 +258,27 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
       E(c, '#ffffff', 230, 110, 70, 26); E(c, '#ffffff', 760, 90, 80, 28); c.fillStyle = '#9fe08a'; c.fillRect(0, h * .72, w, h);
       OFF.forEach((o, i) => { const bad = fake && pics.bad.includes(i), x = w / 2 + o * 200; c.save(); c.translate(x, i === 2 ? h * .38 : h * .6);
         THING[i][bad ? 1 : 0](c); c.restore();
-        if (fake && pics.near === i && pics.bad.length) { c.strokeStyle = '#ffb400'; c.lineWidth = 12; c.beginPath();
+        if (pics.near === i && pics.bad.length) { c.strokeStyle = '#ffb400'; c.lineWidth = 12; c.beginPath();
           c.roundRect(x - 98, h * .14, 196, h * .76, 30); c.stroke(); } });
           c.restore(); },
     frames = PIC.at.map((x, i) => { const g = G(scene, x, 0, -1.5); for (const d of [-1.9, 1.9]) cap(g, .12, 2, '#c9b6f0', d, 1, -.1); Clay.bake(g);
       const m = W.board(g, PIC.w, 3.05, 0, 2.85, .1, paint(i));
-      W.board(g, 3, .66, 0, 4.7, .15,
+      W.board(g, 2.5, .6, 0, 4.7, .15,
         (c, w, h) => { W.panel(c, w, h, '#ffffff', i ? '#ff8fbd' : '#5fcf9a');
-          W.txt(c, i ? TX.pic.fake : TX.pic.real, w / 2, h / 2 + 4, 68, i ? '#b0245e' : '#1f7a45'); });
+          W.txt(c, i ? TX.pic.fake : TX.pic.real, w / 2, h / 2 + 4, 60, i ? '#b0245e' : '#1f7a45'); });
       return { g, m }; });
-  pics.draw = () => frames.forEach(f => f.m.draw()); const atPic = () => pics.on && pics.bad.length > 0 && reg === 3;
-  targets.push({ solo: true, x: PIC.at[1], y: 1, r: 2.9, on: () => atPic() && !ui.talking && pics.near >= 0,
+  // แผ่นเทียบ: ขยายรูปที่ยืนอยู่ของทั้งสองภาพให้ดูคู่กัน (จุดแรกบอกเลยว่าไม่เหมือน จุดต่อไปให้สังเกตเอง)
+  const cmp = { g: G(scene, (PIC.at[0] + PIC.at[1]) / 2, 5.55, -1.3), k: 0 };
+  cmp.m = W.board(cmp.g, 3.35, 1.8, 0, 0, 0, (c, w, h) => { W.panel(c, w, h, '#ffffff', '#ffb400'); const i = pics.near; if (i < 0) return; const s = h * .56;
+    [[.25, 0, TX.pic.was, '#1f7a45'], [.75, pics.bad.includes(i) ? 1 : 0, TX.pic.now, '#b0245e']].forEach(([q, v, name, col]) => { const x = w * q;
+      c.save(); c.beginPath(); c.roundRect(x - s / 2, h * .1, s, s, 24); c.fillStyle = '#bfe9ff'; c.fill(); c.clip(); c.fillStyle = '#9fe08a';
+      if (i !== 2) c.fillRect(x - s, h * .1 + s * .8, s * 2, s); c.translate(x, h * .1 + s * (i === 2 ? .62 : .5)); c.scale(s / 230, s / 230); THING[i][v](c);
+      c.restore();
+      W.txt(c, name, x, h * .82, 50, col); });
+    W.txt(c, pics.bad.length === 3 && pics.bad[0] === i ? '≠' : '?', w / 2, h * .4, 84, '#ff3b4e'); });
+  pics.draw = () => { frames.forEach(f => f.m.draw()); cmp.m.draw(); }; const atPic = () => pics.on && pics.bad.length > 0 && reg === 3;
+  // ยืนใต้ภาพไหนก็ได้ รูปลำดับเดียวกันในอีกภาพขึ้นกรอบด้วย
+  for (const px of PIC.at) targets.push({ solo: true, x: px, y: 1, r: 2.9, on: () => atPic() && !ui.talking && pics.near >= 0,
     hit() { const i = pics.near, k = pics.bad.indexOf(i), x = PIC.at[1] + OFF[i];
     if (k < 0) { oops(TX.pic.same); pics.shake = .4; return; } pics.bad.splice(k, 1); pics.draw(); snd('stamp'); fx.gem(x, 3, '#7fe0b8'); fx.star(x, 2.4);
     if (!pics.bad.length) { snd('right'); ui.toast(TX.pic.ok, 3); P.cheer = 1; later(.5, finish); } } });
@@ -248,8 +288,10 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     rocks.forEach(r => { r.shake = Math.max(0, r.shake - dt); r.k += ((r.hp > 0 ? 1 : 0) - r.k) * Math.min(1, dt * 9); r.g.visible = r.k > .03;
       r.g.scale.setScalar(Math.max(.01, r.k)); r.g.rotation.z = S(r.shake * 40) * r.shake * .3; });
     pics.shake = Math.max(0, pics.shake - dt); frames[1].g.rotation.z = S(pics.shake * 40) * pics.shake * .06; let n = -1;
-    if (atPic() && near(PIC.at[1], 2.75)) n = OFF.reduce((a, o, i) => Math.abs(PIC.at[1] + o - P.x) < Math.abs(PIC.at[1] + OFF[a] - P.x) ? i : a, 0);
-    if (n !== pics.near) { pics.near = n; pics.draw(); } }
+    const px = PIC.at.find(x => near(x, 2.75));
+    if (atPic() && px) n = OFF.reduce((a, o, i) => Math.abs(px + o - P.x) < Math.abs(px + OFF[a] - P.x) ? i : a, 0);
+    if (n !== pics.near) { pics.near = n; pics.draw(); } cmp.k += ((n < 0 || !pics.bad.length ? 0 : 1) - cmp.k) * Math.min(1, dt * 12);
+    cmp.g.scale.setScalar(cmp.k * (W.tall ? 1.8 : 1) + .001); cmp.g.position.y = W.tall ? 6.9 : 5.55; }
 
   // ── บอสมังกรผลึกปลอม: หลบ > เลือกผลึกที่มีคำตอบ > หมุนผลึกต่อทางแสงให้ย้อนไปโดนมังกร ──
   const BX = AT.boss, LX = AT.arena + .6, RX = BX - 2.2, XS = [BX - 12.2, BX - 8.4, BX - 4.6], ROUNDS = 3, dragon = Cast.make('dragon');
@@ -261,7 +303,7 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
   const ring = r => { const g = G(scene); tor(g, r, .07, mat('#ff3f6a', { glow: .6 }), 0, .05, 0, PI / 2);
     g.fillr = W.flat(Clay.put(g, new T.CircleGeometry(r, 32),
       new T.MeshBasicMaterial({ color: '#ff3f6a', transparent: true, opacity: .35, depthWrite: false }), 0, .04, 0, -PI / 2));
-    return g; };
+    return g; }, red = ring(1.05); red.visible = false; // วงแดงใต้แมงมุมในห้องสายส่ง
   targets.push({ x: BX, y: 1, r: 2.3, ball: 1.6, on: () => ['dodge', 'mail', 'route'].includes(boss.phase) && !ui.talking,
     hit() { fx.djump(BX - 1.8, 1.4); snd('block'); ui.toast(say.guard); } });
   // ผลึกคำตอบ 3 อัน
@@ -280,53 +322,109 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     return c; });
   /* ทางแสง: ตาราง 3 แถว (ROW) x 3 เสา (XS) ผลึกแต่ละอันเอียง / (1) หรือ \ (-1); [เสา, แถว, มุมที่ถูก, หมุนได้ไหม]
      ผลึกที่หมุนได้เริ่มที่มุมผิดทุกอัน รอบ 1, 2, 3 ต้องหมุน 1, 2, 3 อัน */
-  const ROW = [1.95, 3.2, 4.45], ROUTES = [[[1, 0, -1, 1], [1, 2, 1, 0]], [[2, 0, -1, 1], [2, 1, -1, 0], [1, 1, -1, 1], [1, 2, 1, 0]],
+  const ROW = [1.95, 3.3, 4.6], ROUTES = [[[1, 0, -1, 1], [1, 2, 1, 0]], [[2, 0, -1, 1], [2, 1, -1, 0], [1, 1, -1, 1], [1, 2, 1, 0]],
     [[2, 0, -1, 1], [2, 1, -1, 0], [1, 1, 1, 1], [1, 0, 1, 0], [0, 0, -1, 1], [0, 2, 1, 0]]];
+  const SPARK = new T.ShapeGeometry(new T.Shape(Array.from({ length: 8 },
+    (_, i) => { const a = i * PI / 4, r = i % 2 ? .11 : .42; return new T.Vector2(Math.cos(a) * r, S(a) * r); })));
   const ray = beam('#ff4fb0'), route = { on: false, m: [], t: 0, done: 0 },
-    plate = Array.from({ length: 6 }, () => { const g = G(scene), a = [['#ffd23f', .35], ['#a98cf0', .1]].map(([c, k]) => { const q = G(g);
-      puff(q, rrect(1.6, .26, .11), .5, .05, mat(c, { rough: .15, glow: k }), 0, 0, 0, 0, 0, 0, false); B(q, .13, '#ffffff', 0, 0, .3); return q; }),
+    plate = Array.from({ length: 7 }, () => { const g = G(scene), a = [['#ffd23f', .35], ['#8a6ae0', .1]].map(([c, k]) => { const q = G(g);
+      puff(q, rrect(1.6, .3, .12), .5, .05, mat(c, { rough: .15, glow: k }), 0, 0, 0, 0, 0, 0, false);
+      puff(q, rrect(1.4, .11, .05), .08, .02, mat('#e8fbff', { rough: .05, glow: .5 }), 0, 0, .3, 0, 0, 0, false); return q; }),
         pole = Clay.put(g, cyl, '#c9b6f0', 0, 0, -.3);
         pole.castShadow = false; g.visible = false;
-    return { g, a, pole, halo: glow(g, 2.3, '#fff27a', 0, 0, -.1, .7), r: 0 }; });
+    const hit = G(g, 0, 0, .5); W.flat(Clay.put(hit, SPARK, new T.MeshBasicMaterial({ color: '#ffffff', fog: false }), 0, 0, 0));
+    glow(hit, 1.5, '#ff9fe0', 0, 0, -.05, .9);
+    return { g, a, pole, hit, halo: glow(g, 2.3, '#fff27a', 0, 0, -.1, .7), r: 0 }; });
+  // แสงออกจากปากมังกร (MOUTH สูงพอดีให้มองจากกล้องแล้วเป็นเส้นตรงกับแถวล่าง) มาเข้าแนวกระจก แล้วรอบที่ r จบที่ผลึกเม็ดที่ r บนมงกุฎ ผ่านกระจกบานสุดท้ายเหนือหัว
+  const MOUTH = [BX - .76, 2.18, .6], IN = [BX - 2, ROW[0], -.8], CROWN = [[BX - .55, 3.85], [BX - .18, 4.1], [BX + .17, 3.95]], SPEED = 24,
+    jet = [['#ff4fb0', .16, .45], ['#ffffff', .068, .95]].map(([c, w, o]) => { const q = W.flat(Clay.put(scene, cyl,
+      new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, fog: false }), 0, 0, 0)), a = new T.Vector3(...MOUTH),
+        b = new T.Vector3(...IN);
+      q.position.copy(a).add(b).multiplyScalar(.5); q.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+      q.scale.set(w, a.distanceTo(b), w); q.visible = false; return q; }),
+    spit = G(scene, MOUTH[0] - .06, MOUTH[1], MOUTH[2] + .1); B(spit, .17, mat('#ffffff', { glow: .8 }), 0, 0, 0); glow(spit, 1.5, '#ff4fb0', 0, 0, .1, .9);
+      spit.visible = false;
+  const TRI = new T.ShapeGeometry(new T.Shape([[-.2, -.24], [.26, 0], [-.2, .24]].map(q => new T.Vector2(...q)))),
+    darts = Array.from({ length: 16 }, () => { const g = G(scene); [['#ff4fb0', 1.45, 0], ['#ffffff', .85, .01]].forEach(([c, k, z]) =>
+      W.flat(Clay.put(g, TRI, new T.MeshBasicMaterial({ color: c, fog: false }), 0, 0, z)).scale.setScalar(k)); g.visible = false; return g; });
+  const crownLook = n => dragon.gems.forEach((c, i) => { c.m0 = c.m0 || c.material; c.material = i < n ? mat('#d6d0ea', { rough: .5 }) : c.m0; });
+  // ผลึกที่ตอบถูกลอยไปเป็นกระจกบานแรก ป้ายชื่อคำตอบตามไปติดข้างกระจก
+  const tag = { g: G(scene), text: '' }; tag.g.visible = false;
+  tag.m = W.board(tag.g, 2.5, .6, 0, 0, 0, (c, w, h) => { W.panel(c, w, h, '#e6ffef', '#2fbf66'); let px = 62; c.font = `500 ${px}px Mitr, sans-serif`;
+    px = Math.min(px, px * (w - 50) / Math.max(1, c.measureText(tag.text).width)); W.txt(c, tag.text, w / 2, h / 2 + 4, px, '#1f7a45'); });
+  const fly = { on: false, k: 0, g: G(scene), go(c, name, then) { const [x, r] = ROUTES[boss.round][0]; tag.text = name; tag.m.draw();
+    Object.assign(fly, { on: true, k: 0, a: [c.g.position.x, 2.05], b: [XS[x], ROW[r]], then }); snd('gem'); } };
+  crystal(fly.g, .5, '#ffe27a', 0, 0, 0); glow(fly.g, 3, '#fff27a', 0, 0, -.1, .9); fly.g.visible = false;
+  function flyStep(dt, t) { if (!fly.on) return; fly.k = Math.min(1, fly.k + dt / .9); const k = fly.k * fly.k * (3 - 2 * fly.k), { a, b } = fly;
+    fly.g.visible = tag.g.visible = true; fly.g.position.set(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + S(k * PI) * 1.5, -.6);
+    fly.g.rotation.y = t * 9;
+    tag.g.position.set(a[0] + (b[0] - 2 - a[0]) * k, 3.5 + (ROW[0] + .66 - 3.5) * k, -.7);
+    if (Math.floor(t * 12) !== Math.floor((t - dt) * 12)) fx.star(...fly.g.position.toArray());
+    if (fly.k === 1) { fly.on = fly.g.visible = false; fx.win(b[0], b[1] - 1); snd('unlock'); fly.then(); } }
   // ลากแสงตามผลึก: คืน [จุดหักทั้งหมด, ถึงมังกรไหม]
-  const trace = () => { let x = BX - 1.3, y = ROW[0], dx = -1, dy = 0; const pts = [[x, y]];
+  const trace = () => { let x = IN[0], y = ROW[0], dx = -1, dy = 0; const pts = [[x, y]], [gx, gy] = CROWN[boss.round];
     for (let n = 0; n < 12; n++) {
       const hit = route.m.filter(m => dx ? Math.abs(m.y - y) < .1 && (m.x - x) * dx > .1 : Math.abs(m.x - x) < .1 && (m.y - y) * dy > .1)
         .sort((a, b) => Math.abs(a.x - x) + Math.abs(a.y - y) - Math.abs(b.x - x) - Math.abs(b.y - y))[0];
-      if (!hit) { if (dx > 0) { pts.push([BX - 1.7, y], [BX - .5, 3.3]); return [pts, y > 4]; } pts.push(dx ? [LX - 1.5, y] : dy < 0 ? [x, .05] : [x, 6.4]);
-        return [pts, false]; }
+      if (!hit) { const won = dy < 0 && x === gx; pts.push(won ? [gx, gy] : dx ? [dx > 0 ? BX - 1 : LX - 1.5, y] : [x, dy < 0 ? .05 : 6.4]);
+        return [pts, won]; }
       x = hit.x; y = hit.y; pts.push([x, y]); [dx, dy] = hit.a > 0 ? [dy, dx] : [-dy, -dx]; }
     return [pts, false]; };
+  const legs = pts => pts.slice(1).map((q, i) => Math.abs(q[0] - pts[i][0]) + Math.abs(q[1] - pts[i][1])),
+    // ระยะตามลำแสงจนถึงกระจกบานหนึ่ง (Infinity = แสงไปไม่ถึง)
+    upTo = (pts, m) => { let s = 0; const d = legs(pts);
+      for (let i = 1; i < pts.length; i++) { s += d[i - 1]; if (pts[i][0] === m.x && pts[i][1] === m.y) return s; }
+      return Infinity; };
   function startRoute(why) {
     Object.assign(route,
-      { on: true, t: 0, done: 0, why, m: ROUTES[boss.round].map(([c, r, a, free]) => ({ x: XS[c], y: ROW[r], ok: a, a: free ? -a : a, free, k: 0 })) });
-    boss.phase = 'route'; boss.st = 'attack'; snd('charge');
+      { on: true, t: 0, len: 0, done: 0, why,
+        m: [...ROUTES[boss.round].map(([c, r, a, free]) => ({ x: XS[c], y: ROW[r], ok: a, a: free ? -a : a, free, k: 0 })),
+      { x: CROWN[boss.round][0], y: ROW[2], ok: -1, a: -1, free: 0, k: 0 }] });
+    boss.phase = 'route'; boss.st = 'idle'; snd('charge');
     plate.forEach((p, i) => { const m = route.m[i]; p.g.visible = !!m; if (!m) return; p.g.position.set(m.x, m.y, -.75); p.r = m.a * PI / 4;
       p.a.forEach((q, k) => q.visible = k === (m.free ? 0 : 1)); p.halo.visible = !!m.free;
       const up = m.y > 3 && !m.free, h = up ? 5 : m.y; p.pole.scale.set(.05, h, .05); p.pole.position.y = up ? h / 2 : -h / 2; }); }
   const turnable = () => route.on && !route.done && !ui.talking ? route.m.filter(m => m.free) : [],
     nearest = () => turnable().filter(m => near(m.x, 1.7)).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0];
   XS.forEach(x => targets.push({ solo: true, x, y: 1.2, r: 1.7, ball: .8, on: () => turnable().some(m => m.x === x),
-    hit() { const m = route.m.find(m => m.free && m.x === x); m.a = -m.a; route.t = 0; snd('swing'); fx.star(x, m.y);
-    if (trace()[1]) { route.done = 1; snd('right'); snd('shoot');
-      later(.7,
+    hit() { const m = route.m.find(m => m.free && m.x === x); route.len = Math.min(route.len, upTo(trace()[0], m)); m.a = -m.a; route.t = 0; snd('swing');
+    fx.star(x, m.y); const [pts, won] = trace();
+    if (won) { route.done = 1; snd('right'); snd('shoot');
+      later((legs(pts).reduce((a, b) => a + b, 0) - route.len) / SPEED + .25,
         () => { dragonHit();
           later(.8,
             () => { const w = wave;
-              ui.explain({ ok: true, head: XP.right, by: TX.event, text: plain(w.text), why: route.why },
+              ui.explain({ ok: true, head: XP.right, by: TX.brag, text: plain(w.text), why: route.why },
                 () => { wave = null; wrongN = 0; endRoute(); nextRound(); }); }); }); } } }));
-  const endRoute = () => { route.on = false; route.m = []; plate.forEach(p => p.g.visible = false); ray.set(null); };
-  function routeLook(dt, t) { if (!route.on) return; route.t += dt;
+  const endRoute = () => { route.on = fly.on = false; route.m = []; plate.forEach(p => p.g.visible = false); ray.set(null);
+    [...jet, spit, ...darts, tag.g, fly.g].forEach(q => q.visible = false); };
+  function routeLook(dt, t) { if (!route.on) return; route.t += dt; route.len += dt * SPEED;
+    const pts = trace()[0], shown = [pts[0]], d = legs(pts), fire = .16 + (route.done ? S(t * 50) * .03 + .08 : 0);
+    // แสงค่อย ๆ วิ่งตามทาง พอหมุนกระจกก็วิ่งต่อจากบานนั้น จึงเห็นว่าเลี้ยวเพราะกระจก
+    let left = route.len, i = 0; for (; i < d.length && left > d[i]; i++) { left -= d[i]; shown.push(pts[i + 1]); }
+    if (i < d.length) { const a = pts[i], b = pts[i + 1], k = left / d[i];
+      shown.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); } else route.len = d.reduce((a, b) => a + b, 0);
+    [...jet, spit].forEach(q => q.visible = true); spit.scale.setScalar(1 + S(t * 14) * .12);
+    { let n = 0, s = 1.2 - (t * 2.4) % 2.4; const sd = legs(shown);
+      for (let j = 0; j < sd.length; j++) { const [ax, ay] = shown[j], [bx, by] = shown[j + 1];
+        for (; s < sd[j]; s += 2.4) { const g = darts[n], k = s / sd[j], e = Math.min(s, sd[j] - s);
+        if (!g) break;
+        if (e > .75) { n++; g.visible = true; g.position.set(ax + (bx - ax) * k, ay + (by - ay) * k, -.55); g.rotation.z = Math.atan2(by - ay, bx - ax); } }
+        s -= sd[j]; }
+      for (; n < darts.length; n++) darts[n].visible = false; }
     route.m.forEach((m, i) => { const p = plate[i], n = nearest() === m; p.r += (m.a * PI / 4 - p.r) * Math.min(1, dt * 16);
       p.a.forEach(q => q.rotation.z = p.r);
       m.k = Math.min(1, m.k + dt * 4); p.g.scale.setScalar(m.k * (n ? 1.15 : 1) + .001);
+      p.hit.visible = m.k > .9 && upTo(pts, m) <= route.len + .01;
+      if (p.hit.visible) { p.hit.rotation.z = t * 1.5; p.hit.scale.setScalar(1 + S(t * 9 + i) * .15); }
       if (m.free) p.halo.material.opacity = (m.a === m.ok ? .25 : .65) + S(t * 6) * .25; });
-    ray.set(trace()[0], route.done ? .24 + S(t * 50) * .03 : .16, 1, -.8); }
+    ray.set(shown, fire, 1, -.8); }
   const calmDown = () => { boss.shots.forEach(s => scene.remove(s.g)); boss.shots = []; boss.next = null; endRoute(); picks.forEach(c => c.hide()); };
-  function startRound() { calmDown(); wave = null; wrongN = 0;
+  function startRound() { calmDown(); crownLook(boss.round); wave = null; wrongN = 0;
     Object.assign(boss, { phase: 'dodge', hp: 1, t: 1.2, plan: [...PLAN[boss.round]], st: 'idle' }); if (boss.round) berry.set(BX - 13 + Math.random() * 3); }
   function angry() { Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: [...PLAN[boss.round]] }); snd('laugh'); fx.warn(BX - 4, 0); }
-  function dragonHit() { boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; fx.hit(BX - 1, 2.2, 1, true); fx.slam(BX - 2, 0); snd('king'); snd('thud'); }
+  function dragonHit() { boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; crownLook(boss.round + 1); const c = CROWN[boss.round]; fx.gem(c[0], c[1], '#ff8fd0');
+    fx.hit(c[0], c[1], 1, true); fx.hit(BX - 1, 2.2, 1, true); fx.slam(BX - 2, 0); snd('king'); snd('thud'); }
   function nextRound() { boss.round++;
     if (boss.round < ROUNDS) { ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); snd('gem'); startRound(); save(); return; }
     calmDown(); boss.phase = 'end'; boss.st = 'pure'; boss.t = 1.6; fx.purify(BX, 0); fx.win(BX - 6, 1); snd('purify'); snd('fanfare'); P.cheer = 3; }
@@ -410,7 +508,7 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     orb.done = orb.on = true; orb.s = ALL; webs.forEach(w => w.hp = 0); rocks.forEach(r => r.hp = 0); pics.on = true; pics.bad = []; pics.draw(); };
   const startHunt = z => { L.hunt = true; W.calm = true; for (; L.q < quests.length; L.q++) if (quests[L.q].apply) quests[L.q].apply(true); clearRooms();
     W.doors.forEach(d => d.set(false));
-    friends.forEach(m => m.st = 'pure'); boss.phase = 'done'; boss.st = 'pure'; W.cps.forEach(c => c.on = true);
+    friends.forEach(m => m.st = 'pure'); boss.phase = 'done'; boss.st = 'pure'; crownLook(3); W.cps.forEach(c => c.on = true);
     const zs = Save.zones(4), q = zs.find(q => q.z === z && q.left.length) || zs.find(q => q.left.length) || zs[0];
     L.cp = q.z; L.respawn(); };
   L.start = s => { W.townSign.visible = true; W.markStars(Save.own(4));
@@ -430,9 +528,10 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
   const atM1 = () => (wave && !wave.boss || m1.on) && P.x > AT.mach[1][0] - 5.5; // เดินออกไปไกล กล้องตามตัว ไม่ให้หลุดจอ
   // ใบประกาศอาจยาว 2 บรรทัด: แนวนอนจึงเลื่อนฉากลง (cy) และเยื้องข้าง ไม่ให้ป้ายกับภาพชนแถบบนและปุ่มนิ้ว
   const shot = (x, dx, w) => W.tall ? [x, 15.5, w, 0] : [x + dx, 16.4, w, .55], mid = i => (AT.mach[i][0] + AT.mach[i][2]) / 2 + .6;
-  L.cam = () => boss.phase !== 'wait' && at('boss') || L.over && !L.hunt ? [BX - 6.8, 17.6, 1.75, 0] : atM1() ? shot(mid(1), 1.3, 1.6) :
+  L.cam = () => boss.phase !== 'wait' && at('boss') || L.over && !L.hunt ? [BX - 6.8, 17.6, 1.75, route.on || fly.on ? .85 : 0] :
+    atM1() ? shot(mid(1), 1.3, 1.6) :
     at('light') && P.x > 6 && P.x < 18 && !L.lit ? shot(mid(0), 1.3, 1.6) :
-      atPic() && P.x > 195.5 ? shot((PIC.at[0] + PIC.at[1]) / 2, -1, 1.65) : null;
+      atPic() && P.x > 195 ? shot((PIC.at[0] + PIC.at[1]) / 2, -1, 1.65) : null;
   L.walls = ox => { const r = REG[regOf(ox)]; if (P.x < r.x0 || P.x > r.x1) { P.x = cl(P.x, r.x0, r.x1); P.vx = 0; }
     for (const g of W.gates) if (!g.open && ox < g.x && P.x > g.x - .5) { P.x = g.x - .5; P.vx = 0; }
     if (at('boss') && boss.phase !== 'wait' || boss.phase === 'done' && !L.hunt) P.x = cl(P.x, LX, RX); };
@@ -445,7 +544,26 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     if (r === 1) { const w = webs.find(w => w.hp > 0); return w ? [w.high ? [GL.wire[0], GL.wireUp] : GL.wire, w.x] : [GL.wire, orb.g.position.x]; }
     const k = rocks.find(k => k.hp > 0); if (k) return [GL.rock, k.x]; const i = pics.bad[0];
     return [[GL.pic[0] + ` ${3 - pics.bad.length}/3`, GL.pic[1]], PIC.at[1] + (i === undefined ? 0 : OFF[i]),
-      i === undefined ? null : [PIC.at[1] + OFF[i], 3.2]]; };
+      i === undefined ? null : [PIC.at[1] + OFF[i], 4.35]]; };
+  // นำทางในโถง: จุดแสงวิ่งบนพื้นไปหาเป้าหมาย และลูกศรเด้งเหนือประตูที่ยังไม่ได้เข้า
+  const DOT = new T.CircleGeometry(.2, 20),
+    flow = Array.from({ length: 12 }, () => { const g = G(scene); [['#ffffff', 1.3], ['#2fd08a', 1]].forEach(([c, k], i) => {
+      const q = W.flat(Clay.put(g, DOT, new T.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, fog: false }), 0, .03 + i * .01, 0, -PI / 2));
+      q.scale.setScalar(k);
+      q.renderOrder = 1 + i; }); g.visible = false; return g; }),
+    signs = ROOMS.map(r => {
+      const g = G(scene, r.door, 4.9, -1.9),
+        ar = k => [[-.2, .62], [.2, .62], [.2, .08], [.56, .08], [0, -.62], [-.56, .08], [-.2, .08]].map(q => [q[0] * k, q[1] * k]);
+      puff(g, ar(1.28), .05, .04, '#ffffff', 0, .03, -.12, 0, 0, 0, false); puff(g, ar(1), .12, .05, mat('#22b573', { glow: .35 }), 0, 0, 0, 0, 0, 0, false);
+      g.visible = false; return g; });
+  let nav = null; // { x, z = เลี้ยวเข้าหาประตูที่ผนังด้านใน, door = ห้องที่ใกล้สุด }
+  function navLook(dt, t) { const d = nav ? nav.x - P.x : 0, far = Math.abs(d), dir = Math.sign(d);
+    flow.forEach((g, i) => { const s = 1.2 + (i + t * 1.6 % 1) * 1.05; g.visible = far > 2 && s < far + (nav.z ? .9 : 0); if (!g.visible) return;
+      const over = nav.z ? cl(s - far + 1.6, 0, 2.5) / 2.5 : 0, o = Math.min(1, (s - 1.2) * 2, (13.8 - s) * .8);
+      g.position.set(P.x + dir * Math.min(s, far), 0, .5 + (nav.z || 0) * over);
+      g.children.forEach(q => q.material.opacity = cl(o, 0, .95)); });
+    signs.forEach((g, i) => { const on = !!nav && nav.door !== undefined && !rs[i], me = on && nav.door === i; g.visible = on; if (!on) return;
+      g.scale.setScalar(me ? .85 : .55); g.position.y = 4.95 + Math.abs(S(t * 4)) * (me ? .3 : .1); }); }
   // x ของเป้าหมายที่อยู่คนละห้อง = ประตูที่ต้องเข้า
   const via = x => { const r = regOf(x); return r === reg ? x : reg ? REG[reg].x0 + 1.9 : ROOMS[r - 1].door; };
 
@@ -469,6 +587,7 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
         const b = picks.filter(c => c.on && near(c.g.position.x, 1.8)).sort((a, b) => Math.abs(a.g.position.x - P.x) - Math.abs(b.g.position.x - P.x))[0];
         picks.forEach(c => c.on && c.set(c === b ? 'near' : '')); }
     }
+    if (!busy) flyStep(dt, t); if (reg !== 2) cry.visible = ghost.root.visible = red.visible = false; cmp.g.visible = reg === 3 && cmp.k > .02;
     if (reg === 2) wireStep(busy ? 0 : dt, t); if (reg === 3) picStep(dt, t); m0.tick(dt, t); m1.tick(dt, t); routeLook(dt, t);
     { const on = reg === 2; wire.g.visible = on; ends.forEach(e => e.visible = on);
       if (!on) { orb.g.visible = false; webs.forEach(w => w.g.visible = false); } rail.g.visible = reg === 3; frames.forEach(f => f.g.visible = reg === 3);
@@ -494,8 +613,10 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
       if (reg === 1 && held()) W.houses.forEach((h, i) => { if (near(h.x, 1.4) && !h.done) E2(h.x, 3.3, -2, TX.key.use, 'ไข', () => giveKey(i)); }); }
     const tm = nearest(), mm = [m0, m1].find(m => m.on && !m.lock && near(m.cx, 1.6) && P.y < 1.5 && !near(m.lx, 1.6));
     if (pr) { ui.prompt(pr);
-      if (L.use) pr.f(); } else if ((tm || mm) && !busy) { const v = project(tm ? tm.x : mm.cx, tm ? tm.y < 2.5 ? 2.85 : 2.2 : LY + 1.1, 0);
-        ui.prompt({ x: v[0], y: v[1], text: '[J] ' + TX.turn, cue: true }); } else ui.prompt(null);
+      if (L.use) pr.f(); } else if ((tm && !W.tall || mm) && !busy) { const v = project(tm ? tm.x + 1.45 : mm.cx, tm ? 1.2 : LY + 1.1, 0);
+        ui.prompt({ x: v[0], y: v[1], text: '[J] ' + TX.turn, cue: true }); } else { const c = busy ? null : reg === 2 ? wireCue() :
+        reg === 3 && atPic() && pics.near >= 0 && !W.tall ? [P.x + (P.x > PIC.at[1] + 1.4 ? -2 : 2), .95, TX.pic.hit] : null;
+        const v = c && project(c[0], c[1], 0); ui.prompt(c ? { x: v[0], y: v[1], text: c[2], cue: true } : null); }
     L.use = false;
     // มังกร
     dragon.root.visible = !reg && P.x > 58;
@@ -504,16 +625,21 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     if (boss.st === 'hurt' && boss.flash <= 0 && boss.phase !== 'route') boss.st = 'idle';
     ui.boss(at('boss') && !['wait', 'intro'].includes(boss.phase) ? { left: Math.max(0, ROUNDS - boss.round - 1 + boss.hp), stun: 0, shield: false } : null);
     // เป้าหมาย คำใบ้ แถบความคืบหน้า
-    let g = null, hint = '', gx = 0, gd = null; L.guide = null; if (q) { g = GL[q.id]; gx = q.gx; hint = g && g[1];
+    let g = null, hint = '', gx = 0, gd = null; L.guide = nav = null; if (q) { g = GL[q.id]; gx = q.gx; hint = g && g[1];
       if (q.id === 'light') {
-        hint = GL.turnHint; } else if (q.id === 'cave') { if (reg) { const r = roomGoal(); [g, gx, gd] = r; hint = g[1]; if (miss >= 2 && gd) L.guide = gd; }
+        hint = GL.turnHint; } else if (q.id === 'cave') {
+          if (reg) { const r = roomGoal(); [g, gx, gd] = r; hint = g[1]; if ((miss >= 2 || reg === 3 && pics.bad.length === 3) && gd) L.guide = gd; }
         else if (P.x < 25) { g = GL.cross; hint = '';
           gx = 26; } else if (spread) { g = GL.spread;
-            hint = g[1]; } else if (atM1()) { g = ['']; hint = GL.turnHint; } else if (rs.includes(1)) { g = GL.machine; hint = ''; gx = AT.mach[1][0]; }
+            hint = g[1]; } else if (atM1()) { g = [''];
+              hint = GL.turnHint; } else if (rs.includes(1)) { g = GL.machine; hint = ''; gx = AT.mach[1][0]; nav = { x: gx }; }
         else { const d = ROOMS.filter((r, i) => !rs[i]).map(r => r.door).sort((a, b) => Math.abs(a - P.x) - Math.abs(b - P.x))[0];
-          gx = d === undefined ? P.x : d; hint = near(gx, 6) ? g[1] : ''; if (near(gx, 6)) L.guide = [gx + .9, 2.4]; } }
+          gx = d === undefined ? P.x : d; const i = ROOMS.findIndex(r => r.door === d), s = Math.sign(gx - P.x);
+          if (i >= 0) { nav = { x: gx, z: -2, door: i }; hint = near(gx, 2.5) ? g[1] : GL.go[s < 0 ? 0 : 1].replace('{ห้อง}', TX.rooms[i]);
+            L.guide = near(gx, 3.6) ? [gx + .9, 2.4] : [P.x + s * 2.8, 2.5]; } } }
       if (q.id === 'boss') { const ph = boss.phase; g = ph === 'dodge' ? GL.dodge : ph === 'wait' ? GL.enter : [''];
-        hint = ph === 'dodge' ? TX.bossTips[boss.round] : ph === 'route' ? route.done ? '' : TX.route.hint : wave ? GL.bossHint : ''; }
+        if (ph === 'wait' && P.x < AT.arena) nav = { x: AT.arena + 1 };
+        hint = ph === 'dodge' ? TX.bossTips[boss.round] : ph === 'route' ? route.done ? '' : TX.route.hint : wave && !wave.lock ? GL.bossHint : ''; }
       const m = !wave && q.id !== 'boss' &&
         mons.filter(m => m.st !== 'pure' && (m.up || m.extra) && near(m.x, 6.5) &&
           Math.abs(m.y0 - P.y) < 4).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0];
@@ -523,12 +649,14 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     const asking = !!wave && !wave.lock && !ui.talking, sel = asking && wave.boss && picks.find(c => c.on && c.st === 'near');
     ui.pick(asking && !wave.boss && m1.on ? { by: TX.aim, text: m1.opts[m1.dir] } :
       sel ? { by: TX.card, text: ACT[sel.id].name } : m0.on && at('light') && P.x > 6 && !ui.talking ? { by: TX.aim, text: m0.opts[m0.dir] } : null);
-    ui.banner(asking ? { n: wave.boss ? `รอบ ${boss.round + 1}/${ROUNDS}` : TX.event, text: marked(wave.text, wrongN >= 3), low: wave.boss, wide: true } :
+    ui.banner(asking ?
+      { n: wave.boss ? `รอบ ${boss.round + 1}/${ROUNDS}` : TX.event, text: marked(wave.text, wrongN >= 3), low: wave.boss, wide: true, say: wave.boss } :
       route.on && !ui.talking && !route.done ? { n: TX.route.n, text: TX.route.text, low: true } :
       m0.on && at('light') && P.x > 6 && !ui.talking ? { n: TX.route.n, text: TX.train.ask } : null);
-    if (g && g[0] && !(q.id === 'light' && m0.on && P.x > 6)) { const n = q.n && !reg && !spread && g === GL.cave && q.n(); gx = via(gx);
-      ui.goal(g[0] + (n ? ` ${n[0]}/${n[1]}` : ''),
-        !(q.id === 'boss' && boss.phase !== 'wait') && !spread && Math.abs(gx - P.x) > 2.5 ? Math.sign(gx - P.x) : 0); } else ui.goal('');
+    if (g && g[0] && !(q.id === 'light' && m0.on && P.x > 6)) { const n = q.n && !reg && !spread && g === GL.cave; gx = via(gx);
+      ui.goal(g[0], !(q.id === 'boss' && boss.phase !== 'wait') && !spread && Math.abs(gx - P.x) > 2.5 ? Math.sign(gx - P.x) : 0,
+        n && ROOMS.map((r, i) => [r.col, rs[i] === 2])); } else ui.goal(''); // แสง 3 สี: เต็ม = ได้คืนแล้ว
+    if (busy || L.hunt) nav = null; navLook(dt, t);
     if (L.hunt && !L.over) { const zs = Save.zones(4), z0 = zoneNow(), h = zs.find(q => q.z === z0 && q.left.length) || zs.find(q => q.left.length);
       if (h) { const x = via(h.left.map(i => World4.stars[i][0]).sort((a, b) => Math.abs(a - P.x) - Math.abs(b - P.x))[0]);
         ui.goal(`${h.name} ★ ${h.have}/${h.all}`, Math.abs(x - P.x) > 1.5 ? Math.sign(x - P.x) : 0); hint = Content.starHint; } }
@@ -541,7 +669,9 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
       return [AT.mach[1][2] + 1.7, SY[m1.ids.indexOf(wave.type)] + .5, -.7]; } if (atPic()) return [PIC.at[1] + OFF[pics.bad[0]], 4.3, -1.4];
         const k = reg === 1 && held(); return k ? [W.houses[k.h].x, 3.9, -2] : null; };
   Object.defineProperties(L,
-    { wrongN: { get: () => wrongN }, spread: { get: () => spread }, wave: { get: () => wave }, reg: { get: () => reg }, miss: { get: () => miss } });
+    { wrongN: { get: () => wrongN }, spread: { get: () => spread }, wave: { get: () => wave }, reg: { get: () => reg }, miss: { get: () => miss },
+      nav: { get: () => nav } });
   return Object.assign(L,
-    { crowd, boss, quests, fire, m0, m1, picks, route, trace, houseKeys: keys, held, post, orb, webs, rocks, pics, prize, OFF, XS, LX, RX, enter, leave });
+    { crowd, boss, quests, fire, m0, m1, picks, route, trace, houseKeys: keys, held, post, orb, cry, ghost, cmp, flow, signs, tag, webs, rocks, pics, prize,
+      OFF, XS, LX, RX, enter, leave });
 }

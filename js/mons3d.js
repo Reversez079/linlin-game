@@ -342,7 +342,7 @@ const Cast = (() => {
       const mt = canvas(256, 160, c => { c.font = '500 58px Mitr'; c.textAlign = 'center'; c.fillStyle = '#e0356a'; c.fillText('ของแท้?', 128, 98); });
       const sp = put(sg, new T.PlaneGeometry(.6, .38), new T.MeshBasicMaterial({ map: mt, transparent: true }), .01, 0, .055, 0, .2, -.1);
       sp.castShadow = false;
-      return { faces: [fc], bad: [sg],
+      return { faces: [fc], bad: [sg], gems: cr,
         tick(t, st) { const f = S(t * 3) * .25; w[0].rotation.y = .3 + f; w[1].rotation.y = -.3 - f; h.rotation.z = S(t * 1.6) * .05;
           h.rotation.x = st === 'attack' ? .2 : st === 'warn' ? -.2 : 0; tail.rotation.y = S(t * 2) * .15;
           ar.forEach(a => a.rotation.x = st === 'idle' || st === 'pure' ? S(t * 3) * .06 : -1.1);
@@ -384,7 +384,7 @@ const Cast = (() => {
     const aura = Array.from({ length: boss ? 7 : 4 }, () => { const s = glow(root, 1, '#a45cf0', 0, 0, -.3, .3); return s; }), H = boss ? 3 : 1.1;
     const warn = G(root, 0, (boss ? 4.15 : 1.55) + fly, 0); const wm = mat('#ff2f5a', { glow: .5 });
     lathe(warn, [[0, .08], [.07, .12], [.12, .42], [0, .5]], wm); B(warn, .075, wm, 0, 0, 0); if (boss) warn.scale.setScalar(1.6);
-    const o = { root, body, id, world, name, fly, boss, H, lure: m.lure, tick(t, st) {
+    const o = { root, body, id, world, name, fly, boss, H, lure: m.lure, gems: m.gems, tick(t, st) {
       m.tick(t, st); const mood = { idle: 'bad', warn: 'angry', attack: 'angry', hurt: 'hurt', pure: 'happy' }[st];
       m.faces.forEach(f => f.mood(m.sleepy ? (st === 'pure' ? 'cute' : st === 'hurt' ? 'hurt' : 'sleep') : mood));
       m.bad.forEach(b => { if (st === 'pure') b.visible = false; else if (!(id === 'mushroom' && b !== m.bad[0])) b.visible = true; });

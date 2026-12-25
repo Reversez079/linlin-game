@@ -92,7 +92,7 @@ module.exports = ({ ready, settle, endTop }) => {
       o.solid = !bad.length; if (bad.length) console.error([...new Set(bad)].slice(0, 6).join(' | ')); w.pads[0].off = true; set(18, 0); run(5); P.x = 22;
       P.y = -.5; P.vy = -4; run(200, () => P.hp < 5); run(5); o.pitCosts1 = P.hp === 4 && P.x < 19.5;
       return o; }); },
-    // ศัตรู 10 ตัว: ยืนเฉยโดน, หลบได้ด้วยท่าที่บอก, ตุ่นใต้ดินตีไม่เข้า, ออกมาไม่เกิน 2 ตัวต่อจอ
+    // ศัตรู 9 ตัว: ยืนเฉยโดน, หลบได้ด้วยท่าที่บอก, ตุ่นใต้ดินตีไม่เข้า, ออกมาไม่เกิน 2 ตัวต่อจอ
     async foes4(p) { await load(p, { cp: 1, q: 2 }); return p.evaluate(() => { const { P, mons, keys, press } = demo, { run } = Bot, o = {}, w = World4; free();
       const foes = mons.filter(m => !m.extra), keep = foes.map(() => ({ st: 'idle', hp: 3 })),
         duel = (m, d, s, mode) => { foes.forEach(q => { if (q !== m) q.st = 'pure'; }); set(m.home - s * d, 0); run(1);
@@ -104,7 +104,7 @@ module.exports = ({ ready, settle, endTop }) => {
           if (mode === 'walk' && (m.st === 'attack' && !m.out || m.st === 'warn')) { const r = w.REG[w.regOf(m.home)];
             if (!keys.size) keys.add(P.x + (P.x < m.x ? -1 : 1) * 4 < r.x0 || P.x < m.x && P.x - 4 > r.x0 ? P.x - 4 < r.x0 ? 'r' : 'l' : 'r'); }
           else if (mode === 'walk') keys.clear(); was = m.st; return m.st === 'rest'; }); keys.clear(); return [P.hp, atk]; };
-      o.count = foes.length === 10 && ['mole', 'bat', 'spider'].map(k => foes.filter(m => m.id === k).length).join() === '3,3,4';
+      o.count = foes.length === 9 && ['mole', 'bat', 'spider'].map(k => foes.filter(m => m.id === k).length).join() === '3,3,3';
       const miss = { hit: 0, n: 0, bad: [] };
       for (const m of foes) for (const s of [-1,
         1]) for (const d of [1.2, 2.1, 3, 3.9]) { const x = m.home - s * d, r = w.REG[w.regOf(m.home)];
@@ -128,6 +128,7 @@ module.exports = ({ ready, settle, endTop }) => {
     async rooms4(p) { await load(p, { cp: 1, q: 2 });
       return p.evaluate(() => { const { P, L, W, press, ui } = demo, { run, read, tap } = Bot, o = {}; calm(); Bot4.enter(2); o.pic1st = L.reg === 3;
       set(191); run(5); for (const r of L.rocks) while (r.hp > 0) { set(r.x - 1.2); tap('a'); run(18); } run(200, () => ui.talking); read(); run(10);
+      set(World4.PIC.at[0] + L.OFF[L.pics.bad[0]]); run(20); o.firstShown = !!L.guide && L.pics.near === L.pics.bad[0] && L.cmp.k > .8;
       const ok = [0, 1, 2, 3, 4].find(i => !L.pics.bad.includes(i)), at = i => World4.PIC.at[1] + L.OFF[i];
       for (let k = 0; k < 2; k++) { set(at(ok)); run(20); tap('a'); run(30); } o.sameFree = P.hp === 5 && L.pics.bad.length === 3 && L.miss === 2; run(5);
       o.guide = !!L.guide && Math.abs(L.guide[0] - at(L.pics.bad[0])) < .1;
@@ -141,7 +142,14 @@ module.exports = ({ ready, settle, endTop }) => {
       for (let n = 0; n < 2; n++) { set(W.houses[wrong].x); run(10); press.add('e'); run(10); }
       o.wrongHouse = P.hp === 5 && k.st === 2 && !W.houses[wrong].done; set(110); run(5); o.guideKey = !!L.guide && L.guide[0] === W.houses[k.h].x;
       Bot4.rooms[0](); Bot4.light(0); Bot4.answer();
-      Bot4.enter(1); run(60); const s0 = L.orb.s; run(1200); o.waits = L.orb.s < L.webs[0].s && L.orb.s >= s0 && P.hp === 5; set(L.webs[1].x, 0); run(5);
+      set(42); run(5);
+      o.nav = L.nav && L.nav.x === World4.ROOMS[1].door && L.nav.door === 1 && L.flow.some(g => g.visible) && L.signs.map(g => +g.visible).join('') === '010';
+      Bot4.enter(1); run(60); o.noSpider1st = !demo.mons.some(m => m.id === 'spider' && Math.abs(m.home - L.webs[0].x) < 9);
+      set(L.webs[0].x - 1.5); run(120); o.cries = L.cry.visible && L.webs[0].hp === 1; tap('a'); run(20); o.oneHit = L.webs[0].hp <= 0; set(151); run(120);
+      const early = L.ghost.root.visible; run(100); o.ghost = !early && L.ghost.root.visible; Bot.steer(150); run(4); Bot.steer(149); run(4);
+      o.ghostOff = !L.ghost.root.visible;
+      demo.keys.clear(); L.webs[0].hp = 1; L.orb.s = 0; run(60); const s0 = L.orb.s; run(1200);
+      o.waits = L.orb.s < L.webs[0].s && L.orb.s >= s0 && P.hp === 5; set(L.webs[1].x, 0); run(5);
       tap('a'); run(20); o.highNeedsPad = L.webs[1].hp === 2; Bot4.rooms[1](); Bot4.light(1); Bot4.answer(); run(60);
       o.opens = L.rs.join() === '2,2,2' && L.quests[L.q].id === 'boss' && W.gates.every(g => g.open); return o; }); },
     // โจทย์: ป้ายไม่ตรงบนเครื่องซ้อมไม่เสียอะไร, ผิดครั้งแรกไม่เสียหัวใจ ผิดซ้ำเสีย 1 ดวงสุดท้ายไม่หาย ผิด 3 ครั้งขีดเส้นใต้, เปลี่ยนชุดโจทย์
@@ -185,7 +193,10 @@ module.exports = ({ ready, settle, endTop }) => {
       o.noClock = L.wave && !L.wave.lock && L.picks.every(c => c.on) && P.hp === 5;
       const turns = r => { if (r) start(r); Bot4.pick(); run(300, () => L.route.on); run(10);
         const n = L.route.m.filter(m => m.free && m.a !== m.ok).length, dark = !L.trace()[1]; L.route.m.forEach(m => { m.keep = m.a; m.a = m.ok; });
-        const lit = L.trace()[1]; L.route.m.forEach(m => m.a = m.keep);
+        const lit = L.trace()[1], pts = L.trace()[0]; L.route.m.forEach(m => m.a = m.keep);
+        // แสงเดินแนวนอนหรือตั้งเท่านั้น และเลี้ยวเฉพาะตรงที่มีกระจก
+        o['mirrors' + r] = pts.every((q, i) => !i || q[0] === pts[i - 1][0] || q[1] === pts[i - 1][1]) &&
+          pts.slice(1, -1).every(q => L.route.m.some(m => m.x === q[0] && m.y === q[1])) && L.tag.text === Content4.acts[3 + r].name;
         if (r === 2) { set(L.LX + .2); run(420); o.guide = !!L.guide && P.hp === 5 && L.route.on; } Bot4.turn(); run(10); return dark && lit ? n : -1; };
       o.turns = turns(0) === 1 && b.round === 1 && L.score[3] === 1 && turns(1) === 2 && turns(2) === 3 && b.phase !== 'dodge';
       Object.assign(b, { phase: 'dodge', round: 1 }); quiet(1); W.heals.forEach(h => { h.visible = false; }); set(M); P.hp = 1; L.fire('shard');
@@ -225,7 +236,7 @@ module.exports = ({ ready, settle, endTop }) => {
       return p.evaluate(() => { const { P, L, W, ui } = demo, { run } = Bot, o = {}; calm(); Bot4.enter(1); L.webs[0].hp = 0; P.hp = 0; L.faint(); run(120);
         o.retry = L.reg === 2 && Math.abs(P.x - World4.cps[3][0]) < .5 && P.hp === 5 && L.webs[0].hp === 0;
       set(169.4); P.hp = 3; run(20); o.heart = P.hp === 4; o.cam = Math.abs(World4.camX[0] - 147.6) < .1;
-      ui.end({ medal: 'gold', isNew: true, saved: 10, savedAll: 10, first: 6, all: 6 });
+      ui.end({ medal: 'gold', isNew: true, saved: 9, savedAll: 9, first: 6, all: 6 });
       o.party = document.getElementById('party').textContent.includes('ชาวถ้ำ'); return o; }); },
     async desktop4(p) { const o = await screens(p); o.noPad = await p.locator('#pad').isHidden(); return o; }, phone4: screens, upright4: screens
   };
