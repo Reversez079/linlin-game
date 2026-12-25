@@ -14,7 +14,7 @@ window.Bot = (() => {
     if (m.id === 'candy') { const roll = m.st === 'attack' && near < 2.2 && (P.x - m.x) * m.dir > 0; if (roll) { press.add('j'); keys.clear(); keys.add('j'); return true; } if (m.st !== 'rest' && m.st !== 'hurt') { keys.clear(); return true; } }
     if (m.id !== 'mushroom' && m.st === 'attack' && near < 2.6 && P.dcd <= 0) { keys.clear(); keys.add(f > 0 ? 'r' : 'l'); press.add('d'); return true; }
     if (m.id === 'chief' && m.st !== 'rest') { P.face = f; keys.delete('l'); keys.delete('r'); if (P.hold > 1.2) keys.delete('a'); else keys.add('a'); return true; }
-    if (m.id === 'bee' && m.alt > .9) { keys.clear(); return true; }
+    if ((m.id === 'bee' || m.id === 'mask') && m.alt > .9) { keys.clear(); return true; }
     keys.clear(); if (near > 1.5) keys.add(f > 0 ? 'r' : 'l'); else if (i % 14 === 0) press.add('a'); return true;
   };
   // เดินไป x: กระโดดเองเมื่อเจอเนินหรือน้ำ

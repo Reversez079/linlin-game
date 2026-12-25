@@ -1,7 +1,7 @@
 /* ด่าน 2 เมืองขนมหวาน: ภารกิจ จุดพัก เรียงแชท ลานหน้ากาก บทลงโทษ บอสมาดามคัสตาร์ด และการบันทึก
    โครงเดียวกับ level1.js: quests เรียงตามลำดับ, apply(now) คือผลที่ค้างอยู่ในฉาก ใช้ซ้ำตอนโหลดเกม */
 function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
-  const { T, G, B, tor, lathe, mat } = Clay, S = Math.sin, PI = Math.PI, TX = Content2, say = TX.say, KEY = 'linlin-level2', snd = Sound.play, { H, PEAK, zoneAt, path, floorAt, npcX } = World2;
+  const { T, G, B, tor, lathe, mat } = Clay, S = Math.sin, PI = Math.PI, TX = Content2, say = TX.say, KEY = 'linlin-level2', snd = Sound.play, { H, PEAK, zoneAt, path, floorAt, npcX, AT, PAIR, BONUS } = World2, C0 = AT.plaza, K0 = AT.boss, O0 = AT.order;
   const near = (x, r) => Math.abs(P.x - x) < r, on = f => floorAt(P.y, P.x) === f, friends = mons.filter(m => !m.extra), crowd = mons.filter(m => m.extra), timers = [], later = (s, f) => timers.push({ s, f }), shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const targets = [], L = { targets, cp: 0, q: 0, score: Array(6).fill(null), down: 0, over: false };
 
@@ -12,7 +12,7 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
 
   // ── ตัวละคร ──
   const folk = (col, hat, mask, x, y, z, s) => { const f = W.folk(col, hat, mask); f.root.position.set(x, y, z); f.root.scale.setScalar(s); scene.add(f.root); return f; };
-  const mom = folk('#ffd9ea', 'bow', 0, npcX.mom, 0, -.95, 1.35), kid = folk('#fffaf4', 'cap', 0, 83.4, PEAK, -2, .95);
+  const mom = folk('#ffd9ea', 'bow', 0, npcX.mom, 0, -.95, 1.35), kid = folk('#fffaf4', 'cap', 0, K0 + 2.4, PEAK, -2, .95);
 
   // ── คำพูด 3 ใบ: ตัวละครใส่หน้ากากยืนอยู่ใต้ใบ มีปุ่มแดงให้ฟาด (ใช้ทั้งเรียงแชท ลานหน้ากาก และบอส) ──
   const XP = TX.explain, EDGE = { '': '#cdbcf0', near: '#ffb400', ok: '#2fbf66', stamp: '#ff3b4e' }, plain = s => s.replace(/\*/g, '').replace(/\|/g, ' ');
@@ -46,7 +46,7 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     const w = wave, id = w.part ? 3 + boss.round : w.type, x = b.g.position.x, y = b.g.position.y, quote = { by: b.by, text: plain(b.text) }, f = b.who[w.part]; w.lock = true; b.btn.press(); snd('press'); fx.hit(x, y + 1.9, P.face); f.open();
     if (b.bad) {
       if (L.score[id] === null) L.score[id] = 1; f.face.mood('bad'); later(.35, () => { b.set('stamp'); snd('stamp'); fx.slam(x, y + 2.6); b.shake = .3; });
-      later(1.15, () => { b.gone = .01; snd('crumple'); fx.djump(x, y + .6); }); later(1.5, () => { snd('right'); ui.explain({ ok: true, head: XP.right, ...quote, why: TX.types[w.type].why }, () => { clearWave(); wrongN = 0; w.then(); }); }); return;
+      later(1.15, () => { b.gone = .01; snd('crumple'); fx.djump(x, y + .6); }); later(1.5, () => { snd('right'); ui.explain({ ok: true, head: XP.right, ...quote, why: TX.types[w.type].why, next: !w.part && w.type < 2 && { n: `โจทย์ข้อ ${w.type + 2} จาก 3`, text: TX.types[posed = w.type + 1].ask } }, () => { clearWave(); wrongN = 0; w.then(); }); }); return;
     }
     L.score[id] = 0; wrongN++; f.face.mood('happy'); const heart = wrongN >= 2 && (P.arm || P.hp > 1), notes = [w.part ? XP.king : XP.spread]; if (heart) notes.push(XP.heart); if (wrongN === 2) notes.push(XP.hint);
     later(.3, () => { b.set('ok'); b.shake = .5; }); later(1, () => { snd('wrong'); ui.explain({ ok: false, head: XP.wrong, ...quote, why: b.why, notes }, () => {
@@ -57,13 +57,13 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   }
   const shadows = [], shadowBall = () => { const g = G(scene); B(g, .3, mat('#8a4fe0', { glow: .3 }), 0, 0, 0); Clay.glow(g, 2, '#a45cf0', 0, 0, -.1, .8); return g; };
   function spreadStep(dt, t) {
-    for (let i = shadows.length - 1; i >= 0; i--) { const s = shadows[i], k = s.k = Math.min(1, s.k + dt / 1.1), left = s.m.home < 47; s.g.position.set(s.x0 + (s.m.x - s.x0) * k, H[2] + 3.3 + S(k * PI) * 1.1 - k * 2.4, .3); s.g.scale.setScalar(1 + S(t * 14) * .15); if (k === 1) { scene.remove(s.g); shadows.splice(i, 1); Object.assign(s.m, { st: 'idle', hp: 3, tm: 1.4, spot: s.m.spot || s.m.home, home: left ? 43.4 : 51, lo: left ? 40.4 : 48.6, hi: left ? 45.6 : 53.6 }); fx.djump(s.m.x, H[2] + .4); snd('curse'); } }
+    for (let i = shadows.length - 1; i >= 0; i--) { const s = shadows[i], k = s.k = Math.min(1, s.k + dt / 1.1), left = s.m.home < C0; s.g.position.set(s.x0 + (s.m.x - s.x0) * k, H[2] + 3.3 + S(k * PI) * 1.1 - k * 2.4, .3); s.g.scale.setScalar(1 + S(t * 14) * .15); if (k === 1) { scene.remove(s.g); shadows.splice(i, 1); Object.assign(s.m, { st: 'idle', hp: 3, tm: 1.4, spot: s.m.spot || s.m.home, home: C0 + (left ? -3.8 : 3.8), lo: C0 + (left ? -6.8 : 1.4), hi: C0 + (left ? -1.6 : 6.4) }); fx.djump(s.m.x, H[2] + .4); snd('curse'); } }
     if (spread === 1 && !shadows.length) spread = 2; if (spread === 2 && !wave && crowd.every(m => m.st === 'pure')) { spread = 3; later(.9, () => { spread = 0; maskWave(maskN); }); }
     for (const m of crowd) { m.z += ((m.st === 'pure' ? -1.7 : 0) - m.z) * Math.min(1, dt * 4); if (m.st === 'pure' && m.spot) m.home = m.spot; if (m.st === 'pure') m.x += (m.home - m.x) * Math.min(1, dt * 1.5); }
   }
 
   // ── เรียงแชท 1-2-3: ผิดไม่เสียอะไร บอกเหตุผลแล้วลองใหม่ ──
-  const OX = [78, 81.7, 85.4]; let orderN = -1; // -1 = ยังไม่เริ่ม, 3 = เรียงครบ
+  const OX = [O0 - 3.7, O0, O0 + 3.7]; let orderN = -1; // -1 = ยังไม่เริ่ม, 3 = เรียงครบ
   const startOrder = () => { orderN = 0; wave = { order: true, lock: false }; put3(shuffle(TX.parts.map((p, i) => ({ text: p.text, id: i }))), OX, 0, 2); snd('page'); };
   function ordered(b) {
     const x = b.g.position.x; b.btn.press(); snd('press'); fx.hit(x, 1.9, P.face);
@@ -76,7 +76,7 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   const gems = W.gems.map((m, i) => ({ m, got: false, x: m.position.x, y: m.position.y })), nGems = () => gems.filter(g => g.got).length, take = (g, i) => { g.got = ui.got[i] = true; g.m.visible = false; }, heal = n => { if (P.hp < 5) { P.hp = Math.min(5, P.hp + n); ui.hp(P.hp, P.arm); } }; gems.forEach((g, i) => ui.got[i] = false);
 
   // ── บอสมาดามคัสตาร์ด ──
-  const BX = 81, LX = 65.6, XS = [69.5, 73.2, 76.9], HP = 5, ROUNDS = 3, STUN = [6, 5, 5], king = Cast.make('custard'); king.root.position.set(BX, PEAK, 0); scene.add(king.root);
+  const BX = K0, LX = BX - 15.4, XS = [BX - 11.5, BX - 7.8, BX - 4.1], HP = 5, ROUNDS = 3, STUN = [6, 5, 5], king = Cast.make('custard'); king.root.position.set(BX, PEAK, 0); scene.add(king.root);
   const shell = G(scene, BX, PEAK + 1.9, 0); { const m = new T.MeshBasicMaterial({ color: '#ffb0e0', transparent: true, opacity: .26, depthWrite: false }), q = Clay.put(shell, new T.SphereGeometry(2.35, 32, 24), m); q.castShadow = q.receiveShadow = false; for (let i = 0; i < 3; i++) tor(shell, 2.38, .05, mat('#ffe0f2', { glow: .6 }), 0, 0, 0, i * 1.05, i * .8).castShadow = false; }
   const boss = { m: king, phase: 'wait', round: 0, hp: 5, t: 0, stun: 0, st: 'idle', plan: [], shots: [], flash: 0, thick: 0, x: BX, y: 0, jump: null, wind: 0 };
   /* wave = คลื่นคาราเมล, slam = กระโดดทับวงแดง, wind = พัดลมผลักไปหาคาราเมลร้อน, mask = หน้ากากโฉบ
@@ -92,7 +92,7 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     boss.hp -= n; boss.flash = .15; fx.hit(BX - .9, PEAK + 1.5, P.face, big); snd('hit'); snd('king'); if (boss.hp <= 0) nextRound();
   } });
   const calmDown = () => { boss.shots.forEach(s => scene.remove(s.g)); boss.shots = []; Object.assign(boss, { x: BX, y: 0, jump: null, wind: 0, next: null }); aim.visible = false; };
-  function startRound(keep) { calmDown(); clearWave(); if (keep !== true) { wrongN = 0; boss.thick = 0; } Object.assign(boss, { phase: 'dodge', hp: keep === true ? boss.hp : HP, stun: 0, t: 1.2, plan: [...PLAN[boss.round]], st: 'idle' }); if (boss.round) berry.set(68.6 + Math.random() * 3); }
+  function startRound(keep) { calmDown(); clearWave(); if (keep !== true) { wrongN = 0; boss.thick = 0; } Object.assign(boss, { phase: 'dodge', hp: keep === true ? boss.hp : HP, stun: 0, t: 1.2, plan: [...PLAN[boss.round]], st: 'idle' }); if (boss.round) berry.set(BX - 12.4 + Math.random() * 3); }
   function angry() { boss.thick = Math.min(3, boss.thick + 1); Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: [...PLAN[boss.round]] }); snd('laugh'); fx.warn(BX, PEAK); }
   function nextRound() { boss.round++; boss.stun = 0; if (boss.round < ROUNDS) { fx.gem(BX, PEAK + 2.4, '#ffd23f'); snd('gem'); ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); startRound(); save(); return; } boss.hp = 0; boss.phase = 'end'; boss.st = 'pure'; boss.t = 1.6; fx.purify(BX, PEAK); fx.win(BX - 5, PEAK + 1); snd('purify'); snd('fanfare'); P.cheer = 3; }
   const berry = (() => { const g = W.heals[0].clone(); scene.add(g); g.visible = false; W.heals.push(g); return { g, set(x) { g.position.set(x, PEAK + .85, 0); g.visible = true; fx.star(x, PEAK + .9); } }; })();
@@ -123,22 +123,22 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
       else if (b.t <= 0 && !b.jump && !b.wait) { if (b.plan.length) { b.next = b.plan.shift(); b.st = 'warn'; snd('warn'); b.t = pace().warn; } else { b.st = 'idle'; if (!b.shots.length && b.wind <= 0 && !timers.length) { b.phase = 'shield'; pose(b.round, 1, () => { fx.purify(BX, PEAK); snd('spread'); ask(b.round, XS, 1, () => { b.phase = 'stun'; b.thick = 0; b.stun = STUN[b.round]; b.st = 'hurt'; snd('shatter'); snd('stun'); fx.slam(BX - .6, PEAK); fx.win(BX - 1, PEAK + .6); }); }); } } }
     }
     if (b.phase === 'stun') { b.stun -= dt; if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) fx.charge(BX, PEAK + 3.9, 1); if (b.stun <= 0) { ui.toast(say.awake); startRound(true); } }
-    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; berry.g.visible = false; mom.root.position.set(74.9, PEAK, -1.4); kid.root.position.set(76.6, PEAK, -1.1); fx.spawn(74.9, PEAK); ui.talk(say.bossEnd, () => { L.over = true; complete(); L.erase(); const first = L.score.filter(v => v === 1).length, medal = Save.medalOf(first), isNew = Save.pass(2, medal); snd('unlock'); ui.end({ medal, isNew, saved: friends.filter(m => m.st === 'pure').length, savedAll: friends.length, first, all: 6 }); }); }
+    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; berry.g.visible = false; mom.root.position.set(BX - 6.1, PEAK, -1.4); kid.root.position.set(BX - 4.4, PEAK, -1.1); fx.spawn(BX - 6.1, PEAK); ui.talk(say.bossEnd, () => { L.over = true; complete(); L.erase(); const first = L.score.filter(v => v === 1).length, medal = Save.medalOf(first), isNew = Save.pass(2, medal); snd('unlock'); ui.end({ medal, isNew, saved: friends.filter(m => m.st === 'pure').length, savedAll: friends.length, first, all: 6 }); }); }
   }
 
   // ── ลำดับภารกิจ ──
-  const open = id => now => { W.openGate(id, now); if (!now) snd('gate'); }, GX = [43.5, 47.2, 50.9];
-  const maskWave = n => ask(n, GX, 0, () => { maskN = n + 1; save(); if (maskN < 3) introMask(); else ui.talk(say.masksDone); }), introMask = () => { if (maskN < 0) maskN = 0; pose(maskN, 0, () => maskWave(maskN)); }; let told = false;
+  const open = id => now => { W.openGate(id, now); if (!now) snd('gate'); }, GX = [C0 - 3.7, C0, C0 + 3.7];
+  const maskWave = n => ask(n, GX, 0, () => { maskN = n + 1; save(); if (maskN < 3) introMask(); else { ui.toast(say.masksDone, 4.5); P.cheer = 2; } }), introMask = () => { if (maskN < 0) maskN = 0; pose(maskN, 0, () => maskWave(maskN)); }; let told = false;
   const quests = [
     { id: 'meet', gx: npcX.mom, done: () => L.talked === 'mom', apply: open('mom') },
     { id: 'bounce', gx: 12.4, done: () => P.x > 14.5 && P.ground && P.y > 3.5 },
-    { id: 'parts', gx: () => { const r = gems.filter(g => !g.got).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; return r ? r.x : P.x; }, tick() { if (P.x < 74) told = false; else if (!told && nGems() < 3 && P.ground && P.x > 76.4) { told = true; ui.talk([['ภูตแสง', say.needPart.replace('{n}', 3 - nGems()), 'parts']]); } }, done: () => nGems() === 3 },
-    { id: 'order', gx: 81.7, tick() { if (orderN < 0 && P.ground && P.x > 76.6 && on(0)) { orderN = 0; ui.talk(say.order, startOrder); } }, done: () => L.talked === 'order', apply: now => { orderN = 3; W.openStair(now); if (!now) { snd('bridge'); ui.toast(TX.order.short, 3.6); fx.gem(94.5, 3, '#ffd23f'); } } },
-    { id: 'climb', gx: 94.6, done: () => on(1) && P.ground && P.x < 90.2 },
-    { id: 'river', gx: 21, done: () => on(1) && P.ground && P.x < 21.6 },
-    { id: 'climb2', gx: 11.4, done: () => on(2) && P.ground },
-    { id: 'masks', gx: 47.2, n: () => [Math.max(0, maskN), 3], tick() { if (!wave && !spread && !ui.talking && on(2) && P.ground && P.x > 41.6) { if (maskN < 0) ui.talk(say.masks, introMask); else if (maskN < 3) introMask(); } }, done: () => maskN === 3 && !ui.talking, apply: open('masks') },
-    { id: 'boss', gx: 69, tick() { if (boss.phase === 'wait' && P.x > 67.5 && P.y > PEAK - .1) { boss.phase = 'intro'; if (boss.round) startRound(); else ui.talk(say.boss, startRound); } }, done: () => false }
+    { id: 'parts', gx: () => { const r = gems.filter(g => !g.got).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; return r ? r.x : P.x; }, tick() { if (P.x < O0 - 7.7) told = false; else if (!told && nGems() < 3 && P.ground && P.x > O0 - 5.3) { told = true; ui.talk([['ภูตแสง', say.needPart.replace('{n}', 3 - nGems()), 'parts']]); } }, done: () => nGems() === 3 },
+    { id: 'order', gx: O0, tick() { if (orderN < 0 && P.ground && P.x > O0 - 5.1 && on(0) && !mons.some(m => m.up && ['warn', 'attack'].includes(m.st) && near(m.x, 5))) { orderN = 0; ui.talk(say.order, startOrder); } }, done: () => L.talked === 'order', apply: now => { orderN = 3; W.openStair(now); if (!now) { snd('bridge'); ui.toast(TX.order.short, 3.6); fx.gem(AT.stair[1] + 1.5, 3, '#ffd23f'); } } },
+    { id: 'climb', gx: AT.stair[1] + 1.6, done: () => on(1) && P.ground && P.x < 84.9 },
+    { id: 'river', gx: World2.cps[3][0], done: () => on(1) && P.ground && P.x < World2.cps[3][0] + .6 },
+    { id: 'climb2', gx: AT.jump, done: () => on(2) && P.ground },
+    { id: 'masks', gx: C0, n: () => [Math.max(0, maskN), 3], tick() { if (!wave && !spread && !ui.talking && on(2) && P.ground && P.x > C0 - 5.6) { if (maskN < 0) ui.talk(say.masks, introMask); else if (maskN < 3) introMask(); } }, done: () => maskN === 3 && !ui.talking, apply: open('masks') },
+    { id: 'boss', gx: BX - 12, tick() { if (boss.phase === 'wait' && P.x > BX - 13.5 && P.y > PEAK - .1) { boss.phase = 'intro'; if (boss.round) startRound(); else ui.talk(say.boss, startRound); } }, done: () => false }
   ];
   function complete() { const q = quests[L.q]; if (!q) return; if (q.apply) q.apply(false); fx.star(P.x, P.y + 1.8); snd('quest'); L.q++; if (!L.over) save(); }
   const at = k => quests[L.q] && quests[L.q].id === k;
@@ -156,22 +156,29 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   L.start = s => {
     W.townSign.visible = true; // หน้าแรกซ่อนป้ายไว้ ไม่ให้ทับเมนู
     W.markStars(Save.own(2)); if (s && s.hunt !== undefined) { startHunt(s.hunt); hud(); return; }
-    if (s && !s.done) { L.cp = W.cps[s.cp] ? s.cp : 0; if (Array.isArray(s.score) && s.score.length === 6) L.score = s.score.map(v => v === 1 || v === 0 ? v : null); if (s.masks > 0) maskN = Math.min(3, s.masks); boss.round = Math.min(ROUNDS - 1, s.round || 0); for (; L.q < Math.min(s.q, quests.length - 1); L.q++) if (quests[L.q].apply) quests[L.q].apply(true); (s.gems || []).forEach((v, i) => { if (v && gems[i]) take(gems[i], i); }); (s.used || []).forEach((v, i) => { if (W.cps[i]) W.cps[i].used = !!v; }); (s.pure || []).forEach((v, i) => { if (v && friends[i]) friends[i].st = 'pure'; }); W.cps.forEach((c, i) => c.on = i <= L.cp); L.respawn(); }
+    if (s && !s.done) { L.cp = W.cps[s.cp] ? s.cp : 0; if (Array.isArray(s.score) && s.score.length === 6) L.score = s.score.map(v => v === 1 || v === 0 ? v : null); if (s.masks > 0) maskN = Math.min(3, s.masks); boss.round = Math.min(ROUNDS - 1, s.round || 0); for (; L.q < Math.min(s.q, quests.length - 1); L.q++) if (quests[L.q].apply) quests[L.q].apply(true); (s.gems || []).forEach((v, i) => { if (v && gems[i]) take(gems[i], i); }); (s.used || []).forEach((v, i) => { if (W.cps[i]) W.cps[i].used = !!v; }); if (s.pure && s.pure.length === friends.length) s.pure.forEach((v, i) => { if (v) friends[i].st = 'pure'; }); if (pairDone()) W.openBonus(true); W.cps.forEach((c, i) => c.on = i <= L.cp); L.respawn(); }
     else ui.talk(say.intro);
     W.cps[0].on = true; hud();
   };
-  const hud = L.hud = () => { ui.hp(P.hp, P.arm); const n = Save.total(2); ui.stars(n.have, n.all); }; L.onPure = save;
+  const hud = L.hud = () => { ui.hp(P.hp, P.arm); const n = Save.total(2); ui.stars(n.have, n.all); }; L.onPure = () => { if (!bonus && pairDone()) { bonus = true; later(.7, () => { W.openBonus(); snd('bridge'); const q = World2.pads[BONUS]; fx.gem(q[0], q[1] + .6, '#ffd23f'); ui.toast(say.bonus, 4); }); } save(); };
+
+  // ── กล่องขนมปริศนา: ฟาดแล้วแตก บางกล่องมีหัวใจ (ช่วยเหลือช่วงหลังสู้) ──
+  let bonus = false; const pairDone = () => PAIR.every(i => friends[i].st === 'pure'), PIX = ['#ff7fb8', '#7fd8ff', '#ffd23f', '#b99cff'];
+  const boxHeart = W.boxes.map(b => { if (!b.heart) return null; const g = W.heals[0].clone(); g.visible = false; scene.add(g); W.heals.push(g); return g; });
+  const openBox = (b, i) => { if (b.open) return; b.open = true; b.g.visible = false; const y = b.y + .7; fx.hit(b.x, y, P.face, true); snd('shatter'); PIX.forEach((c, k) => later(k * .09, () => fx.gem(b.x - .6 + k * .4, y + .3 + k % 2 * .5, c))); snd('gem'); if (boxHeart[i]) { boxHeart[i].position.set(b.x, b.y + .95, 0); boxHeart[i].visible = true; ui.toast(say.boxHeart, 3); } else ui.toast(say.box, 3); };
+  W.boxes.forEach((b, i) => targets.push({ x: b.x, y: b.y + 1, r: 1.9, ball: .9, on: () => !b.open && Math.abs(P.y - b.y) < 3 && !ui.talking && !wave, hit: () => openBox(b, i) }));
 
   // ── กล้องและกำแพง ──
   L.quiet = () => !!wave || gems.some(g => !g.got && near(g.x, 4) && Math.abs(g.y - P.y) < 5);
-  L.cam = () => boss.phase !== 'wait' && at('boss') || L.over && !L.hunt ? W.tall && wave ? [XS[1], 15.5, 1.38, PEAK] : [BX - 6.3, 17.6, 1.7, PEAK] : at('order') && wave && P.x > 74 && P.x < 89 && on(0) ? [81.7, 15.5, 1.38, 0] : at('masks') && on(2) && P.x > 41 && P.x < 53.4 ? [47.2, 15.5, 1.38, H[2]] : null;
+  L.cam = () => boss.phase !== 'wait' && at('boss') || L.over && !L.hunt ? W.tall && wave ? [XS[1], 15.5, 1.38, PEAK] : [BX - 6.3, 17.6, 1.7, PEAK] : at('order') && wave && P.x > O0 - 7.7 && P.x < O0 + 7.3 && on(0) ? [O0, 15.5, 1.38, 0] : at('masks') && on(2) && P.x > C0 - 6.2 && P.x < C0 + 6.2 ? [C0, 15.5, 1.38, H[2]] : null;
   L.walls = ox => {
     for (const g of W.gates) if (!g.open && Math.abs(P.y - g.y) < 9 && ox < g.x && P.x > g.x - .5) { P.x = g.x - .5; P.vx = 0; }
-    if (on(1)) P.x = Math.max(7.1, P.x); if (at('boss') && boss.phase !== 'wait') P.x = Math.max(LX, P.x); if (!L.over && P.y > PEAK - 3) P.x = Math.min(P.x, BX - 1.7);
+    if (on(1)) P.x = Math.max(28.7, P.x); if (!P.ground && P.y > H[1] + 3.6 && ox < 33.4 && ox > 28) P.x = Math.max(30.4, P.vy > 10 && P.y < H[2] ? Math.min(P.x, 32.6) : P.x); // ดีดจากเยลลี่ยักษ์: ไม่ให้ลอยไปชนท้องชั้น 3
+    if (at('boss') && boss.phase !== 'wait') P.x = Math.max(LX, P.x); if (!L.over && P.y > PEAK - 3) P.x = Math.min(P.x, BX - 1.7);
   };
 
   /* ลูกศรไปหาจุด (x, y): ถ้าอยู่คนละชั้น ให้ชี้ไปทางขึ้นหรือทางลง */
-  const arrow = (x, y) => { const a = floorAt(P.y, P.x), b = floorAt(y, x), to = a === b ? x : b > a ? (a ? 11.4 : 94.6) : a === 2 ? 14 : 92; return Math.abs(to - P.x) > 1.5 ? Math.sign(to - P.x) : 0; };
+  const arrow = (x, y) => { const a = floorAt(P.y, P.x), b = floorAt(y, x), to = a === b ? x : b > a ? (a ? AT.jump : AT.stair[1] + 1.6) : a === 2 ? 32 : 87; return Math.abs(to - P.x) > 1.5 ? Math.sign(to - P.x) : 0; };
   L.step = (dt, t, busy, hurt) => {
     const q = quests[L.q]; if (!busy) for (let i = timers.length - 1; i >= 0; i--) if ((timers[i].s -= dt) <= 0) timers.splice(i, 1)[0].f();
     if (L.down > 0 && (L.down -= dt) <= 0) L.respawn();
@@ -185,15 +192,15 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     }
     bubbles.forEach(b => { if (b.g.visible) { b.pop = Math.min(1, b.pop + dt * 4); b.shake = Math.max(0, b.shake - dt); if (b.gone) b.gone = Math.min(1, b.gone + dt * 3); const f = b.st === 'near' || b.st === 'stamp' || b.st === 'ok' && wave && wave.lock && !wave.order; b.hot += ((f ? 1 : 0) - b.hot) * Math.min(1, dt * 10); b.fade += ((b.dim && !f ? 0 : 1) - b.fade) * Math.min(1, dt * 10); b.g.scale.setScalar(.2 + .8 * b.pop); b.card.scale.setScalar((1 + b.hot * .08) * (1 - b.gone) + .001); b.card.rotation.z = S(b.shake * 40) * b.shake * .25 + b.gone * 2; b.card.position.set(0, 3.42 + b.hot * .04 + S(t * 2 + b.i * 2) * .03, b.hot * .25); for (const q of [b.m, b.btn.label]) q.material.color.setRGB(.56 + .44 * b.fade, .53 + .47 * b.fade, .64 + .36 * b.fade); b.btn.tick(dt); b.who.forEach(w => { if (w.root.visible) { w.root.scale.setScalar(Math.max(.01, 1 - b.gone)); w.tick(t + b.i, dt, b.st === 'near' ? .6 : 0); } }); } });
     // พิ้งค์มาร์ชและน้องมาร์ช
-    mom.root.visible = L.over || boss.phase === 'done' || P.x < 26 && on(0); if (mom.root.visible) { mom.tick(t, dt, boss.phase === 'done' ? 1 : .3); mom.root.rotation.y = boss.phase === 'done' ? -.4 : Math.max(-.7, Math.min(.7, (P.x - npcX.mom) * .25)); mom.face.mood(L.q > 0 || boss.phase === 'done' ? 'cute' : 'hurt'); }
-    const ending = boss.phase === 'done' || boss.phase === 'end'; kid.root.visible = P.x > 56 && P.y > H[2] - 1 && !L.hunt; if (kid.root.visible) { kid.tick(t, dt, ending ? 1 : 0); kid.root.rotation.y = ending ? .2 : -.5; kid.face.mood(ending ? 'happy' : 'hurt'); }
+    mom.root.visible = L.over || boss.phase === 'done' || P.x < 24 && on(0); if (mom.root.visible) { mom.tick(t, dt, boss.phase === 'done' ? 1 : .3); mom.root.rotation.y = boss.phase === 'done' ? -.4 : Math.max(-.7, Math.min(.7, (P.x - npcX.mom) * .25)); mom.face.mood(L.q > 0 || boss.phase === 'done' ? 'cute' : 'hurt'); }
+    const ending = boss.phase === 'done' || boss.phase === 'end'; kid.root.visible = P.x > C0 + 8.8 && P.y > H[2] - 1 && !L.hunt; if (kid.root.visible) { kid.tick(t, dt, ending ? 1 : 0); kid.root.rotation.y = ending ? .2 : -.5; kid.face.mood(ending ? 'happy' : 'hurt'); }
     if (near(npcX.mom, 1.9) && on(0) && !busy && !L.hunt) { const v = project(npcX.mom, 2.3, -.95); ui.prompt({ x: v[0], y: v[1], text: '[E] คุย' }); if (L.use) ui.talk(L.q ? say.momWait : say.mom, () => L.talked = 'mom'); } else ui.prompt(null); L.use = false;
     // บอส
-    const bv = P.x > 56 && P.y > H[2] - 1; king.root.visible = bv && shown(); shell.visible = king.root.visible && !boss.jump && ['wait', 'intro', 'dodge', 'shield'].includes(boss.phase); if (!bv) { pool.visible = gust.visible = false; } if (king.root.visible) { king.root.rotation.y = boss.st === 'pure' ? -.1 : -.45; king.root.position.set(boss.x + (boss.flash > 0 ? .15 : 0), PEAK + boss.y, 0); king.tick(t, boss.st); shell.rotation.set(t * .4, t * .6, 0); shell.scale.setScalar(1 + boss.thick * .06); shell.children[0].material.opacity = .24 + boss.thick * .12; }
+    const bv = P.x > C0 + 8.8 && P.y > H[2] - 1; king.root.visible = bv && shown(); shell.visible = king.root.visible && !boss.jump && ['wait', 'intro', 'dodge', 'shield'].includes(boss.phase); if (!bv) { pool.visible = gust.visible = false; } if (king.root.visible) { king.root.rotation.y = boss.st === 'pure' ? -.1 : -.45; king.root.position.set(boss.x + (boss.flash > 0 ? .15 : 0), PEAK + boss.y, 0); king.tick(t, boss.st); shell.rotation.set(t * .4, t * .6, 0); shell.scale.setScalar(1 + boss.thick * .06); shell.children[0].material.opacity = .24 + boss.thick * .12; }
     ui.boss(at('boss') && !['wait', 'intro'].includes(boss.phase) ? { left: ROUNDS - boss.round - 1 + boss.hp / HP + (boss.round >= ROUNDS ? 1 : 0), stun: boss.phase === 'stun' ? boss.stun / STUN[boss.round] : 0, shield: ['dodge', 'shield'].includes(boss.phase) } : null);
     // เป้าหมาย คำใบ้ แถบความคืบหน้า
-    let g = null, hint = '', gx, GL = TX.goal; if (q) { g = GL[q.id]; gx = typeof q.gx === 'function' ? q.gx() : q.gx; hint = g && g[1]; if (q.id === 'boss') { g = boss.phase === 'dodge' ? GL.dodge : boss.phase === 'shield' ? ['', GL.pickHint] : boss.phase === 'stun' ? GL.stun : boss.phase === 'wait' ? GL.enter : null; hint = boss.phase === 'dodge' ? boss.jump && !boss.jump.st ? TX.slamTip : TX.bossTips[boss.round] : g ? g[1] : ''; } else if (q.id === 'masks' && spread) { g = GL.spread; hint = g[1]; } else if (q.id === 'masks' && wave) { g = ['']; hint = GL.pickHint; } else if (q.id === 'order' && (!wave || wave.lock)) hint = ''; if (q.id === 'bounce' && P.x > 13.8) hint = ''; if (q.id === 'climb' && P.x < 89 || q.id === 'climb2' && P.x > 17) hint = ''; }
-    if (q && ['parts', 'river', 'masks'].includes(q.id) && !wave) { const m = mons.filter(m => m.st !== 'pure' && (m.up || m.extra) && near(m.x, 6.5) && Math.abs(m.y0 - P.y) < 4).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0], r = on(1) && q.id === 'river', tip = P.y > 1.5 && q.id === 'parts' ? '' : m ? m.id : q.id === 'parts' && !gems[2].got && P.x > 60.5 && P.x < 69.5 ? 'macaron' : r && P.x > 61 && P.x < 77 ? 'wafer' : r && P.x > 37.5 && P.x < 53.5 ? 'biscuit' : ''; if (tip) hint = TX.tips[tip]; }
+    let g = null, hint = '', gx, GL = TX.goal; if (q) { g = GL[q.id]; gx = typeof q.gx === 'function' ? q.gx() : q.gx; hint = g && g[1]; if (q.id === 'boss') { g = boss.phase === 'dodge' ? GL.dodge : boss.phase === 'shield' ? ['', GL.pickHint] : boss.phase === 'stun' ? GL.stun : boss.phase === 'wait' ? GL.enter : null; hint = boss.phase === 'dodge' ? boss.jump && !boss.jump.st ? TX.slamTip : TX.bossTips[boss.round] : g ? g[1] : ''; } else if (q.id === 'masks' && spread) { g = GL.spread; hint = g[1]; } else if (q.id === 'masks' && wave) { g = ['']; hint = GL.pickHint; } else if (q.id === 'order' && (!wave || wave.lock)) hint = ''; if (q.id === 'bounce' && P.x > 13.8) hint = ''; if (q.id === 'climb' && P.x < 83.7) hint = ''; }
+    if (q && ['parts', 'river', 'masks'].includes(q.id) && !wave) { const m = mons.filter(m => m.st !== 'pure' && (m.up || m.extra) && near(m.x, 6.5) && Math.abs(m.y0 - P.y) < 4).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0], r = on(1) && q.id === 'river', box = W.boxes.some(b => !b.open && near(b.x, 2.4) && Math.abs(b.y - P.y) < 1), tip = P.y > 1.5 && q.id === 'parts' ? '' : m ? m.id : box ? 'box' : q.id === 'parts' && !gems[2].got && P.x > 58.5 && P.x < 66.2 ? 'macaron' : r && P.x > 63.5 && P.x < 71.5 ? 'wafer' : r && P.x > 53.5 && P.x < 63.6 ? 'biscuit' : ''; if (tip) hint = TX.tips[tip]; }
     const ord = wave && wave.order, asking = !!wave && !wave.lock && !ui.talking, sel = asking && bubbles.find(b => b.st === 'near'); ui.pick(sel ? { by: sel.by || TX.order.head, text: sel.text, hint: sel.hint } : null); ui.banner(asking ? ord ? { n: `${orderN + 1}/3`, text: TX.order.ask[orderN], low: false } : { n: wave.part ? `รอบ ${boss.round + 1}/${ROUNDS}` : `ข้อ ${wave.type + 1}/3`, text: TX.types[wave.type].ask, low: wave.part } : null); W.plazaSign.visible = !(asking && !ord && !wave.part);
     if (g && g[0] && !(ord && asking)) { const n = q.n && q.n(); ui.goal(g[0] + (n && !spread ? ` ${n[0]}/${n[1]}` : ''), !(q.id === 'boss' && boss.phase !== 'wait') && !wave && !spread && Math.abs(gx - P.x) > 2.5 ? Math.sign(gx - P.x) : 0, q.id === 'parts'); } else ui.goal('');
     if (L.hunt && !L.over) { const zs = Save.zones(2), z0 = zoneNow(), h = zs.find(q => q.z === z0 && q.left.length) || zs.filter(q => q.left.length).sort((a, b) => Math.abs(a.z - z0) - Math.abs(b.z - z0))[0]; if (h) { const d = s => Math.abs(path(...s) - path(P.x, P.y)), s = h.left.map(i => World2.stars[i]).sort((a, b) => d(a) - d(b))[0]; ui.goal(`${h.name} ★ ${h.have}/${h.all}`, arrow(...s)); hint = Content.starHint; } }

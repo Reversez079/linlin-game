@@ -34,7 +34,7 @@ const World1 = (() => {
   // ดาวทั้งหมดของด่าน [x, y]: ลำดับต้องคงเดิม เพราะบันทึกของผู้เล่นอ้างตามลำดับ (Save.star)
   const stars = [], arc = (x0, y0, x1, y1, h, n) => { for (let i = 0; i < n; i++) { const k = i / (n - 1); stars.push([x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + S(k * PI) * h]); } };
   arc(7.6, 2.1, 10, 2.1, 0, 3); arc(13.2, 1.4, 17.8, 1.4, 1.5, 5); arc(38, 2.2, 43, 2.2, .3, 4); arc(51.8, .9, 53, 1.8, .1, 2); arc(57.8, .9, 61.8, .9, .8, 4); arc(63.5, 2.4, 64.9, 4.2, .2, 4);
-  arc(73.1, 3.7, 76.2, 5.3, .5, 3); arc(76.9, 6.4, 78.8, 7.8, .3, 2); arc(97.8, .9, 103.2, .9, .4, 6); arc(109.4, 3.5, 111.2, 4.3, .3, 3); arc(122, 2.7, 124.8, .9, .2, 3);
+  arc(73.1, 3.7, 75.05, 5.3, .5, 3); arc(76.9, 6.4, 78.8, 7.8, .3, 2); arc(97.8, .9, 103.2, .9, .4, 6); arc(109.4, 3.5, 111.2, 4.3, .3, 3); arc(122, 2.7, 124.8, .9, .2, 3);
   arc(132.2, 2, 132.2, 5.6, 0, 4); arc(144.2, 5.6, 144.2, 8, 0, 3); arc(147, 8.6, 149, 8, 0, 3); arc(153.6, 8, 157, 6.4, .2, 3);
   const topOf = x => grounds.reduce((t, g) => x > g[0] - .15 && x < g[1] + .15 ? Math.max(t, g[2]) : t, -99);
   const inst = (p, ge, m, list) => { const o = new T.InstancedMesh(ge, typeof m === 'string' ? mat(m) : m, list.length), d = new T.Object3D(); list.forEach((q, i) => { d.position.set(q[0], q[1], q[2]); d.scale.set(q[3], q[4] || q[3], q[5] || q[3]); d.rotation.set(q[6] || 0, q[7] || 0, q[8] || 0); d.updateMatrix(); o.setMatrixAt(i, d.matrix); }); o.castShadow = o.receiveShadow = true; p.add(o); return o; };

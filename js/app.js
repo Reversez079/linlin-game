@@ -86,8 +86,9 @@
   }
   /* ศัตรูด่าน 2
      เยลลี่หน้ากาก: ทำเป็นมิตร เผยหน้าจริง (เตือน) แล้วกระโดดทับจุดที่ผู้เล่นยืน ให้กลิ้งลอดใต้ตัว แล้วตีตอนมันแบน
-     ลูกอมล่อใจ: ลอยห้อยหัวใจปลอม พอเข้าใกล้ทิ้งตัวกลิ้งไปตามพื้น ให้กระโดดข้าม แล้วตีตอนมึน */
-  const HOP = .8, ROLL = 7, near2 = (m, d, gy) => Math.abs(d) < 7 && Math.abs(P.y - gy) < 3.4 && P.x > m.lo - 3.5 && P.x < m.hi + 3.5, set2 = (m, s, k) => { m.st = s; m.tm = k; };
+     ลูกอมล่อใจ: ลอยห้อยหัวใจปลอม พอเข้าใกล้ทิ้งตัวกลิ้งไปตามพื้น ให้กระโดดข้าม แล้วตีตอนมึน
+     หน้ากากจอมหลอก: ลอยสูง โฉบลงมาครั้งเดียว ให้กลิ้งหลบ แล้วตีตอนมึน (ซ้อมก่อนเจอหน้ากากโฉบของบอสรอบ 3) */
+  const HOP = .8, ROLL = 7, DIVE = .66, near2 = (m, d, gy) => Math.abs(d) < 7 && Math.abs(P.y - gy) < 3.4 && P.x > m.lo - 3.5 && P.x < m.hi + 3.5, set2 = (m, s, k) => { m.st = s; m.tm = k; };
   const reachTo = (m, gy, x) => { x = cl(x, m.lo - 2.6, m.hi + 2.6); if (topAt(x, m.y0) !== gy) x = cl(x, m.lo, m.hi); return Fly.move(World, gy, m.x, x, .75); };
   const dizzy = (m, gy, t, dt, s) => { if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) fx0.charge(m.x, gy + 1.7, 1); if (m.tm < 0) set2(m, 'idle', s); };
   const stroll = (m, dt, d, sees, v, stay) => { const w = v2 => { m.x = air(m, cl(m.x + v2 * dt, Math.min(m.lo, m.x), Math.max(m.hi, m.x))); }; if (!sees) { if (m.x > Math.min(m.home + 1.6, m.hi - .05)) m.dir = -1; if (m.x < Math.max(m.home - 1.6, m.lo + .05)) m.dir = 1; w(m.dir * .8); return; } m.dir = d > 0 ? -1 : 1; if (Math.abs(d) > stay) w(m.dir * v); };
@@ -106,6 +107,14 @@
       if (m.st === 'idle') { stroll(m, dt, d, sees, 1.4, 3.2); if (sees && m.tm < 0 && Math.abs(d) < 5.4 && ready()) { set2(m, 'warn', WARN); fx.warn(m.x, gy); } }
       else if (m.st === 'warn') { if (m.tm < 0) { m.dir = d > 0 ? -1 : 1; m.from = m.x; m.goal = reachTo(m, gy, m.x + m.dir * 7.5); m.dur = Math.max(.3, Math.abs(m.goal - m.x) / ROLL); /* เร็วคงที่ ไม่งั้นระยะสั้นจะกลิ้งช้าค้างใต้ตัวจนกระโดดข้ามไม่พ้น */ set2(m, 'attack', m.dur); Sound.play('roll'); } }
       else if (m.st === 'attack') { const k = cl(1 - m.tm / m.dur, 0, 1); m.x = m.from + (m.goal - m.from) * k; if (Math.abs(m.x - P.x) < .75 && P.y - gy < .8 && k > .06) hurt(m.x); if (m.tm < 0) { set2(m, 'rest', 1.9); Sound.play('stun'); } }
+      else if (m.st === 'rest') dizzy(m, gy, t, dt, .8);
+      else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .5)); m.left = 0; }
+    },
+    mask(m, dt, t, d, gy) {
+      const sees = m.awake = near2(m, d, gy) && (m.awake || P.ground); if (m.st !== 'attack') m.alt += ((['rest', 'hurt'].includes(m.st) ? -.3 : 1.35) - m.alt) * Math.min(1, dt * (m.st === 'idle' ? 4 : 9));
+      if (m.st === 'idle') { stroll(m, dt, d, sees, 1.6, 2.8); if (sees && m.tm < 0 && Math.abs(d) < 4.6 && ready()) { set2(m, 'warn', WARN); fx.warn(m.x, gy); } }
+      else if (m.st === 'warn') { if (m.tm < 0) { m.dir = d > 0 ? -1 : 1; m.from = m.x; m.goal = reachTo(m, gy, P.x + m.dir * 1.6); set2(m, 'attack', DIVE); Sound.play('buzz'); } }
+      else if (m.st === 'attack') { const k = cl(1 - m.tm / DIVE, 0, 1); m.x = m.from + (m.goal - m.from) * k; m.alt = 1.35 - 1.45 * S(k * Math.PI); if (Math.abs(m.x - P.x) < .8 && m.alt < .6 && P.y - gy < 1.5) hurt(m.x); if (m.tm < 0) { set2(m, 'rest', 1.9); Sound.play('stun'); } }
       else if (m.st === 'rest') dizzy(m, gy, t, dt, .8);
       else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .5)); m.left = 0; }
     }
@@ -159,7 +168,7 @@
     let sy = topAt(P.x); World.pads.forEach(q => { if (!q.off && Math.abs(P.x - q[0]) < q[2] && P.y >= q[1] - .05) sy = Math.max(sy, q[1]); }); hs.position.set(P.x, sy + .025, .05); hs.scale.setScalar(1.35 - Math.min(.8, (P.y - sy) * .15));
     const low2 = L.quiet(), ax = P.x + P.face * (low2 ? -1.2 : 1.1), ay = P.y + (low2 ? 1.25 : 2.1) + S(t * 3) * .12; fairy.root.position.x += (ax - fairy.root.position.x) * dt * 4; fairy.root.position.y += (ay - fairy.root.position.y) * dt * 4; { const f = fairy.root.position, over = World.pads.some(q => Math.abs(f.x - q[0]) < q[2] * 1.15 + .5 && f.y > q[1] - 1.4 && f.y < q[1] + .6); f.z += ((over ? 2.1 : .5) - f.z) * Math.min(1, dt * 9); } fairy.root.rotation.y = P.face * .5; fairy.tick(t); fx.update(dt); W.tick(t, cx, dt); ui.tick(dt);
   }
-  let cx = 0, cy = 0; let cz = 15.5, cw = 1.25; function playCam(dt) { const k = L.cam(); cx += ((k ? k[0] : cl(P.x + P.face * (W.tall ? 1.9 : 1.4), ...World.camX)) - cx) * Math.min(1, dt * (k ? 2.2 : 3.5)); cy += ((k && k[3] !== undefined ? k[3] : World.camY(P.x, P.y) * (k ? .3 : 1)) - cy) * Math.min(1, dt * 3); cz += ((k ? k[1] : 15.5) - cz) * Math.min(1, dt * 2.5); cw += ((k ? k[2] : 1.25) - cw) * Math.min(1, dt * 2.5); let z = Math.max(cz, cz * 1.62 / cam.aspect), up = 0; const s = fx.shake;
+  let cx = 0, cy = 0; let cz = 15.5, cw = 1.25; function playCam(dt) { const k = L.cam(); cx += ((k ? k[0] : cl(P.x + P.face * (W.tall ? 1.9 : 1.4), ...World.camX)) - cx) * Math.min(1, dt * (k ? 2.2 : 3.5)); cy += ((k && k[3] !== undefined ? k[3] : World.camY(P.x, P.y) * (k ? .3 : 1)) - cy) * Math.min(1, dt * (Math.abs(P.vy) > 14 ? 9 : 3)); cz += ((k ? k[1] : 15.5) - cz) * Math.min(1, dt * 2.5); cw += ((k ? k[2] : 1.25) - cw) * Math.min(1, dt * 2.5); let z = Math.max(cz, cz * 1.62 / cam.aspect), up = 0; const s = fx.shake;
     // แนวตั้ง: มุมกล้องกว้างขึ้นแทนการถอยไกล และเลื่อนพื้นลงล่าง ให้เห็นท้องฟ้าแทนดิน; cw = ความกว้างของภาพเทียบกับแนวนอน
     if (W.tall) { const half = cz * .268 * cw / cam.aspect; z = half / Math.tan(TALL * Math.PI / 360); up = Math.max(0, half - 5); }
     cam.position.set(cx + (Math.random() - .5) * s, cy + 4.1 + up + (Math.random() - .5) * s, z); cam.lookAt(cx, cy + 1.95 + up, 0); setSun(cx, cy); }

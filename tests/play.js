@@ -245,6 +245,10 @@ const suites = {
       return o;
     });
   },
+  // ดาวทุกดวงของทุกด่านต้องไม่จมหรือซ้อนกับแท่นและเนิน (ผู้ใช้เคยเจอดาวแอบที่ปลายขั้นบันได)
+  async starsClear(p) {
+    return p.evaluate(() => { const o = {}; for (const [lv, w] of Object.entries(Save.worlds)) { const bad = w.stars.filter(([x, y]) => w.pads.some(q => { const m = q.mv ? q.mv[1] : 0, r = q[2] * (q[5] === 'step' ? 1.34 : 1.12) + .25, up = q.ly ? q.ly[1] : 0; return Math.abs(x - q[0]) < r + m && y > q[1] - up - .95 && y < q[1] + up + .3; }) || w.grounds.some(([a, b, h, low = -99]) => x > a - .4 && x < b + .4 && y < h + .4 && y > low - .3)); o['lv' + lv] = !bad.length; if (bad.length) console.error('ดาวซ้อนแท่น ด่าน', lv, JSON.stringify(bad)); } return o; });
+  },
   // ดาว: จำข้ามรอบ บอกเปอร์เซ็นต์ และกลับมาเก็บเฉพาะช่วงที่ขาดได้จนครบ 100%
   async stars(p) {
     const o = {}, seed = (n, medal = 'silver') => p.evaluate(([n, medal]) => localStorage.setItem('linlin-progress', JSON.stringify({ v: 1, passed: [1], medal: { 1: medal }, ...(n === null ? {} : { stars: { 1: World1.stars.map((s, i) => n.includes(i) ? 0 : 1).join('') } }) })), [n, medal]);
