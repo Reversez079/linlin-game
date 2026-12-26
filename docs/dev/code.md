@@ -26,7 +26,7 @@
 | js/bot.js, js/bot2.js, js/bot3.js, js/bot4.js | บอตเล่นทั้งด่านผ่านปุ่ม เขียนเป็น generator: `Bot.x()` เดินรวดเดียวในชุดทดสอบ, `Bot.gen.x()` เล่นให้ดูทีละเฟรมในโหมดทดสอบ; `node tests/play.js fullRun` เลือกรันเฉพาะชุดได้ |
 | js/dev.js, tests/dev.js | โหมดทดสอบสำหรับผู้พัฒนา (ดูหัวข้อด้านล่าง) และชุดทดสอบ `devLock devSpots1-4 devSelf1 devSelf2 devSelf3 devSelf3b devSelf4 devSelf4b devPanelPc phoneDev uprightDev devTools devAuto1-3 realtimeDev phoneChat uprightChat` |
 | tests/level3.js | ชุดทดสอบด่าน 3 (`full3 levels3 floors3 foes3 swim3 wrong3 boss3 stars3 extras3 desktop3 phone3 upright3`); play.js ทยอยรันพร้อมกันไม่เกินจำนวนคอร์+1 หน้า |
-| tests/level4.js | ชุดทดสอบด่าน 4 (`full4 levels4 floors4 foes4 rooms4 wrong4 boss4 stars4 extras4 desktop4 phone4 upright4`) |
+| tests/level4.js | ชุดทดสอบด่าน 4 (`full4 levels4 floors4 foes4 rooms4 wrong4 boss4 puzzle4 help4 stars4 extras4 desktop4 phone4 upright4`) |
 | tests/level2.js | ชุดทดสอบด่าน 2 (`full2 levels2 floors2 foes2 wrong2 boss2 stars2 extras2 desktop2 phone2 upright2`); `starsClear` ใน play.js ตรวจว่าดาวของทุกด่านไม่ซ้อนแท่น |
 
 ผนังข้างเนินตรวจทุกเฟรมด้วย `cliff()` ใน app.js (เคยมีบัคเกยมุมแล้วทะลุตกแมพ; ชุดทดสอบ `corners`) และหักหัวใจเฉพาะตกในน้ำจริง (`World1.gaps`)

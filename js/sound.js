@@ -83,7 +83,7 @@ const Sound = (() => {
     press: (b, t) => { b.tone(t, { f: 210, to: 90, d: .08, v: .34, w: 'triangle' }); b.noise(t, { f: 2200, d: .03, v: .2 }); },
     stamp: (b, t) => { b.tone(t, { f: 130, to: 55, d: .16, v: .5 }); b.noise(t, { f: 900, to: 300, d: .1, v: .34 }); },
     crumple: (b, t) => [0, .05, .11, .16, .24].forEach((d, i) => b.noise(t, { f: 2600 - i * 260, d: .05, v: .18, q: 2, dt: d })),
-    turn1: (b, t) => b.run(t, ['C5'], 0, .3, .7), turn2: (b, t) => b.run(t, ['E5'], 0, .3, .7), turn3: (b, t) => b.run(t, ['G5'], 0, .3, .7),
+    ...Object.fromEntries(['C5', 'D5', 'E5', 'G5', 'A5', 'C6'].map((n, i) => ['turn' + (i + 1), (b, t) => b.run(t, [n], 0, .3, .7)])),
     right: (b, t) => b.run(t, ['G5', 'C6', 'E6', 'G6'], .09, .19, .6),
     wrong: (b, t) => { b.tone(t, { f: hz('E4'), d: .26, v: .2, w: 'triangle' }); b.tone(t, { f: hz('C4'), d: .42, v: .2, w: 'triangle', dt: .2 }); },
     spread: (b, t) => { b.tone(t, { f: 210, to: 420, d: .8, v: .13, w: 'triangle', a: .2, vib: 7 }); b.noise(t, { f: 400, to: 1100, d: .8, v: .12, a: .3 }); },
