@@ -13,7 +13,7 @@ module.exports = ({ ready, url }) => {
         Bot.run(2); };
       window.talkOut = () => { for (let i = 0; i < 6 && Bot.run(40, () => ui.talking); i++) Bot.read(); };
       // เข้าลานบอสจนบอสเริ่มโจมตี
-      window.arena = go => { if (L.boss.phase === 'wait') eval(go); if (LEVEL === 5) Bot.run(300, () => ui.talking || L.boss.phase === 'dodge'); // ฉากเปิดตัว
+      window.arena = go => { if (L.boss.phase === 'wait') eval(go); Bot.run(420, () => ui.talking || L.boss.phase === 'dodge'); // ฉากเปิดตัว
         talkOut(); Bot.run(200, () => L.boss.phase === 'dodge'); }; }, s); };
   const seen = lv => async p => { const o = {}; let first = true;
     for (const [w, h] of [[1920, 940], [1366, 640], [1024, 768], [844, 390], [390, 844]]) { await p.setViewportSize({ width: w, height: h });

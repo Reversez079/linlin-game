@@ -47,7 +47,7 @@ module.exports = ({ ready, settle, endTop }) => {
         for (const k of Bot3.order) { Bot3.parts[k](); r[k] = true; } const twice = Object.keys(heard).filter(k => heard[k] > 1); r.noRepeat = !twice.length;
         if (twice.length) console.error('พูดซ้ำ', twice.join()); const g = Save.progress();
         console.log(`ด่าน 3 บอตใช้ ${Math.round(Bot.t)} วิ เสียหัวใจ ${Bot.lost.hit}+${Bot.lost.boss || 0} ถูก ${demo.L.score.join('')}`);
-        r.short = Bot.t < 175; r.fair = Bot.lost.hit < 8;
+        r.short = Bot.t < 200; r.fair = Bot.lost.hit < 8;
         r.score = demo.L.score.join('') === '01111'; r.medal = g.medal[3] === 'silver' && g.passed.includes(3);
         r.kept = g.medal[1] === 'gold' && g.medal[2] === 'gold'; r.saveGone = !localStorage.getItem('linlin-level3');
         const miss = Object.keys(Sound.log).filter(n => !Sound.FX[n]); r.sounds = !miss.length; if (miss.length) console.error(miss.join()); return r; }));
@@ -211,7 +211,7 @@ module.exports = ({ ready, settle, endTop }) => {
           run(400, i => { const f = L.wave.rally.b.fly; if (f && f.t < .7) return; Bot.steer(L.wave.rally.b.g.position.x, .8); if (i % 12 === 0) press.add('a');
             return L.wave.rally.st === 'out'; }); keys.clear(); } }
         Bot.read(); run(5); return n; };
-      o.rally = volleys(1) === 2 && volleys(2) === 3; b.phase = 'dodge'; b.round = 1;
+      o.rally = volleys(1) === 2 && volleys(2) === 3; L.stage.stop(); b.phase = 'dodge'; b.round = 1;
       quiet(1); W.heals.forEach(h => { h.visible = false; }); set(M, 0); P.hp = 1; L.fire('hook'); run(300, () => L.down > 0); run(140);
       o.retry = P.hp === 5 && Math.abs(P.x - World3.cps[4][0]) < 1 && b.phase === 'wait' && b.round === 1; return o; }); },
     // ดาว 50 ดวงเก็บถึงทุกดวง ไม่ซ้อนแท่น และโหมดเก็บดาวที่เหลือไปถูกช่วง

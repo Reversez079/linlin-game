@@ -219,8 +219,14 @@ module.exports = ({ ready, settle, endTop }) => {
         run(200, () => { if (g.x - P.x < 2.7) press.add('a'); return !!g.back; });
         // สวนแล้วกำปั้นลอยกลับไปหาราชา ยังอยู่ในฉากจนกระแทก พลังลดตอนกระแทก
         const gx = g.h.position.x; run(16); o.flies = !!g.g.parent && g.h.position.x > gx + 1 && g.f.hp === g0;
-        if (!o.flies) console.error('กำปั้นทอง', !!g.g.parent, g.h.position.x - gx, g.f.hp - g0, g.back); run(40);
-        o.counter = !!g.back && P.hp === 5 && g.f.hp < g0 && !g.g.parent;
+        if (!o.flies) console.error('กำปั้นทอง', !!g.g.parent, g.h.position.x - gx, g.f.hp - g0, g.back); run(24); o.gold2 = !!g.home && !!g.g.parent; run(70);
+        o.counter = !!g.home && P.hp === 5 && g.f.hp < g0 && !g.g.parent;
+        // หมัดทองต้องออกให้เห็นเสมอ (ครั้งที่ 2) แม้ตีหมัดม่วงแตกตั้งแต่ครั้งแรก และหลบแล้วลอยกลับไปหาราชา ไม่หลุดจอแล้วหาย
+        b.shots.forEach(q => demo.scene.remove(q.g)); b.shots.length = 0; quiet(0); L.fight(); let near = 0, q2 = null;
+        run(2400, () => { P.hp = 5; P.inv = .2; const q = L.stuck(); if (q) { P.x = q.x - 1.4; P.face = 1; q.f.hp = Math.min(q.f.hp, .5); press.add('a'); }
+          return !!(q2 = b.shots.find(q => q.kind === 'gold')); }); o.always = !!q2;
+        run(400, () => { P.hp = 5; P.inv = .5; keys.clear(); if (q2.home) near = Math.max(near, q2.h.position.x); return !q2.g.parent; });
+        o.returns = near > b.x - 4 && q2.f.hp === 4;
         Bot5.parts.fists(); o.r1 = b.round === 1; quiet(1); L.fight(); run(150); o.rides = P.swim && P.y > K + 1.5; const hp0 = b.hp;
         run(200, () => { P.inv = 9; keys.add('a'); if (P.y < K + 5.4) keys.add('j'); else keys.delete('j'); }); keys.clear();
         o.veil = b.hp === hp0 || L.kingOpen();

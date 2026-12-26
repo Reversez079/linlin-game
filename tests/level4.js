@@ -51,7 +51,7 @@ module.exports = ({ ready, settle, endTop }) => {
         if (twice.length) console.error('พูดซ้ำ', twice.join());
         const g = Save.progress();
         console.log(`ด่าน 4 บอตใช้ ${Math.round(Bot.t)} วิ เสียหัวใจ ${Bot.lost.hit}+${Bot.lost.boss || 0} ถูก ${demo.L.score.join('')}`);
-        r.short = Bot.t < 190; r.fair = (Bot.lost.boss || 0) < 8;
+        r.short = Bot.t < 215; r.fair = (Bot.lost.boss || 0) < 8;
         r.score = demo.L.score.join('') === '011111'; r.medal = g.medal[4] === 'silver' && g.passed.includes(4);
         r.kept = [1, 2, 3].every(i => g.medal[i] === 'gold'); r.saveGone = !localStorage.getItem('linlin-level4');
         const miss = Object.keys(Sound.log).filter(n => !Sound.FX[n]); r.sounds = !miss.length; if (miss.length) console.error(miss.join()); return r; }));
@@ -202,10 +202,10 @@ module.exports = ({ ready, settle, endTop }) => {
         if (r === 2) { const m = R.m.find(m => m.kind === 4 && m.free), up = L.mates(m).find(q => q !== m), a = [m.a, up.a]; set(m.x - .8); press.add('a');
           run(45);
           o.twins = m.a === -a[0] && up.a === -a[1]; set(m.x - .8); press.add('a'); run(45); o.turnBack = m.a === a[0] && up.a === a[1]; }
-        Bot4.turn(); run(10); return dark && lit ? n : -1; };
+        Bot4.turn(); run(10); run(400, () => !L.stage.on || L.stage.id === 'win'); return dark && lit ? n : -1; };
       o.smallHeart = W.heals.every(h => h.scale.x < .6);
       o.turns = turns(0) === 2 && b.round === 1 && L.score[3] === 1 && turns(1) === 2 && turns(2) === 3 && b.phase !== 'dodge';
-      Object.assign(b, { phase: 'dodge', round: 1 }); quiet(1); W.heals.forEach(h => { h.visible = false; }); set(M); P.hp = 1; L.fire('shard');
+      L.stage.stop(); Object.assign(b, { phase: 'dodge', round: 1 }); quiet(1); W.heals.forEach(h => { h.visible = false; }); set(M); P.hp = 1; L.fire('shard');
       run(300, () => L.down > 0); run(140); o.retry = P.hp === 5 && Math.abs(P.x - World4.cps[5][0]) < 1 && b.phase === 'wait' && b.round === 1;
       return o; }); },
     // ปริศนาแสง: ไล่ครบ 16 แบบของทุกรอบ ผ่านได้จริง คำตอบเดียว เดายาก แสงไม่วนไม่จบและไม่ย้อนชนตัวมังกร จำคำตอบรอบก่อนมาใช้ไม่ได้
@@ -226,7 +226,9 @@ module.exports = ({ ready, settle, endTop }) => {
     // ตัวช่วย: พลาด 1 รอยแสง, 2 ชี้บานแรกที่ผิด, 3 แสงสดและมังกรหยุดยิง, 4+ ล็อกบานที่ถูก; ฟาดมั่วก็จบได้ และตัวช่วยอยู่ต่อหลังหัวใจหมด
     async help4(p) { await load(p, { cp: 5, q: 3 });
       return p.evaluate(() => { const { L, P, ui, press } = demo, { run } = Bot, H = L.help, R = L.route, b = L.boss, o = {}; calm(); Bot4.parts.toBoss();
-        const begin = r => { R.on = false; b.round = r; H.r = -1; Object.assign(b, { phase: 'dodge', plan: [], next: null, t: 0 }); run(300, () => ui.talking); Bot.read();
+        const begin = r => { run(400, () => !L.stage.on || L.stage.id === 'win'); L.stage.stop(); R.on = false; b.round = r; H.r = -1;
+          Object.assign(b, { phase: 'dodge', plan: [], next: null, t: 0 });
+          run(300, () => ui.talking); Bot.read();
           run(40); Bot4.pick();
             run(300, () => R.on); run(20); },
           shoot = () => { Bot4.fire(); run(300, () => !R.on || !R.fire || ui.talking); },

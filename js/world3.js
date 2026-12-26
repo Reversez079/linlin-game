@@ -346,7 +346,7 @@ const World3 = (() => {
     sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 5; scene.add(sun, sun.target);
     // ใต้น้ำแสงเป็นสีฟ้านุ่ม; เพดานถ้ำไม่บังแสง เพราะดวงอาทิตย์อยู่ค่อนมาด้านหน้า
     const dry = new T.Color('#fff3e0'), wet = new T.Color('#bfe4ff');
-    return (x, y = 0) => { const k = Math.max(0, Math.min(1, -y / 9)); sun.color.copy(dry).lerp(wet, k); sun.intensity = 2.3 - k * .5;
+    return (x, y = 0) => { const k = Math.max(0, Math.min(1, -y / 9)); sun.color.copy(dry).lerp(wet, k); sun.intensity = (2.3 - k * .5) * (World3.dark || 1);
       sun.position.set(x - 7 + k * 4, y + 15 - k * 8, 12 + k * 6); sun.target.position.set(x, y, -2); };
   }
   return { AT, DEEP, CEIL, POP, RAFT, RX, FLOOR, TX, TOWER, HOOKS, URCHINS, base, camY, zoneAt, path, way, swimAt, fit, drop: 3.4, minX: -6, maxX: 160.6,

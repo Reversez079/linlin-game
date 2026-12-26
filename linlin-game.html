@@ -175,7 +175,11 @@ kbd{font:inherit;display:inline-block;min-width:1.9em;text-align:center;backgrou
 #epic::before{top:0;transform:translateY(-101%)}#epic::after{bottom:0;transform:translateY(101%)}#epic.bars::before,#epic.bars::after{transform:none}
 #epic b{position:absolute;left:50%;bottom:19%;transform:translate(-50%,40%) scale(.7);opacity:0;transition:opacity .2s,transform .28s cubic-bezier(.2,1.6,.4,1);
 white-space:nowrap;font:500 calc(30px*var(--k)) Mitr,sans-serif;color:#fff;background:#e8337a;border:4px solid #fff;border-radius:99px;padding:.1em 1em}
-#epic.bars b{bottom:11%}#epic.name b{opacity:1;transform:translate(-50%,0)}.touch #epic b{font-size:22px;bottom:auto;top:20%}
+#epic.bars b{bottom:8.5%}#epic.name b{opacity:1;transform:translate(-50%,0)}.touch #epic b{font-size:22px;bottom:auto;top:20%}
+#epic p{position:absolute;left:4%;top:11%;margin:0;color:#fff;transform:translateX(-120%);opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,1.3,.4,1)}
+#epic.card p{transform:none;opacity:1}#epic p *{display:block;width:max-content;font-style:normal;text-decoration:none;line-height:1.25}
+#epic p i{font:500 clamp(13px,1.9vw,22px) Mitr,sans-serif;background:var(--c);padding:.1em .8em;border-radius:.5em;transform:rotate(-2deg)}
+#epic p u{font:600 clamp(26px,5vw,58px) Mitr,sans-serif;-webkit-text-stroke:.2em var(--c);paint-order:stroke fill}
 .ui{transition:opacity .25s}.epic #left,.epic #right,.epic #boss,.epic #low,.epic #banner,.epic #toast,.epic #prompt{opacity:0}.said #hint{opacity:0}
 #slow{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:0;transition:opacity .15s;background:radial-gradient(transparent 45%,#1f7fe0aa)}
 #bar{position:fixed;left:0;right:0;bottom:12px;padding:0 12px}#who,#pose{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:9px}
@@ -395,7 +399,7 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 #opts button{padding:6px 17px;font-size:.88em;background:#f1eaff;box-shadow:0 3px 0 #cbbaf0}
 #opts button[aria-pressed=true]{background:#7a4fd0;box-shadow:0 3px 0 #4a2c8e}
 #turn svg{width:110px;height:110px;animation:turn 2s infinite}@keyframes turn{0%,25%{transform:none}60%,100%{transform:rotate(90deg)}}
-</style></head><body data-mode="play"><div id="stage"><canvas id="view"></canvas><div id="epic" aria-hidden="true"><b></b></div></div>
+</style></head><body data-mode="play"><div id="stage"><canvas id="view"></canvas><div id="epic" aria-hidden="true"><b></b><p><i></i><u></u></p></div></div>
 <div id="slow"></div>
 <div id="left" class="ui play"><div id="hp" role="img"></div><div id="goal" class="pill" hidden></div></div>
 <div id="banner" class="ui play" role="status" hidden></div>
@@ -525,6 +529,8 @@ const Content = {
   teacher: 'ชวนคิดกับคุณครู: หากพบอันตรายจากการใช้งานเทคโนโลยีสารสนเทศ จะมีวิธีการป้องกันอย่างไร',
 
   // ── บทพูด [ผู้พูด, ข้อความ] ข้อความละไม่เกิน 2 บรรทัด ──
+  // ป้ายชื่อตอนบอสเปิดตัว และชื่อท่าปิดรอบ
+  show: { nick: 'เจ้าแห่งใบประกาศ', name: 'ราชาดอกลำโพง', col: '#e8417f', fin: 'พายุกลีบดอก!' },
   say: {
     intro: [['ภูตแสง', 'สวัสดีลิ่นลิ่น! ราชาดอกลำโพงโดนคำสาป เลยส่งข้อความไม่เหมาะสมไปทั่วทุ่ง'], ['ภูตแสง', 'ไปช่วยกันเถอะ มาลองฝึกทีละปุ่มก่อนนะ']],
     // เริ่มที่ด่านอื่นแล้วเลือก "ฝึกปุ่มก่อน"
@@ -2388,6 +2394,8 @@ const Content2 = {
   ],
   teacher: 'ชวนคิดกับคุณครู: ถ้าเป็นน้องมาร์ช จะทำอย่างไร',
 
+  // ป้ายชื่อตอนบอสเปิดตัว และชื่อท่าปิดรอบ
+  show: { nick: 'เจ้าแม่พันหน้ากาก', name: 'มาดามคัสตาร์ด', col: '#c9367a', fin: 'เชอร์รี่ยักษ์ถล่ม!' },
   say: {
     intro: [['ภูตแสง', 'ถึงเมืองขนมหวานแล้ว! เอ๊ะ มีคนกำลังเดือดร้อนอยู่ตรงนั้น ไปคุยกันเถอะ']],
     mom: [['พิ้งค์มาร์ช', 'ช่วยด้วย! น้องมาร์ชลูกของฉันคุยแชทกับ "เพื่อนใหม่" ที่ไม่เคยเจอตัวจริง แล้วออกไปตามนัดที่ยอดเค้ก'],
@@ -2916,7 +2924,7 @@ const Content3 = {
   askHow: 'อ่านจดหมาย แล้วกด [J] เจาะฟองใบที่ใช่', open: 'เจาะฟอง', hitBack: 'ตีกลับ', back: 'ตีโต้', stamp: 'จดหมายปลอม',
   bossHow: 'เดินไปหาใบที่ใช่ แล้วกด [J] ตีกลับไปหาวาฬ',
   // วาฬตีจดหมายสวนกลับมา (รอบ 2 และ 3) และน้ำท่วมลาน
-  rally: { last: 'ตีโต้สำเร็จ!', n: 'ตีโต้', now: 'กด [J] ตีโต้', go: 'ตีกลับไปหาวาฬ!', come: 'วาฬตีกลับมาแล้ว เตรียมตีโต้!', wait: 'เดินไปหาจดหมาย แล้วตีโต้',
+  rally: { n: 'ตีโต้', now: 'กด [J] ตีโต้', go: 'ตีกลับไปหาวาฬ!', come: 'วาฬตีกลับมาแล้ว เตรียมตีโต้!', wait: 'เดินไปหาจดหมาย แล้วตีโต้',
     hint: 'จดหมายมาถึงวงกลมเมื่อไร กด [J] ตีโต้' },
   flood: { n: 'น้ำกำลังขึ้น!', text: 'ขึ้นไปยืนบนฟอง', hint: 'เดินไปใต้ลูกศร แล้วกด [Space] กระโดดขึ้นฟอง', stay: 'ยืนบนฟองไว้ รอน้ำลด',
     lift: 'น้ำพาขึ้นฟองให้แล้ว ครั้งหน้ารีบกระโดดขึ้นฟองเองนะ' },
@@ -2934,6 +2942,8 @@ const Content3 = {
   ],
   teacher: 'ชวนคิดกับคุณครู: ถ้ามีข้อความบอกว่าเราได้รางวัล จะตรวจดูอย่างไร',
 
+  // ป้ายชื่อตอนบอสเปิดตัว และชื่อท่าปิดรอบ
+  show: { nick: 'จอมส่งจดหมายหลอก', name: 'วาฬเบ็ดทอง', col: '#2f78d0', fin: 'ดาวตกกลางทะเล!' },
   say: {
     intro: [['ภูตแสง', 'ถึงทะเลสาบฟองสบู่แล้ว! เป็ดน้อยตรงนั้นหน้าเศร้าจัง ไปถามกันเถอะ']],
     pong: [['ปิงปอง', 'เราได้จดหมายบอกว่าถูกรางวัล เลยกดลิงก์แล้วใส่รหัสผ่านไป... รางวัลก็ไม่มี'],
@@ -3337,7 +3347,7 @@ const World3 = (() => {
     sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 5; scene.add(sun, sun.target);
     // ใต้น้ำแสงเป็นสีฟ้านุ่ม; เพดานถ้ำไม่บังแสง เพราะดวงอาทิตย์อยู่ค่อนมาด้านหน้า
     const dry = new T.Color('#fff3e0'), wet = new T.Color('#bfe4ff');
-    return (x, y = 0) => { const k = Math.max(0, Math.min(1, -y / 9)); sun.color.copy(dry).lerp(wet, k); sun.intensity = 2.3 - k * .5;
+    return (x, y = 0) => { const k = Math.max(0, Math.min(1, -y / 9)); sun.color.copy(dry).lerp(wet, k); sun.intensity = (2.3 - k * .5) * (World3.dark || 1);
       sun.position.set(x - 7 + k * 4, y + 15 - k * 8, 12 + k * 6); sun.target.position.set(x, y, -2); };
   }
   return { AT, DEEP, CEIL, POP, RAFT, RX, FLOOR, TX, TOWER, HOOKS, URCHINS, base, camY, zoneAt, path, way, swimAt, fit, drop: 3.4, minX: -6, maxX: 160.6,
@@ -3403,7 +3413,7 @@ const Content4 = {
     same: 'ตรงนี้เหมือนภาพเดิมแล้ว ลองเทียบจุดอื่น', ok: 'ภาพกลับเป็นเหมือนเดิมแล้ว!' },
   light: 'ได้แสงกลับมาแล้ว! กลับไปที่โถงผลึก',
   // ต่อทางแสง: กติกาของแต่ละรอบ และคำพูดของตัวช่วยเมื่อพลาดครั้งที่ 1, 2, 3, 4 ขึ้นไป
-  route: { blaze: 'แสงสายรุ้งเต็มถ้ำ!', n: 'ต่อทางแสง', go: 'ปล่อยแสง',
+  route: { n: 'ต่อทางแสง', go: 'ปล่อยแสง',
     text: ['หมุนกระจก แล้วปล่อยแสงใส่มงกุฎ', 'หินดำกันแสง หาทางอื่นไปมงกุฎ', 'กระจกสีเดียวกันหมุนพร้อมกัน'],
     fairy: 'ภูตแสง',
       aid: ['แสงหยุดตรงกากบาท ผิดจากบานไหนนะ?', 'ดูบานที่มีวงเหลือง แสงควรไปทางไหน?', 'ฉันส่องทางให้ ลองหมุนดูนะ', 'บานสีเขียวถูกแล้ว เหลือบานอื่น!'],
@@ -3411,6 +3421,8 @@ const Content4 = {
 
   teacher: 'ชวนคิดกับคุณครู: ถ้าเพื่อนลืมออกจากระบบไว้ในเครื่องที่โรงเรียน เราควรทำอย่างไร',
 
+  // ป้ายชื่อตอนบอสเปิดตัว และชื่อท่าปิดรอบ
+  show: { nick: 'จอมก๊อปปี้แห่งถ้ำ', name: 'มังกรผลึกปลอม', col: '#178a66', fin: 'แสงสะท้อนพันสี!' },
   say: {
     intro: [['ภูตแสง', 'ถึงถ้ำผลึกสายรุ้งแล้ว! แต่แสงในถ้ำหายไปไหนหมดนะ']],
     pebble: [['กรวดน้อย', 'มังกรผลึกปลอมขโมยแสง 3 สีไป แล้วบอกทุกคนว่าเป็นของตัวเอง'],
@@ -4594,7 +4606,7 @@ const Ally = (() => {
    ขึ้นเฉพาะหลังตีสำเร็จ ตอนที่เด็กไม่ต้องหลบหรืออ่าน; แสงทั้งชุดคือแผ่นเดียว (วาด 1 ครั้ง) ส่วนดาว กลีบดอก ลูกอม ใช้ถังอนุภาคเดิมของ vfx.js
    ทุกชิ้นค่อย ๆ สว่างแล้วค่อย ๆ จาง ห้ามกะพริบ; เครื่องช้า (fx.low) ลดอนุภาคครึ่งหนึ่งและตัดแสงเรือง */
 function makeEpic(scene, fx) {
-  const T = THREE, el = document.getElementById('epic'), name = el.querySelector('b'), prep = []; let warm = 0;
+  const T = THREE, el = document.getElementById('epic'), name = el.querySelector('b'), tagEl = el.querySelector('p'), prep = []; let warm = 0;
   const vs = 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     hue = 'vec3 hue(float h){ return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.)*.75+.25; }',
     mk = (u, body, geo) => { const m = new T.Mesh(geo, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: vs,
@@ -4608,11 +4620,24 @@ void main(){ ${body} if(gl_FragColor.a<.004) discard;\n#include <colorspace_frag
      float b = pow(abs(cos(a*n*.5)),9.)*(.72+.28*cos(a*3.+1.)), f = smoothstep(0.,.1,k)*(1.-smoothstep(.5,1.,k));
      float q = b*(1.-smoothstep(e*.35,e,r)), o = g*exp(-r*r*mix(38.,110.,rb)); vec3 h = mix(c,hue(a/6.2832+.5),rb);
      gl_FragColor = vec4(mix(h,vec3(1.),clamp(exp(-r*r*mix(14.,90.,rb))*.9+o,0.,1.)), clamp(q*.8+o,0.,1.)*f);`, new T.PlaneGeometry(2, 2));
-  // หางแสงของสิ่งที่พุ่ง (ดาวตก) และลำแสงสายรุ้ง (e = 1 เข้มเท่ากันทั้งเส้น)
-  const tail = mk({ c: new T.Color(), a: 1, e: 0, rb: 0, s: 0 },
-    `float hd = sqrt(max(.0001,1.-pow(clamp((v.x-.88)/.12,0.,1.),2.)))*mix(1.,.35+.65*smoothstep(0.,.45,v.x),rb), y = abs(v.y*2.-1.)/hd, l = mix(pow(v.x,1.5),1.,e); vec3 h = mix(c,hue(floor(clamp((v.y-.5)/hd+.5,0.,.99)*6.)/6.),rb);
-     float w = .9+.1*sin(v.x*18.-s*22.); gl_FragColor = vec4(mix(h,vec3(1.),(1.-smoothstep(0.,mix(.7,.45,rb),y))*mix(.9,.75,rb)*w), (1.-smoothstep(.72,1.,y))*l*a*.92);`,
+  // หางแสงของสิ่งที่พุ่ง (ดาวตก) หัวมน จางไปทางท้าย
+  const tail = mk({ c: new T.Color(), a: 1, s: 0 },
+    `float hd = sqrt(max(.0001,1.-pow(clamp((v.x-.88)/.12,0.,1.),2.))), y = abs(v.y*2.-1.)/hd, w = .9+.1*sin(v.x*18.-s*22.);
+     gl_FragColor = vec4(mix(c,vec3(1.),(1.-smoothstep(0.,.7,y))*.9*w), (1.-smoothstep(.72,1.,y))*pow(v.x,1.5)*a*.92);`,
     new T.PlaneGeometry(1, 1).translate(-.5, 0, 0));
+  // ลำแสงเกลียวสายรุ้ง 6 สี (ผู้ใช้เลือกแบบนี้ รุ่น 7.5) แผ่นเดียว ไหลด้วย shader: h = หัวที่พุ่งไป q = ท้ายที่วิ่งตาม L = ยาวต่อกว้าง
+  const HUE = ['#ff5f8f', '#ff9d3c', '#ffd93b', '#5fe08a', '#4fc4ff', '#a98bff'].map(c => new T.Color(c));
+  const flow = new T.Mesh(new T.PlaneGeometry(1, 1).translate(.5, 0, 0),
+    new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: vs,
+    uniforms: { hs: { value: HUE }, t: { value: 0 }, h: { value: 0 }, q: { value: 0 }, L: { value: 4 } },
+    fragmentShader: `varying vec2 v; uniform vec3 hs[6]; uniform float t,h,q,L; void main(){
+      float x = v.x, y = (v.y*2.-1.)*1.5, e = .16+.84*smoothstep(0.,.2,x); float ch = clamp((x-(h-.07))/.07,0.,1.), ct = clamp(((q+.14*step(.001,q))-x)/.14,0.,1.);
+      e *= sqrt(max(0.,1.-ch*ch))*(1.-ct*ct); if (e < .01) discard; vec3 col = vec3(0.); float a = 0., X = x*L;
+      float best = -2.; for (int i = 0; i < 6; i++) { float p = float(i)*1.0472+X*1.55-t*8.5, z = cos(p), c = sin(p)*.66*e, d = abs(y-c)/(.36*e);
+        if (d < 1. && z > best) { best = z; float s = 1.-d*d; col = hs[i]*(.72+.28*z)*(.8+.2*s)+vec3(.34)*s*s*max(0.,z); a = max(a, smoothstep(1.,.86,d)); } }
+      float glow = .42*exp(-max(0.,abs(y)-.8*e)*4.5)*smoothstep(1.5,1.1,abs(y)); vec3 gc = mix(vec3(1.,.75,.95),vec3(1.),.4);
+      gl_FragColor = vec4(mix(gc,col,a), max(a,glow*(1.-a))); if (gl_FragColor.a < .004) discard;\n#include <colorspace_fragment>\n}` }));
+  flow.frustumCulled = false; flow.renderOrder = 3; scene.add(flow); let flowOn = false;
   const R = { t: 9, d: 1 }; let tailOn = false, tt = 0, slowT = 0, slowTo = 1, lookT = 0, look = null, clock = 0;
   const E = {
     rate: 1, hold: 0, name: '',
@@ -4624,24 +4649,294 @@ void main(){ ${body} if(gl_FragColor.a<.004) discard;\n#include <colorspace_frag
       rays.position.set(x, y, o.z === undefined ? -.9 : o.z); rays.scale.setScalar(w); },
     // เรียกทุกเฟรมที่ยังพุ่งอยู่: หัวอยู่ที่ x,y หันไปทาง a ยาว l กว้าง w
     tail(x, y, a, l, w, o = {}) { const u = tail.material.uniforms; tailOn = true; u.c.value.set(o.c || '#5fe4ff'); u.a.value = o.a === undefined ? 1 : o.a;
-      u.e.value = u.rb.value = o.rb ? 1 : 0; u.s.value = clock; tail.position.set(x, y, o.z === undefined ? -.2 : o.z); tail.rotation.z = a;
+      u.s.value = clock; tail.position.set(x, y, o.z === undefined ? -.2 : o.z); tail.rotation.z = a;
       tail.scale.set(l, w, 1); },
+    flow(x0, y0, x1, y1, w, h, q, z = .7) { const u = flow.material.uniforms, l = Math.hypot(x1 - x0, y1 - y0); flowOn = true; flow.position.set(x0, y0, z);
+      flow.rotation.z = Math.atan2(y1 - y0, x1 - x0); flow.scale.set(l, w * 1.5, 1); u.L.value = l / w * 2; u.t.value = clock; u.h.value = h; u.q.value = q; },
     slow(s, rate = .4) { slowT = s; slowTo = rate; },
     freeze(s) { E.hold = Math.max(E.hold, s); },
-    title(s, d = 1.6, bars) { E.name = name.textContent = s || ''; tt = d; el.classList.toggle('name', !!s); el.classList.toggle('bars', !!bars);
+    title(s, d = 1.6, bars) { E.name = s || ''; if (s) name.textContent = s; tt = d; el.classList.toggle('name', !!s); el.classList.toggle('bars', !!bars);
       document.body.classList.toggle('epic', !!bars); document.body.classList.toggle('said', !!s); },
+    // ป้ายชื่อบอสตอนเปิดตัว: { nick, name, col }; ไม่ส่ง = เก็บป้าย
+    card(c) { el.classList.toggle('card', !!c); if (!c) return; el.style.setProperty('--c', c.col); tagEl.children[0].textContent = c.nick;
+      tagEl.children[1].textContent = c.name; },
     look(x, y, zoom, d) { look = [x, y, zoom]; lookT = d; },
     cam(k) { if (lookT <= 0 || !look) return k; const b = k || [0, 15.5, 1.25]; return [look[0], b[1] * look[2], b[2], look[1]]; },
-    clear() { R.t = 9; slowT = lookT = E.hold = 0; if (tt > 0) { tt = 0; E.title('', 0); } },
+    clear() { R.t = 9; slowT = lookT = E.hold = 0; E.card(null); if (tt > 0) { tt = 0; E.title('', 0); } },
     tick(dt) { clock += dt; if (warm < 3 && ++warm) prep.forEach(m => { m.visible = warm < 3; });
       R.t += dt; const k = Math.min(1, R.t / R.d); rays.visible = k < 1 || warm < 3; rays.material.uniforms.k.value = k;
-      tail.visible = tailOn || warm < 3; tailOn = false; lookT -= dt; if (tt > 0 && (tt -= dt) <= 0) E.title('', 0); },
+      tail.visible = tailOn || warm < 3; tailOn = false; flow.visible = flowOn || warm < 3; flowOn = false; lookT -= dt;
+      if (tt > 0 && (tt -= dt) <= 0) E.title('', 0); },
     // เวลาจริงของจอ: เข้าและออกจากภาพช้าแบบนุ่ม ไม่เปลี่ยนในเฟรมเดียว
     frame(raw) { slowT -= raw; const to = slowT > 0 ? slowTo : 1; E.rate += (to - E.rate) * (1 - Math.exp(-raw * (to < 1 ? 22 : 7)));
       if (E.rate > .985) E.rate = 1; },
-    warm: () => [rays, tail, ...prep], get busy() { return tt > 0; }
+    warm: () => [rays, tail, flow, ...prep], get busy() { return tt > 0; }
   };
-  rays.scale.setScalar(.001); tail.scale.setScalar(.001); return E;
+  rays.scale.setScalar(.001); tail.scale.setScalar(.001); flow.scale.setScalar(.001); return E;
+}
+</script>
+<script>
+/* ฉากเปิดตัว ท่าปิดรอบ และฉากชนะของบอสด่าน 1-4 (รุ่น 7.6 ผู้ใช้เลือก "ชุดเต็ม"; ด่าน 5 มีของตัวเองใน level5.js)
+   ฉากหนึ่ง = { d: ยาวกี่วินาที, on: ของที่ใช้, go(): เริ่ม, f(q, dt): ทุกเฟรม q = เวลาในฉาก, skip: กดข้ามแล้วเร่งไปถึงวินาทีนี้, stay: จบแล้วภาพค้าง }
+   ใน f เรียก K(...) วางบอส และ H(...) วางลิ่นลิ่น; เข้าและออกจากฉากค่อย ๆ เลื่อนให้เอง ไม่กระโดด
+   ของทุกชิ้นสร้างและเตรียมวาดตั้งแต่เปิดด่าน ชิ้นที่ซ้ำกันวาดครั้งเดียว (InstancedMesh) รวมแล้วไม่เกิน 10 ครั้งต่อเฟรม ไม่เพิ่มไฟหรือเงา */
+function makeShow({ scene, P, L, fx, epic, boss, lv, BX, Y = 0, own = '', TX }) {
+  const { T, G, B } = Clay, S = Math.sin, C = Math.cos, PI = Math.PI, king = boss.m.root, snd = Sound.play,
+    cl = k => Math.max(0, Math.min(1, k)), ez = k => { k = cl(k); return k * k * (3 - 2 * k); }, lp = (a, b, k) => a + (b - a) * k,
+    pop = k => { k = cl(k); return k ? 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2 : 0; }; // เด้งเกินนิดหนึ่งแล้วเข้าที่
+  // ── ของใช้ร่วม ──
+  const basic = (c, o = 1) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, fog: false, side: T.DoubleSide }),
+    keep = o => { o.traverse(m => { m.castShadow = m.receiveShadow = false; m.frustumCulled = false; }); o.scale.setScalar(.001); scene.add(o); epic.prep(o);
+      return o; },
+    solid = (geo, mat) => new T.Mesh(geo, mat), O = new T.Object3D();
+  O.rotation.order = 'YXZ';
+  const many = (geo, mat, n, cols) => { const m = new T.InstancedMesh(geo, mat, n); if (cols) for (let i = 0; i < n; i++) {
+      m.setColorAt(i, new T.Color(cols[i % cols.length])); }
+    m.put = (i, x, y, z, s = 1, rx = 0, ry = 0, rz = 0, sy = s, sz = s) => { O.position.set(x, y, z); O.rotation.set(rx, ry, rz); O.scale.set(s, sy, sz);
+      O.updateMatrix(); m.setMatrixAt(i, O.matrix); m.instanceMatrix.needsUpdate = true; };
+    return m; },
+    baked = (f, cell = .03) => { const g = new T.Group(); f(g); return Herd.bake(g, cell); },
+    cast = (id, st) => { const m = Cast.make(id); m.tick(.4, st); m.root.children.forEach(c => { if (c !== m.body) c.visible = false; });
+      return Herd.bake(m.root, .06).map(p => { const q = keep(many(p.geo, p.mat, 4)); q.renderOrder = p.top ? 3 : 2; return q; }); },
+    glow = (s, c) => { const g = Clay.glow(scene, s, c, 0, 0, 0, 0); g.material.fog = false; g.s0 = s; return keep(g); },
+    lamp = (g, x, y, z, o, sy = 1) => { g.position.set(x, y, z); g.scale.set(g.s0, g.s0 * sy, 1); g.material.opacity = cl(o); g.visible = o > .01; };
+  // หรี่ฉาก: ลดไฟเดิมของด่าน และมีม่านสีเข้มหลังตัวละคร
+  const lights = [], veil = keep(solid(new T.PlaneGeometry(90, 60), basic('#0a0628', 0))); veil.renderOrder = 1; veil.position.set(BX - 7, Y + 4, -6.5);
+  scene.traverse(o => { if (o.isLight) lights.push([o, o.intensity]); });
+  const lit = (k, c, o = 0) => { lights.forEach(([l, i]) => { l.intensity = i * k; }); World.dark = k; if (c) veil.material.color.set(c);
+    veil.material.opacity = o; veil.visible = o > .01; veil.scale.setScalar(1); };
+  // ── ตัวเล่นฉาก ──
+  const base = { p: king.position.clone(), s: king.scale.clone() }, from = { p: new T.Vector3(), s: new T.Vector3(), r: new T.Vector3() },
+    v3 = new T.Vector3(), did = {}; let seg = null, q = 0, was = 0, then = null, hit = null, blend = 9, out = 9, fast = false, hold = false, x0 = 0, y0 = 0;
+  const snap = () => { from.p.copy(king.position); from.s.copy(king.scale); from.r.set(king.rotation.x, king.rotation.y, king.rotation.z); },
+    mix = (k, p, s, rx, ry, rz) => { king.position.lerpVectors(from.p, p, k); king.scale.lerpVectors(from.s, s, k);
+      king.rotation.set(lp(from.r.x, rx, k), lp(from.r.y, ry, k), lp(from.r.z, rz, k)); };
+  const p3 = new T.Vector3(), s3 = new T.Vector3();
+  // วางบอส: sq = แบนลง (ยืดออกข้าง)
+  const K = (x, y, z, s, st, ry = -.45, rz = 0, sq = 0, rx = 0) => { boss.st = st; king.visible = s > .02; p3.set(x, Y + y, z);
+    s3.set(s * (1 + sq * .35), s * (1 - sq * .4), s * (1 + sq * .35)); mix(ez(blend / .22), p3, s3, rx, ry, rz); };
+  const H = (x, y, st, k = 0, z = 0, rz = 0) => { if (hold || !L.act) return; const g = ez(q / .25); P.x = x; P.y = lp(y0, Y, g) + y * (y0 > Y ? g : 1);
+    Object.assign(L.act, { st, k, z, rz }); };
+  const at = (t, f) => { if (q >= t && !did[t]) { did[t] = 1; f(); } }, bang = () => { if (hit) { const f = hit; hit = null; f(); } };
+  const hide = s => s.on.forEach(o => { o.visible = false; });
+  function play(id, f, onHit) { if (seg) hide(seg); snap(); seg = A[id]; blend = king.visible ? 0 : 9; out = 9; q = was = 0; fast = hold = false; then = f;
+    hit = onHit;
+    x0 = P.x; y0 = P.y; for (const k in did) delete did[k]; if (id === 'intro') E.seen = true;
+    seg.on.forEach(o => { o.visible = true; }); L.act = { st: 'idle' }; epic.title(id === 'fin' ? TX.fin : '', seg.d + .1, true);
+    const [x, y, z] = seg.cam; epic.look(x, Y + y, z, seg.d + .3); seg.go && seg.go(); seg.f(0, 0); }
+  function done() { const s = seg, f = then; bang(); L.act = null; epic.title('', 0); epic.card(null); epic.look(0, 0, 1, 0); lit(1); hold = !!s.stay;
+    if (!hold) { hide(s); seg = null; snap(); out = 0; king.rotation.x = 0; } if (f) f(); }
+  const E = { seen: false,
+    get on() { return !!seg && !hold; }, get id() { return Object.keys(A).find(k => A[k] === seg) || ''; }, get q() { return q; }, play,
+    // บอสยังไม่ปรากฏตัวจนกว่าจะเล่นฉากเปิดตัว
+    get hidden() { return !E.seen && boss.phase === 'wait' && !boss.round; },
+    stop() { if (seg) hide(seg); if (seg || out < 9) { king.position.copy(base.p); king.scale.copy(base.s); king.rotation.x = 0; }
+      if (seg && !hold) { L.act = null; epic.title('', 0); epic.card(null); epic.look(0, 0, 1, 0); lit(1); } seg = null; hold = false; out = 9; },
+    // เรียกหลังด่านวางบอสของเฟรมนี้แล้ว; own = แกนที่ด่านคุมเอง (p ตำแหน่ง s ขนาดแนวตั้ง)
+    step(dt, busy) {
+      if (seg) { if (busy && !hold) return; blend += dt;
+        if (seg.skip && !fast && q > .8 && q < seg.skip && L.act && L.act.any) fast = true;
+        was = q; q += dt * (fast && q < seg.skip ? 5 : 1); const s = seg; s.f(q, dt); if (seg === s && !hold && q >= s.d) done(); return; }
+      if (out < .4) { out += dt; const k = ez(out / .4); v3.copy(king.position); if (own.includes('p')) p3.copy(v3); else p3.set(v3.x, base.p.y, base.p.z);
+        s3.copy(base.s); if (own.includes('s')) s3.y = king.scale.y; mix(k, p3, s3, 0, king.rotation.y, king.rotation.z); } } };
+  const every = (n, f) => { if (Math.floor(q * n) !== Math.floor(was * n)) f(); },
+    spray = (kind, n, x, y, v, cols, size, a0, a1, o) => fx.spray(kind, n, { x: BX + x, y: Y + y, z: 1, g: 3, drag: 1, size, life: 1.6, ...o }, v, cols, a0,
+      a1),
+    rays = (x, y, w, o) => epic.rays(BX + x, Y + y, w, { d: .8, z: -2.5, glow: 0, ...o }), card = t => at(t, () => epic.card(TX)),
+    uncard = t => at(t, () => epic.card(null));
+  const A = {};
+
+  // ── ด่าน 1: ดอกตูมยักษ์ผุดจากดิน / พายุกลีบดอก / ทุ่งดอกไม้บาน ──
+  if (lv === 1) {
+    const PET = ['#ff8ab8', '#ffd23f', '#ffffff', '#ffb0d0'], bud = new T.Group(), leaf = baked(g => { for (let i = 0; i < 8; i++) { const a = i * .785;
+        B(g, .75, '#4fb556', C(a) * 1.15, .8, S(a) * 1.15, 1.1, .8, 1.1); } })[0], pet = baked(g => B(g, 1.25, '#ffffff', .2, 2.2, 0, .75, 1.75, .75))[0],
+      petals = many(pet.geo, pet.mat, 7, ['#ff7fae', '#ff9cc2']), dirt = ['#c9813f', '#e0a060'];
+    bud.add(solid(leaf.geo, leaf.mat), petals); keep(bud);
+    const rings = [0, 1, 2].map(() => keep(solid(new T.TorusGeometry(1, .07, 8, 40), basic('#ffffff', 0))));
+    A.intro = { d: 3.6, skip: 3, cam: [BX - 6, 0, .95], on: [veil, bud, ...rings], go() { snd('slam'); },
+      f(q) { const u = ez(q), o = ez((q - 1.25) / .45), d = ez(q / .3) * (1 - ez((q - 1.2) / .3)), w = ez((q - 1) / .2), s = 1 - ez((q - 1.5) / .5);
+        lit(1 - .35 * d, '#5a4a9e', .32 * d); bud.visible = s > .02; bud.rotation.z = .05 * S(q * 9) * (1 - o);
+        bud.position.set(BX - 5 + (q < 1.25 ? S(q * 55) * .06 : 0), -6 + 5.7 * u, -1.2);
+        bud.scale.set(1 + .12 * w, Math.max(.001, s) * (1 - .1 * w), 1 + .12 * w);
+        for (let i = 0; i < 7; i++) { const a = i * .9; petals.put(i, C(a) * .35, .3, S(a) * .35, 1, 0, -a, .1 - 1.6 * o); }
+        if (q < 1) every(10, () => { fx.spray('dot', 3, { x: BX - 5, y: .2, z: 1, g: 6, drag: 1, size: .3, life: .9 }, [1.5, 5], dirt, .2, 2.94); });
+        at(.5, () => snd('thud')); at(1.25, () => { snd('spread'); rays(-4.4, 3, 26, { c: '#ffd0e4', d: 1.6, z: -4 });
+          spray('petal', 60, -5, 2, [6, 14], PET, .3); }); at(1.8, () => { snd('horn'); snd('laugh'); }); card(1.6); uncard(3);
+        const m = ez((q - 3) / .5); K(lp(BX - 4.4, BX, m), S(m * PI) * 1.6, lp(-1.6, 0, m), lp(1.45, 1, m) * pop((q - 1.25) / .45),
+          q > 1.7 && q < 2.9 ? 'attack' : 'idle', lp(-.2, -.45, m)); at(3.5, () => { fx.slam(BX, 0); snd('thud'); });
+        rings.forEach((r, i) => { const k = cl((q - 1.8 - i * .2) / .8), z = .4 + k * 4.2; r.visible = k > 0 && k < 1;
+          r.position.set(BX - 6.8 - k * 3, 2.6, .4);
+          r.rotation.y = -.5; r.scale.set(z, z, z); r.material.opacity = .75 * (1 - k); });
+        H(x0, 0, q > .2 && q < 2.9 ? 'hurt' : 'idle'); } };
+    const N = 76, storm = keep(many(new T.SphereGeometry(.2, 10, 7), Clay.mat('#ffffff'), N, ['#ff8ab8', '#ffd23f', '#ffffff', '#ff5f9e', '#ffb0d0']));
+    for (let i = 0; i < N; i++) { const k = i / N, a = k * PI * 9, r = 1.4 + k * 2.3;
+      storm.put(i, C(a) * r, .3 + k * 4.2 + S(i * 7) * .25, S(a) * r * .7, 1.2, i, a, i * 2, .7,
+      .35); }
+    A.fin = { d: 1.9, cam: [BX - 4.5, .3, .86], on: [storm], go() { snd('roll'); snd('wind'); },
+      f(q) { const u = ez(q / .35), v = ez((q - 1.2) / .4), a = q * 11, on = q > .25 && q < 1.25, j = ez((q - 1.25) / .45); storm.visible = v < .98;
+        storm.position.set(BX - .6, 0, -.2); storm.rotation.y = -q * 8; storm.scale.setScalar(Math.max(.01, u * (1 + v * .8) * (1 - v * .6)));
+        if (q <= .25) H(lp(x0, BX - 3.2, q / .25), 1.1 * q / .25, 'dodge'); else if (on) { const y = 1.1 + S(q * 3) * 1.2;
+          H(BX - .6 + C(PI + a) * 2.6, y, 'dodge', .5,
+          S(PI + a) * 1.6); fx.spray('star', 1, { x: P.x, y: P.y + .5, z: L.act.z, g: 0, drag: 2, size: .2, life: .5 }, [0, 1], ['#ffd23f', '#ffffff']); }
+        else H(lp(BX - 3, BX - 6, j), 1.6 * (1 - j * j) + S(j * PI) * .8, j < 1 ? 'fall' : 'win'); at(.7, () => snd('swing'));
+        at(1.2,
+          () => { bang(); epic.freeze(.08); snd('king'); snd('spread'); rays(-.6, 2, 18, { c: '#ffd0e4' }); spray('petal', 50, -.6, 2, [6, 13], PET, .3); });
+        K(BX - .4 * u + v * .9, S(v * PI) * .8, 0, 1.05, 'hurt', -.45 + (on ? S(q * 20) * .5 : 0), -.22 * u * (1 - ez((q - 1.6) / .3))); } };
+    const beds = [];
+    ['#ff8ec0', '#ffd45c'].forEach((c, j) => baked(g => { Clay.cap(g, .05, .5, '#58b84a', 0, .3, 0);
+      for (let i = 0; i < 6; i++) B(g, .17, c, C(i * 1.047) * .22, .72 + S(i * 1.047) * .22, 0, 1, 1, .5);
+      B(g, .15, j ? '#ff9a3c' : '#ffe27a', 0, .72, .08); }).forEach(p => beds.push([keep(many(p.geo, p.mat, 13)), j])));
+    A.win = { d: 2.4, stay: true, cam: [BX - 6, 0, .95], on: beds.map(b => b[0]),
+      go() { rays(-6, 9, 40, { c: '#fff3bd', n: 14, d: 3, z: -9 }); fx.fall(BX - 6, 7, 18, 50, .9, PET, ['petal']); },
+      f(q) { beds.forEach(([m, j]) => { m.scale.setScalar(1); for (let i = 0; i < 13; i++) { const n = i * 2 + j, x = BX - 15 + n * .72, k = .9 + n % 4 * .22;
+            m.put(i, x, 0, n % 3 === 1 && n < 19 ? 1.6 : -1.3 - n % 2 * .9, Math.max(.001, k * pop((q - .15 - Math.abs(x - BX + 5) * .12) / .4)), 0, 0,
+              S(q * 2 + x) * .05); } });
+        K(BX - 2.2, Math.abs(S(q * 5)) * .12 * (hold ? .4 : 1), -.6, 1.12, 'pure', -.15, S(q * 5) * .04); H(lp(x0, BX - 6.2, ez(q / .3)), 0, 'win'); } };
+  }
+
+  // ── ด่าน 2: เวทีละคร / เชอร์รี่ยักษ์ถล่ม / โค้งคำนับ ──
+  if (lv === 2) {
+    const CANDY = ['#ff6fa8', '#ffd23f', '#7fe0d0', '#b79bf5', '#ff9a5a'], MX = BX - 5.8,
+      cloth = keep(many(new T.CylinderGeometry(.62, .72, 13, 14), Clay.mat('#ffffff', { rough: .6 }), 18, ['#e94a78', '#d8315f'])),
+      drape = f => { cloth.scale.setScalar(1);
+        for (let i = 0; i < 18; i++) { const n = i >> 1, d = i % 2 ? 1 : -1; cloth.put(i, MX + d * (f + n * 1.02), Y + 4.5,
+        -3.6 - n % 2 * .25); } },
+      cone = keep(solid(new T.ConeGeometry(3.4, 10, 40, 1, true), basic('#fff6cf', 0))), spot = keep(solid(new T.CircleGeometry(3.3, 40), basic('#fff6cf', 0))),
+      masks = cast('mask', 'idle'), pals = [...cast('mask', 'pure').map(m => [m, 'mask']), ...cast('jelly', 'pure').map(m => [m, 'jelly'])];
+    for (let i = 0; i < 18; i++) cloth.setColorAt(i, new T.Color((i >> 1) % 2 ? '#d8315f' : '#e94a78'));
+    cone.position.set(MX, Y + 5, -1.4); spot.position.set(MX, Y + .05, -.6); spot.rotation.x = -PI / 2;
+    A.intro = { d: 3.9, skip: 3.2, cam: [BX - 6.3, 0, .95], on: [veil, cloth, cone, spot, ...masks], go() { snd('wind'); },
+      f(q) { const c = ez(q / .6), o = ez((q - 1.6) / .55), z = ez((q - 3.2) / .6), d = c * (1 - o), sp = ez((q - .65) / .2) * (1 - ez((q - 1.4) / .2));
+        lit(1 - .55 * d, '#2a1650', .62 * d + .2 * o * (1 - z)); drape(lp(lp(12, .5, c), 6.2, o) + z * 9); cone.scale.setScalar(1); spot.scale.set(1, .4, 1);
+        cone.material.opacity = .26 * sp; spot.material.opacity = .6 * sp; cone.visible = spot.visible = sp > .01;
+        const mi = ez((q - .7) / .5), mo = ez((q - 2.9) / .5);
+        masks.forEach(m => { m.scale.setScalar(1); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + q * 2.2,
+            r = lp(1.8, 4.6, o); m.put(i, MX + C(a) * r, Y + 1.6 + (1 - mi) * 7 + mo * 9 + S(a) * .9, -1.4 + S(a) * 1.1, .75, 0, S(a) * .3); } });
+        at(.65, () => snd('click')); at(1.6, () => { snd('spread'); snd('laugh'); rays(-5.6, 3, 26, { c: '#ffd9ec', d: 1.6, z: -3.2 });
+          spray('dot', 55, -5.6, .8, [7, 15], CANDY, .22, .2, 2.94); }); card(1.95); uncard(3.2);
+        const m = ez((q - 3.2) / .55); K(lp(BX - 5.6, BX, m), S(m * PI) * 1.6, lp(-1.3, 0, m), lp(1.42, 1, m) * pop((q - 1.6) / .45),
+          q > 2 && q < 3.1 ? 'attack' : 'idle', lp(-.15, -.45, m)); at(3.72, () => { fx.slam(BX, Y); snd('thud'); });
+        H(x0, 0, q > 1.6 && q < 3.1 ? 'hurt' : 'idle'); } };
+    const ch = new T.Group(); B(ch, 1.25, Clay.mat('#e8264f', { rough: .2 }), 0, 0, 0); B(ch, .3, '#ffb3c4', -.45, .55, .95);
+    Clay.cap(ch, .07, 1.3, '#4f8f3a', .1, 1.6, 0, 0, 0, -.25); keep(ch);
+    A.fin = { d: 1.9, cam: [BX - 4.5, 1.15, .86], on: [ch], go() { snd('jump'); snd('charge'); },
+      f(q) { const T0 = .8, k = cl((q - .55) / (T0 - .55)), b = cl((q - T0) / .6), cy = q < T0 ? lp(4.5, 2.3, k * k) : lp(2.3, .8, b * b) + S(b * PI) * 2.4;
+        ch.position.set(BX - .5 - b * 3.4, Y + cy, .2 + b * .8); ch.rotation.z = b * 4;
+        ch.scale.setScalar(Math.max(.01, .95 * pop(q / .45) * (1 - ez((q - 1.45) / .35)))); ch.visible = q < 1.8;
+        if (q < .55) { const j = ez(q / .5); H(lp(x0, BX - 1.6, j), 5.6 * j, 'jump'); } else if (q < T0) H(lp(BX - 1.6, BX - 1.3, k), cy + 1.1, 'hit3', .5);
+        else { const w = cl((q - T0) / .6); H(lp(BX - 1.3, BX - 6.5, w), lp(3.4, 0, w * w) + S(w * PI) * 1.4, w < 1 ? 'dodge' : 'win'); }
+        at(.5, () => snd('swing')); at(T0, () => { bang(); epic.freeze(.1); snd('king'); snd('slam'); rays(-.6, 2, 18, { c: '#ffe08a' }); fx.slam(BX - .6, Y);
+          spray('dot', 46, -.6, 1.4, [6, 14], CANDY, .24); spray('star', 18, -.6, 2, [5, 10], ['#ffd23f', '#ffffff'], .24); }); at(1.5, () => snd('pop'));
+        K(BX, 0, 0, 1, q < .5 ? 'idle' : 'hurt', -.45, 0, q < T0 ? 0 : q < 1.15 ? ez((q - T0) / .05) : 1 - pop((q - 1.15) / .4)); } };
+    A.win = { d: 2.4, stay: true, cam: [BX - 6.3, 0, .95], on: [cloth, ...pals.map(p => p[0])],
+      go() { rays(-6, 7, 40, { c: '#fff0c0', n: 14, d: 3, z: -9 }); fx.fall(BX - 6.3, Y + 7, 18, 80, 1, CANDY, ['dot', 'petal', 'star']); },
+      f(q) { const b = ez((q - .5) / .4) * (1 - ez((q - 1.3) / .4)), s = pop((q - .1) / .4); drape(lp(14, 6.2, ez(q / .6)));
+        pals.forEach(([m, id]) => { m.scale.setScalar(1); m.count = 2; const k = id === 'mask';
+          for (let i = 0; i < 2; i++) m.put(i, BX + (k ? i ? -1.3 : -9.3 : i ? -2.6 : -7.8),
+          Y + (k ? .3 + S(q * 3 + i) * .12 : 0), k ? -.9 : -.6, Math.max(.001, (k ? .8 : .9) * s), .55 * b, .1); });
+        K(BX - 5.2, Math.abs(S(q * 5)) * .06, -1, 1.25, 'pure', -.1, 0, 0, .5 * b); H(lp(x0, BX - 11.2, ez(q / .4)), 0, 'win'); } };
+  }
+
+  // ── ด่าน 3: เงายักษ์จากทะเล / ดาวตกกลางทะเล / กระโดดใต้สายรุ้ง ──
+  if (lv === 3) {
+    const SEA = ['#ffffff', '#bff0ff', '#7fd8ff', '#ffd23f'], gold = glow(7, '#ffd23f'), aura = glow(3.4, '#8fe8ff'), mail = baked(g => {
+      g.add(new T.Mesh(new T.BoxGeometry(1.15, .78, .06), Clay.mat('#fffdf5')));
+      const f = new T.Mesh(new T.ConeGeometry(.52, .4, 3), Clay.mat('#ffd9e4')); f.rotation.z = PI; f.scale.z = .1; f.position.set(0, .2, .05); g.add(f);
+      B(g, .13, '#e8264f', 0, 0, .08, 1, 1, .5); })[0], cards = keep(many(mail.geo, mail.mat, 9)),
+      splash = (x, y, n, z = 1) => { spray('drop', n, x, y, [6, 14], SEA, .27, .7, 2.44, { z, g: 7 }); snd('geyser'); };
+    A.intro = { d: 4.1, skip: 3.3, cam: [BX - 7.4, .5, 1], on: [veil, gold, aura, cards], go() { snd('curse'); },
+      f(q) { const d = ez(q / .5) * (1 - ez((q - 1.75) / .35)), u = ez((q - .35) / .8), dn = ez((q - 1.55) / .4), m = ez((q - 3.3) / .6);
+        lit(1 - .7 * d, '#0b1d55', .72 * d); lamp(aura, x0, 1, -.4, .7 * d); lamp(gold, BX - 3.2, lp(-3, 4.6, u) - dn * 7, -4.6, u * (1 - dn));
+        if (q < 1.95) K(BX - 6.6, lp(-10, -2.5, u) - dn * 8, -6.2, 2.9, q > 1 ? 'attack' : 'idle', -.15, S(q * 2) * .03);
+        else if (q < 3.25) { const k = (q - 1.95) / 1.3; blend = 9; // ดำอยู่ใต้น้ำแล้วโผล่อีกฝั่ง
+          K(lp(BX - 15, BX - .2, k), -4 + S(k * PI) * 5.6 + k * 2, -4.2 + k * 3.4, 1.75, 'attack', .55 - .8 * ez((k - .5) * 2), C(k * PI) * .65); }
+        else K(lp(BX - .2, BX, m), lp(-2.6, -.95, pop((q - 3.3) / .6)), lp(-.8, -.4, m), lp(1.75, 1, ez((q - 3.25) / .25)), 'idle', lp(-.25, -.55, m),
+          lp(-.65, 0, ez((q - 3.25) / .3)));
+        at(.5, () => spray('drop', 26, -6.6, .4, [2, 6], SEA, .25, .5, 2.64, { z: -3 })); at(1, () => snd('laugh'));
+        at(1.98, () => { splash(-14.6, -.5, 45, -1.5); rays(-7, 4, 30, { c: '#cdf3ff', d: 1.3, z: -7 }); }); at(3.15, () => splash(-.4, -.4, 60));
+        card(2.2); uncard(3.5); cards.scale.setScalar(1);
+        for (let i = 0; i < 9; i++) { const k = (q - 2.1 - i * .1) / 1.3, on = k > 0 && k < 1;
+          cards.put(i, BX - 12 + i * 1.45 + S(q * 3 + i) * .4, 6.4 - k * 6.4,
+          .8 - i % 3 * 1.2, on ? Math.min(1, (1 - k) * 5) * .8 : .001, .2, i % 2 ? .5 : -.4, S(q * 4 + i) * .6); }
+        H(x0, 0, q > .6 && q < 3.3 ? 'hurt' : 'idle'); } };
+    const pipe = keep(solid(new T.CylinderGeometry(.62, 1, 1, 22, 1, true), basic('#dff7ff', .72))),
+      foam = keep(many(new T.SphereGeometry(.5, 14, 10), Clay.mat('#ffffff'), 9)), halo = glow(5, '#fff2a8'), big = new T.Group();
+    Clay.star(big, 1.25, Clay.mat('#ffd23f', { glow: .6 }), 0, 0, 0); keep(big);
+    A.fin = { d: 2.2, cam: [BX - 5.6, 1, .95], on: [pipe, foam, big, halo], go() { snd('geyser'); snd('charge'); },
+      f(q) {
+        const x = Math.max(BX - 12, Math.min(BX - 7, x0)), u = ez(q / .5) * (1 - ez((q - 1.45) / .5)), h = 3.3 * u, k = cl((q - .95) / .28), e = k * k,
+          v = q - 1.23,
+          w = cl(v / .9), px = lp(x0, x, ez(q / .2)); pipe.scale.set(1, h + 1, 1); pipe.position.set(px, (h - 1) / 2, -.4);
+            pipe.visible = foam.visible = u > .02;
+        foam.scale.setScalar(1); for (let i = 0; i < 9; i++) foam.put(i, px + C(i * .7 + q * 3) * .75, h - .35 + S(i * 1.7 + q * 9) * .2, -.1, 1, 0, 0, 0, .8);
+        const sx = lp(x + .6, BX - .6, e), sy = lp(h + 2.3, .8, e), on = q > .45 && k < 1; big.visible = on; big.position.set(sx, sy, .6);
+        big.rotation.z = -q * 6;
+        big.scale.setScalar(Math.max(.01, pop((q - .45) / .4))); lamp(halo, sx, sy, .3, on ? .9 * cl((q - .45) / .3) : 0);
+        if (k > 0 && k < 1) epic.tail(sx, sy, Math.atan2(-h - 1.5, BX - .6 - x - .6), 8 * Math.min(1, k * 2), 2.6, { c: '#7fd8ff', z: .2 });
+        at(.95, () => { snd('shoot'); snd('swing'); });
+        at(1.23, () => { bang(); epic.slow(.3, .4); snd('perfect'); rays(-.6, 1.2, 20, { c: '#cdf3ff' }); splash(0, .5, 50);
+          spray('star', 24, -.6, 1.4, [5, 10], ['#ffd23f', '#ffffff', '#7fd8ff'], .26); });
+        K(BX + (v > 0 ? .8 * ez(v / .3) * (1 - ez((v - .6) / .35)) : 0), -.95 - (v > 0 ? 1.3 * S(w * PI) : 0), -.4, 1, v > 0 ? 'hurt' : 'idle', -.55,
+          v > 0 ? -.3 * S(w * PI) : 0); H(px, h, q > .9 && q < 1.4 ? 'shoot' : q > 1.95 ? 'win' : 'idle', .4); } };
+    A.win = { d: 2.5, cam: [BX - 7.4, .6, 1], on: [], go() { fx.fall(BX - 7, 8, 18, 60, 1, SEA, ['star', 'dot']); },
+      f(q) { const k = cl((q - .6) / 1.5); at(.05, () => splash(0, -.6, 24)); at(.62, () => splash(-14, -.5, 36, -1.5)); at(1.95, () => splash(0, -.5, 45));
+        if (q < .55) K(BX, lp(-.95, -7, ez(q / .5)), -.4, 1, 'pure', -.4); else if (k < 1) { blend = 9;
+          K(lp(BX - 14.5, BX + .2, k), -4 + S(k * PI) * 6 + k * 1.6, -3.6, 1.6, 'pure',
+          .45 - .7 * k, C(k * PI) * .65); } else K(BX + .2, lp(-2.4, -.95, pop((q - 2.1) / .4)), lp(-3.6, -.4, ez((q - 2.1) / .4)),
+            lp(1.6, 1, ez((q - 2.1) / .4)), 'pure',
+          -.25, lp(-.65, 0, ez((q - 2.1) / .3))); H(lp(x0, BX - 10.6, ez(q / .4)), 0, 'win'); } };
+  }
+
+  // ── ด่าน 4: ตาในความมืด / แสงสะท้อนพันสี / แสงกลับคืนถ้ำ ──
+  if (lv === 4) {
+    const GEM = ['#ff8ad0', '#5fd8ff', '#ffd23f', '#ffffff', '#b79bf5'], TINT = ['#ff8ad0', '#5fd8ff', '#ffd66b', '#8ff0b8', '#b79bf5'],
+      rock = baked(g => [[0, 2.1, 0], [-.45, 1.3, .35], [.5, 1.5, -.32]].forEach(([x, h, z]) => {
+        const m = new T.Mesh(new T.ConeGeometry(.34, h, 6), Clay.mat('#ffffff'));
+        m.position.set(x, h / 2 - .1, 0); m.rotation.z = z; g.add(m); }), .01)[0], wild = keep(many(rock.geo, rock.mat, 6, TINT)),
+      eyes = [-1, 1].map(() => glow(1.3, '#ff5f7a')), crown = ['#ff6fb0', '#ffd23f', '#5fd8ff'].map(c => glow(3.4, c)), aura = glow(4, '#8fe8ff'),
+      CR = [[-6.7, 5.7], [-6.05, 6.1], [-5.4, 5.8]], grow = (l, f) => { wild.scale.setScalar(1); wild.count = l.length;
+        l.forEach(([x, s, y, r], i) => wild.put(i, BX + x, y || 0, -.9, Math.max(.001, s * f(i)), 0, 0, r || 0)); },
+      I1 = [[-11, 1.5], [-9.7, 1], [-2.2, 1.2], [-1, 1.8], [.2, 1.2], [-12, .8]], I2 = [[-10.2, 1, 6.4, PI], [-7.4, .9, -.1], [-4.4, 1, 6.8, PI]],
+      I3 = [[-11.2, 1], [-12.6, 1.3], [-14, 1.5], [-6.6, .8], [-.4, 1.1], [1, 1.6]];
+    A.intro = { d: 4, skip: 3.4, cam: [BX - 6.8, 0, .95], on: [veil, wild, ...eyes, ...crown, aura], go() { snd('curse'); },
+      f(q) { const d = ez(q / .55) * (1 - ez((q - 2) / .18)), z = ez((q - 3.4) / .45), m = ez((q - 3.4) / .55), wink = q > 1.15 && q < 1.27 ? .08 : 1;
+        lit(1 - .965 * d, q < 2 ? '#070420' : '#24145c', Math.max(.93 * d, q > 1 ? .4 * (1 - ez((q - 3.2) / .6)) : 0)); lamp(aura, x0, 1, -.4, .9 * d);
+        eyes.forEach((e, i) => lamp(e, BX - 6.25 + (i ? .5 : -.5), 3.9, 1.2, ez((q - .7) / .2) * (1 - ez((q - 1.95) / .15)), wink));
+        crown.forEach((e, i) => lamp(e, BX + CR[i][0], CR[i][1], .5, ez((q - 1.3 - i * .18) / .15) * (1 - ez((q - 2) / .3))));
+        [1.3, 1.48, 1.66].forEach((t, i) => at(t, () => snd('turn' + (i + 1)))); at(.7, () => snd('thud'));
+        at(2, () => { snd('shatter'); snd('slam'); rays(-6, 5, 32, { rb: 1, n: 11, d: 1.6, z: -4, s: .5 }); spray('star', 46, -6, 4, [7, 15], GEM, .24); });
+        at(2.2, () => snd('laugh')); card(2.35); uncard(3.4); grow(I1, i => pop((q - 2 - i * .06) / .35) * (1 - z));
+        at(3.9, () => { fx.slam(BX, 0); snd('thud'); });
+        K(lp(BX - 6, BX, m), S(m * PI) * 1.8, lp(-2.4, -.5, m), (q < .6 ? .01 : 1) * lp(1.6, 1.12, m) * (1 + .06 * S(cl((q - 2) / .4) * PI)),
+          q > 2 && q < 3.3 ? 'attack' : 'idle', lp(-.2, -.6, m)); H(x0, 0, q > .7 && q < 3.3 ? 'hurt' : 'idle'); } };
+    const PZ = [[-12.6, 1], [-10.2, 5.4], [-7.4, 1.2], [-4.4, 5.8], [-.4, 2.4]],
+      ray = keep(many(new T.PlaneGeometry(1, 1).translate(.5, 0, 0), new T.ShaderMaterial({
+      transparent: true, depthWrite: false, side: T.DoubleSide,
+      vertexShader: `varying vec2 v; varying vec3 c; void main(){ v = uv; c = instanceColor;
+        gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }`,
+      fragmentShader: `varying vec2 v; varying vec3 c; void main(){ float y = abs(v.y*2.-1.), w = 1.-smoothstep(.12,.34,y),
+        a = (1.-smoothstep(.5,.62,y))*.75+(1.-y)*.3;
+        gl_FragColor = vec4(mix(c,vec3(1.),w), clamp(a,0.,1.)); if (gl_FragColor.a < .01) discard;\n#include <colorspace_fragment>\n}` }), 4,
+      ['#ff6fb0', '#ffd23f', '#5fe08a', '#5fd8ff'])); ray.renderOrder = 3;
+    A.fin = { d: 2.4, cam: [BX - 6, .4, .95], on: [veil, wild, ray], go() { snd('charge'); },
+      f(q) { const d = ez(q / .3) * (1 - ez((q - 1.9) / .4)), off = 1 - ez((q - 1.55) / .4), v = q - 1.13; lit(1 - .45 * d, '#1a0d4a', .6 * d);
+        ray.scale.setScalar(1); ray.visible = q > .45 && off > .02;
+        for (let i = 0; i < 4; i++) { const [x, y] = PZ[i], [a, b] = PZ[i + 1], k = cl((q - .45 - i * .17) / .17);
+          ray.put(i, BX + x, y, .3, Math.max(.001, k * Math.hypot(a - x, b - y)), 0, 0, Math.atan2(b - y, a - x),
+            Math.max(.001, off * (1 + .1 * S(q * 14 + i)))); }
+        grow(I2, i => pop((q - .1 - i * .08) / .3) * (1 - ez((q - 1.9) / .3))); at(.42, () => snd('shoot'));
+        [0, 1, 2].forEach(i => at(.62 + i * .17, () => { snd('turn' + (i + 2)); spray('star', 9, PZ[i + 1][0], PZ[i + 1][1], [3, 7], GEM, .22); }));
+        at(1.13,
+          () => { bang(); epic.slow(.4, .35); snd('perfect'); snd('king'); rays(-.4, 2.6, 22, { rb: 1, n: 10, d: 1 });
+            spray('star', 46, -.4, 2.6, [7, 14], GEM, .26); });
+        K(BX + (v > 0 ? .7 * ez(v / .35) * (1 - ez((v - .7) / .4)) : 0), v > 0 ? S(cl(v / .6) * PI) * .8 : 0, -.5, 1.12, v > 0 ? 'hurt' : 'idle', -.6,
+          v > 0 ? -.22 * S(cl(v) * PI) : 0); H(lp(x0, BX - 13.4, ez(q / .35)), 0, q < .4 ? 'charge' : q < 1.6 ? 'shoot' : 'win', .4); } };
+    A.win = { d: 2.5, stay: true, cam: [BX - 6.8, 0, .95], on: [veil, wild],
+      go() { rays(-4.4, 5.4, 40, { rb: 1, n: 14, d: 3, z: -5 }); fx.fall(BX - 6.6, 7, 18, 60, 1, GEM, ['star', 'dot']); },
+      f(q) { if (!hold) lit(1, '#24145c', .45 * ez(q / .2) * (1 - ez((q - .3) / .9))); grow(I3, i => pop((q - .2 - i % 3 * .15) / .4));
+        K(BX - 3.4, Math.abs(S(q * 4)) * .15 * (hold ? .4 : 1), -1.2, 1.35, 'pure', -.15, S(q * 4) * .03); H(lp(x0, BX - 9.6, ez(q / .4)), 0, 'win'); } };
+  }
+  return E;
 }
 </script>
 <script>
@@ -4833,25 +5128,13 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
   // เลือกผิดตอนสู้บอส: ราชาหัวเราะ เกราะหนาขึ้น โจมตีอีก 1 ชุด แล้วเปลี่ยนใบประกาศชุดใหม่
   function angry() { boss.thick = Math.min(3, boss.thick + 1);
     Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: aid.plan(PLAN[boss.round]) }); snd('laugh'); fx.warn(BX, 0); }
-  /* ฉากจบรอบขั้น 1 (เบาที่สุดในเกม): ภาพหยุดแวบหนึ่ง กลีบดอกปลิว ราชาเอนหลัง; ชนะแล้วดอกไม้รอบลานบานไล่กันออกไป */
-  const PETAL = ['#ff8ab8', '#ffd23f', '#ffffff', '#ffb0d0'], bloom = { t: -1, at: [], D: new T.Object3D(), m: [] };
-  ['#ff8ec0', '#ffd45c'].forEach((c, j) => { const g = new T.Group(); Clay.cap(g, .05, .5, '#58b84a', 0, .3, 0);
-    for (let i = 0; i < 6; i++) B(g, .17, c, C(i * 1.047) * .22, .72 + S(i * 1.047) * .22, 0, 1, 1, .5); B(g, .15, j ? '#ff9a3c' : '#ffe27a', 0, .72, .08);
-    for (const p of Herd.bake(g, .03)) { const m = new T.InstancedMesh(p.geo, p.mat, 8); bloom.m.push([m, j]); scene.add(m); epic.prep(m); } });
-  for (let i = 0; i < 16; i++) bloom.at.push([BX - 14.6 + i * 1.08, i % 3 === 1 && i < 12 ? 1.25 : -1.15 - i % 2 * .5, .8 + i % 3 * .16]);
-  function bloomStep(dt) { if (bloom.t < 0) return; const D = bloom.D; bloom.t += dt;
-    bloom.m.forEach(([m, j]) => { m.visible = true;
-      for (let i = 0; i < 8; i++) { const [x, z, k] = bloom.at[i * 2 + j], q = Math.max(0, Math.min(1, (bloom.t - (BX - x) * .06) / .45));
-        D.position.set(x, 0, z); D.rotation.z = S(bloom.t * 2 + x) * .06; D.scale.setScalar(k * (q + S(q * PI) * .35) + .001); D.updateMatrix();
-        m.setMatrixAt(i, D.matrix); }
-      m.instanceMatrix.needsUpdate = true; }); }
-  function blow(n) { boss.lean = 1; epic.freeze(.14);
-    fx.spray('petal', n, { x: BX - 1, y: 1.7, z: .6, g: 2.2, drag: 1.1, size: .27, life: 1.5 }, [3, 7.5], PETAL); }
-  function nextRound() { boss.round++; boss.stun = 0; blow(boss.round < ROUNDS ? 20 : 34);
-    if (boss.round < ROUNDS) { snd('gem'); ui.toast('ราชาอ่อนแรงลงแล้ว! อีก ' + (ROUNDS - boss.round) + ' รอบ'); startRound(); boss.t = 1.7;
-      save(); return; }
-    bloom.t = 0;
-    boss.hp = 0; boss.phase = 'end'; boss.st = 'pure'; boss.t = 1.6; fx.purify(BX, 0); fx.win(BX - 5, 1); snd('purify'); snd('fanfare'); P.cheer = 3; }
+  /* ฉากเปิดตัว ท่าปิดรอบ และฉากชนะอยู่ใน js/show.js; ราชายังไม่โผล่จนกว่าจะเล่นฉากเปิดตัว */
+  const stage = L.stage = makeShow({ scene, P, L, fx, epic, boss, lv: 1, BX, TX: Content.show });
+  function nextRound() { boss.round++; Object.assign(boss, { stun: 0, hp: 0, phase: 'show' }); dropShots(); if (boss.round < ROUNDS) save();
+    stage.play('fin', () => {
+      if (boss.round < ROUNDS) { snd('gem'); ui.toast('ราชาอ่อนแรงลงแล้ว! อีก ' + (ROUNDS - boss.round) + ' รอบ'); startRound(); boss.t = 1.7; return; }
+      Object.assign(boss, { phase: 'end', st: 'pure', t: 2.4 }); stage.play('win'); fx.purify(BX - 2.2, 0); fx.win(BX - 5, 1); snd('purify'); snd('fanfare');
+      P.cheer = 3; }); }
   const berry = (() => { const g = W.heals[0].clone(); scene.add(g); g.visible = false; W.heals.push(g);
     return { g, set(x) { g.position.set(x, .7, 0); g.visible = true; fx.star(x, .9); } }; })();
   function fire(kind) {
@@ -4935,7 +5218,9 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       tick() { if (!wave && !spread && !ui.talking && P.x > 180.5) { if (gateN < 0) ui.talk(say.gate, introWave); else if (gateN < 3) introWave(); } },
       done: () => gateN === 3 && !ui.talking, apply: open('bubble') },
     { id: 'boss', gx: 205,
-      tick() { if (boss.phase === 'wait' && P.x > 203.5) { boss.phase = 'intro'; if (boss.round) startRound(); else ui.talk(say.boss, startRound); } },
+      tick() {
+        if (boss.phase === 'wait' && P.x > 203.5) { boss.phase = 'intro';
+          if (boss.round) startRound(); else stage.play('intro', () => ui.talk(say.boss, startRound)); } },
       done: () => false }
   ];
   function complete() { const q = quests[L.q]; if (!q) return; if (q.apply) q.apply(false); fx.star(P.x, P.y + 1.8); snd('quest'); L.q++; if (q.end) q.end();
@@ -4945,8 +5230,8 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
   // ── เริ่ม / โหลด / ล้มแล้วเริ่มที่จุดพัก ──
   L.respawn = () => { P.x = World1.cps[L.cp] + .1; P.y = topAt(P.x); P.vx = P.vy = 0; P.safe = P.x; P.hp = 5; P.inv = P.fade = 1.5; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y); snd('spawn');
-    if (boss.phase !== 'done' && at('boss')) { dropShots(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back();
-      Object.assign(boss, { phase: 'wait', thick: 0, hp: HP, stun: 0, st: 'idle', next: null }); } };
+    if (boss.phase !== 'done' && at('boss')) { dropShots(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back(); stage.stop();
+      boss.round = Math.min(ROUNDS - 1, boss.round); Object.assign(boss, { phase: 'wait', thick: 0, hp: HP, stun: 0, st: 'idle', next: null }); } };
   // หมดหัวใจที่ช่วงเดิมครบ 2 ครั้ง ภูตแสงให้หัวใจเกราะเพิ่ม
   const fell = { cp: -1, n: 0 };
   L.fell = harm => { if (P.x < zones[1] || P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm();
@@ -5056,12 +5341,13 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
         for (const b of W.beds) if (b.pop && near(b.x, 8) && !busy) snd('spike');
     L.use = false;
     // บอส
-    const bv = P.x > 194; king.root.visible = bv; shell.visible = bv && ['wait', 'intro', 'dodge', 'shield'].includes(boss.phase) && !(boss.lean > .15);
-    boss.lean = Math.max(0, (boss.lean || 0) - dt * 1.7); bloomStep(dt); shellK += ((shell.visible ? 1 : 0) - shellK) * Math.min(1, dt * 7);
-    if (bv) { king.root.rotation.y = boss.st === 'pure' ? -.1 : -.45; king.root.rotation.z = -.24 * S(boss.lean * PI * .5);
-      king.root.position.x = BX + (boss.flash > 0 ? .15 : 0) + boss.lean * .35; king.tick(t, boss.lean > .3 && boss.st !== 'pure' ? 'hurt' : boss.st);
+    const bv = P.x > 194; king.root.visible = bv && !stage.hidden;
+    shell.visible = king.root.visible && !stage.on && ['wait', 'intro', 'dodge', 'shield'].includes(boss.phase);
+    shellK += ((shell.visible ? 1 : 0) - shellK) * Math.min(1, dt * 7);
+    if (bv) { king.root.rotation.y = boss.st === 'pure' ? -.1 : -.45; king.root.rotation.z = 0;
+      king.root.position.x = BX + (boss.flash > 0 ? .15 : 0); king.tick(t, boss.st);
       shell.rotation.set(t * .4, t * .6, 0); shell.scale.setScalar((1 + boss.thick * .06) * shellK + .001);
-      shell.children[0].material.opacity = .24 + boss.thick * .12; }
+      shell.children[0].material.opacity = .24 + boss.thick * .12; stage.step(dt, busy); }
     ui.boss(at('boss') && !['wait', 'intro'].includes(boss.phase) ?
       { left: ROUNDS - boss.round - 1 + boss.hp / HP + (boss.round >= ROUNDS ? 1 : 0), stun: boss.phase === 'stun' ? boss.stun / STUN[boss.round] : 0,
         shield: ['dodge', 'shield'].includes(boss.phase) } :
@@ -5334,28 +5620,13 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     if (boss.round || aid.falls > 2) berry.set(BX - 12.4 + Math.random() * 3); }
   function angry() { boss.thick = Math.min(3, boss.thick + 1);
     Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: aid.plan(PLAN[boss.round]) }); snd('laugh'); fx.warn(BX, PEAK); }
-  /* ฉากจบรอบขั้น 2: แสงกระจาย ร่างแยก 2 ร่างกระเด็นออกข้างแล้วแตกเป็นลูกอม; ชนะแล้วลูกอมโปรยทั่วลาน
-     ร่างแยกเป็นโมเดลรวมชิ้น 2 ร่างวาดพร้อมกัน จึงเพิ่มแค่ราว 3 ครั้งต่อเฟรม */
-  const CANDY = ['#ff6fa8', '#ffd23f', '#7fe0d0', '#b79bf5', '#ff9a5a'], twin = { t: 9, D: new T.Object3D(), TO: [-5.2, 3.2], m: [] }; king.tick(0, 'hurt');
-  for (const p of Herd.bake(king.root, .06)) { const mt = p.mat.clone(), m = new T.InstancedMesh(p.geo, mt, 2);
-    Object.assign(mt, { transparent: true, opacity: .5 });
-    m.renderOrder = p.top ? 3 : 2; twin.m.push(m); scene.add(m); epic.prep(m); }
-  function twinStep(dt) { const w = twin, was = w.t; w.t += dt; const on = w.t < .62, D = w.D; if (was < .62 || on) w.m.forEach(m => { m.visible = on; });
-    if (was < .5 && w.t >= .5) { snd('pop');
-      w.TO.forEach(x => fx.spray('dot', 12, { x: BX + x, y: PEAK + 1.5, g: 7, drag: .8, size: .17, life: 1 }, [2.5, 6], CANDY, .3, 2.84)); }
-    if (!on) return; const k = Math.min(1, w.t / .42), e = 1 - (1 - k) ** 3, q = w.t > .48 ? Math.max(.01, 1 - (w.t - .48) / .13) : .4 + .5 * e;
-    w.TO.forEach((x, i) => { D.position.set(BX + x * e, PEAK + S(k * PI) * .9 + (w.t > .48 ? (1 - q) * .8 : 0), -1.1);
-      D.rotation.set(0, -.45, (i ? -.5 : .5) * e);
-      D.scale.copy(king.root.scale).multiplyScalar(q); D.updateMatrix(); w.m.forEach(m => m.setMatrixAt(i, D.matrix)); });
-    w.m.forEach(m => { m.instanceMatrix.needsUpdate = true; }); }
-  function blow() { boss.lean = 1; twin.t = 0; epic.freeze(.14); epic.rays(BX - .8, PEAK + 1.7, 6.2, { c: '#ffd9ec', d: .9 }); snd('spread');
-    fx.spray('petal', 14, { x: BX - 1, y: PEAK + 1.8, z: .6, g: 3, drag: 1.2, size: .17, life: 1.2 }, [3, 7], CANDY); }
-  function nextRound() { boss.round++; boss.stun = 0; blow();
-    if (boss.round < ROUNDS) { snd('gem'); ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); startRound(); boss.t = 1.9; save();
-      return; }
-    fx.fall(BX - 6, PEAK + 7, 17, 60, 1.5, CANDY, ['dot', 'petal', 'star']);
-    boss.hp = 0; boss.phase = 'end'; boss.st = 'pure'; boss.t = 1.6; fx.purify(BX, PEAK); fx.win(BX - 5, PEAK + 1); snd('purify'); snd('fanfare');
-    P.cheer = 3; }
+  /* ฉากเปิดตัว ท่าปิดรอบ และฉากชนะอยู่ใน js/show.js; มาดามยังไม่โผล่จนกว่าจะเล่นฉากเปิดตัว */
+  const stage = L.stage = makeShow({ scene, P, L, fx, epic, boss, lv: 2, BX, Y: PEAK, own: 'p', TX: TX.show });
+  function nextRound() { boss.round++; calmDown(); Object.assign(boss, { stun: 0, hp: 0, phase: 'show' }); if (boss.round < ROUNDS) save();
+    stage.play('fin', () => {
+      if (boss.round < ROUNDS) { snd('gem'); ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); startRound(); boss.t = 1.9; return; }
+      Object.assign(boss, { phase: 'end', st: 'pure', t: 2.4 }); stage.play('win'); fx.purify(BX - 5.2, PEAK); fx.win(BX - 5, PEAK + 1); snd('purify');
+      snd('fanfare'); P.cheer = 3; }); }
   const berry = (() => { const g = W.heals[0].clone(); scene.add(g); g.visible = false; W.heals.push(g);
     return { g, set(x) { g.position.set(x, PEAK + .7, 0); g.visible = true; fx.star(x, PEAK + .9); } }; })();
   function fire(kind) {
@@ -5449,7 +5720,7 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     { id: 'boss', gx: BX - 12,
       tick() {
         if (boss.phase === 'wait' && P.x > BX - 13.5 && P.y > PEAK - .1) { boss.phase = 'intro';
-          if (boss.round) startRound(); else ui.talk(say.boss, startRound); } },
+          if (boss.round) startRound(); else stage.play('intro', () => ui.talk(say.boss, startRound)); } },
       done: () => false }
   ];
   function complete() { const q = quests[L.q]; if (!q) return; if (q.apply) q.apply(false); fx.star(P.x, P.y + 1.8); snd('quest'); L.q++; if (!L.over) save(); }
@@ -5460,8 +5731,8 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
   L.respawn = () => { const [x, y] = World2.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = P.fade = 1.5; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(Content.say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y);
     snd('spawn');
-    if (boss.phase !== 'done' && at('boss')) { calmDown(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back();
-      Object.assign(boss, { phase: 'wait', thick: 0, hp: HP, stun: 0, st: 'idle' }); } };
+    if (boss.phase !== 'done' && at('boss')) { calmDown(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back(); stage.stop();
+      boss.round = Math.min(ROUNDS - 1, boss.round); Object.assign(boss, { phase: 'wait', thick: 0, hp: HP, stun: 0, st: 'idle' }); } };
   L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.river); harm();
     if (on(1)) L.miss('river'); };
   // พลาดแม่น้ำครบ 2 ครั้ง: เวเฟอร์ช้าลงและบิสกิตอยู่ได้นานขึ้น
@@ -5573,14 +5844,15 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     else aid.prompt(busy);
     L.use = false;
     // บอส
-    const bv = P.x > C0 + 8.8 && P.y > H[2] - 1; king.root.visible = bv && shown();
-    shell.visible = king.root.visible && !boss.jump && !(boss.lean > .15) && ['wait', 'intro', 'dodge', 'shield'].includes(boss.phase);
+    const bv = P.x > C0 + 8.8 && P.y > H[2] - 1; king.root.visible = bv && shown() && !stage.hidden;
+    shell.visible = king.root.visible && !boss.jump && !stage.on && ['wait', 'intro', 'dodge', 'shield'].includes(boss.phase);
     if (!bv) { pool.visible = gust.visible = false; }
-    boss.lean = Math.max(0, (boss.lean || 0) - dt * 1.5); twinStep(dt); shellK += ((shell.visible ? 1 : 0) - shellK) * Math.min(1, dt * 7);
-    if (king.root.visible) { king.root.rotation.y = boss.st === 'pure' ? -.1 : -.45; king.root.rotation.z = -.26 * S(boss.lean * PI * .5);
-      king.root.position.set(boss.x + (boss.flash > 0 ? .15 : 0) + boss.lean * .4, PEAK + boss.y, 0);
-      king.tick(t, boss.lean > .3 && boss.st !== 'pure' ? 'hurt' : boss.st); shell.rotation.set(t * .4, t * .6, 0);
+    shellK += ((shell.visible ? 1 : 0) - shellK) * Math.min(1, dt * 7);
+    if (king.root.visible) { king.root.rotation.y = boss.st === 'pure' ? -.1 : -.45; king.root.rotation.z = 0;
+      king.root.position.set(boss.x + (boss.flash > 0 ? .15 : 0), PEAK + boss.y, 0);
+      king.tick(t, boss.st); shell.rotation.set(t * .4, t * .6, 0);
       shell.scale.setScalar((1 + boss.thick * .06) * shellK + .001); shell.children[0].material.opacity = .24 + boss.thick * .12; }
+    if (bv) stage.step(dt, busy);
     ui.boss(at('boss') && !['wait', 'intro'].includes(boss.phase) ?
       { left: ROUNDS - boss.round - 1 + boss.hp / HP + (boss.round >= ROUNDS ? 1 : 0), stun: boss.phase === 'stun' ? boss.stun / STUN[boss.round] : 0,
         shield: ['dodge', 'shield'].includes(boss.phase) } :
@@ -5726,7 +5998,7 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project, epic }) {
     if (!b.bad) return wrong(b); if (L.score[w.id] === null) L.score[w.id] = 1;
     const good = next => { snd('right');
       ui.explain({ ok: true, head: XP.right, ...quoteOf(b), why: TX.types[w.type].why, next }, () => { clearWave(); wrongN = 0; w.then(); }); };
-    if (w.part) { giveReal(); w.rally = { n: 0, need: boss.round + 1, b, st: 'out', end: () => { whaleHit(true); later(1.5, () => good()); } }; volley();
+    if (w.part) { giveReal(); w.rally = { n: 0, need: boss.round + 1, b, st: 'out', good: () => good() }; volley();
       return; }
     later(.2, () => burst(b)); later(.4, () => { b.set('stamp'); snd('stamp'); fx.slam(x, y + 2.6); b.shake = .3; });
     later(1.2, () => { b.gone = .01; snd('crumple'); });
@@ -5861,49 +6133,35 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project, epic }) {
     if (boss.round || aid.falls > 2) berry.set(BX - 13 + Math.random() * 3); }
   function angry() { Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: aid.plan(PLAN[boss.round]) }); snd('laugh');
     fx.warn(BX - 4, 0); }
-  /* ฉากจบรอบขั้น 3: ลูกตีโต้สุดท้ายกลายเป็นดาวพุ่งพร้อมหางแสง ภาพช้าลงตอนชน น้ำพุ 3 ลำพุ่งขึ้นจากทะเลสาบ; ชนะแล้วสายรุ้งพาดฟ้าและวาฬกระโดด */
-  const SEA = ['#ffffff', '#bff0ff', '#7fd8ff', '#ffd23f'], show = { t: 9, bow: -1, D: new T.Object3D(), at: [[-11.8, 4.4], [-5.6, 5.4], [4.4, 5]] },
-    jets = new T.InstancedMesh(new T.CylinderGeometry(.45, .8, 1, 18, 1, true).translate(0, .5, 0),
-      new T.MeshBasicMaterial({ color: '#c9f3ff', transparent: true, opacity: .8, depthWrite: false, fog: false }), 3),
-    bow = new T.Mesh(new T.RingGeometry(7, 9.2, 72, 1, 0, PI), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide,
+  /* ฉากเปิดตัว ท่าปิดรอบ และฉากชนะอยู่ใน js/show.js; สายรุ้งตอนชนะอยู่ตรงนี้ (bowT = เวลา) */
+  const stage = L.stage = makeShow({ scene, P, L, fx, epic, boss, lv: 3, BX, own: 'p', TX: TX.show }); let bowT = -1;
+  const bow = new T.Mesh(new T.RingGeometry(7, 9.2, 72, 1, 0, PI), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide,
       uniforms: { k: { value: 0 } },
         vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `varying vec2 p; uniform float k; void main(){ float r = (length(p)-7.)/2.2, a = 1.-atan(p.y,p.x)/3.1416, h = (1.-r)*.8;
         vec3 c = clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.)*.65+.35; float e = smoothstep(0.,.12,r)*smoothstep(1.,.88,r);
-        gl_FragColor = vec4(c, e*.62*smoothstep(a-.02,a+.14,k*1.16)); if (gl_FragColor.a < .004) discard;\n#include <colorspace_fragment>\n}` })),
-    comet = G(scene, 0, 0, .3); star(comet, .62, mat('#ffd23f', { glow: .6 }), 0, 0, 0); comet.traverse(m => { m.castShadow = false; });
-  bow.position.set(BX - 5, -.6, -6); scene.add(jets, bow); epic.prep(jets, bow, comet); bow.scale.setScalar(.001);
-  function showStep(dt, t) { const w = show, was = w.t, D = w.D; w.t += dt; jets.visible = w.t < 1.5;
-    if (jets.visible) {
-      w.at.forEach(([x, h], i) => { const q = w.t - .1 - i * .1, k = q <= 0 ? 0 : Math.min(1, q / .28) * Math.min(1, Math.max(0, 1.3 - q) / .45);
-        if (was - .1 - i * .1 < .25 && q >= .25) fx.spray('drop', 12, { x: BX + x, y: h - .8, z: -2.4, g: 9, size: .16, life: 1 }, [2, 5.5], SEA, .5, 2.64);
-        D.position.set(BX + x, -1, -2.6); D.scale.set(1 + S(t * 26 + i) * .07, h * (1 - (1 - k) ** 2) + .001, 1); D.updateMatrix();
-        jets.setMatrixAt(i, D.matrix); });
-      jets.instanceMatrix.needsUpdate = true; }
-    if (w.bow >= 0) { w.bow += dt; bow.visible = true; bow.scale.setScalar(1); bow.material.uniforms.k.value = Math.min(1, w.bow / 1.3); }
-    const b = wave && wave.rally && wave.rally.b, on = comet.visible = !!(b && b.last && b.fly);
-    if (on) {
-      const p = b.g.position, f = b.fly, x = p.x, y = 1.4 - .3 * f.t + S(f.t * PI) * .5,
-        a = Math.atan2(Math.cos(f.t * PI) * PI * .5 - .3, f.x1 - f.x); // ต่ำกว่าใบจริง จะได้ไม่บังกัน
-      comet.position.set(x, y, .3); comet.rotation.z = -t * 9; comet.scale.setScalar(.35 + .65 * Math.min(1, f.t * 5));
-      epic.tail(x, y, a, 6.4 * Math.min(1, f.t * 3), 1.15);
-      if (f.t > .2) fx.spray('star', 1, { x: x - .6, y, z: .2, g: 2, drag: 1, size: .13, life: .6 }, [.4, 1.6], SEA); } }
-  function whaleHit(big) { if (big) { show.t = 0; boss.lean = 1; epic.rays(BX - 1, 1.5, 7, { c: '#cdf3ff', d: 1.1, z: .5 }); epic.slow(.45, .35); }
- boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; fx.hit(BX - 1, 1.4, 1, true); fx.slam(BX - 2.6, 0); fx.splash(BX, -1); snd('king');
+        gl_FragColor = vec4(c, e*.62*smoothstep(a-.02,a+.14,k*1.16)); if (gl_FragColor.a < .004) discard;\n#include <colorspace_fragment>\n}` }));
+  bow.position.set(BX - 5, -.6, -6); scene.add(bow); epic.prep(bow); bow.scale.setScalar(.001);
+  const bowStep = dt => { if (bowT < 0) return; bowT += dt; bow.visible = true; bow.scale.setScalar(1);
+    bow.material.uniforms.k.value = Math.min(1, bowT / 1.3); };
+  function whaleHit() { boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; fx.hit(BX - 1, 1.4, 1, true); fx.slam(BX - 2.6, 0); fx.splash(BX, -1); snd('king');
     snd('thud'); }
   function nextRound() { boss.round++;
     if (boss.round < ROUNDS) { ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); snd('gem'); startRound(); save(); return; }
-    show.bow = 0; fx.fall(BX - 6, 7.5, 17, 40, 1.4, SEA, ['star', 'dot']); calmDown(); boss.phase = 'end'; boss.st = 'pure'; boss.t = 2.4; boss.hop = 1;
-    fx.purify(BX, 0); fx.win(BX - 6, 1); snd('purify'); snd('fanfare'); P.cheer = 3; }
+    bowT = 0; calmDown(); clearWave(); Object.assign(boss, { phase: 'end', st: 'pure', t: 2.5 }); stage.play('win'); fx.purify(BX, 0); fx.win(BX - 6, 1);
+    snd('purify'); snd('fanfare'); P.cheer = 3; }
   const berry = (() => { const g = W.heals[0].clone(); scene.add(g); g.visible = false; W.heals.push(g);
     return { g, set(x) { g.position.set(x, .7, 0); g.visible = true; fx.star(x, .9); } }; })();
   // จดหมายปลอมลอยกลับไปโดนวาฬ
   const sendBack = (b, then) => { b.film.visible = false; snd('pop'); snd('swing'); b.btns.forEach(q => q.g.visible = false); const p = b.g.position;
-    b.fly = { t: 0, x: p.x, y: p.y, x1: BX - 1, y1: -2.3, dur: b.last ? .85 : .75, then }; };
+    b.fly = { t: 0, x: p.x, y: p.y, x1: BX - 1, y1: -2.3, dur: .75, then }; };
   /* ตีโต้: รอบ 1, 2, 3 ตี 1, 2, 3 ครั้ง; วาฬตีสวนมาลงที่วงกลมตรงที่ยืน ตีตอนใกล้ถึงหรือรอให้ลอยอยู่ก่อนก็ได้ พลาดไม่เสียอะไร */
   const LOWY = -1.6, volley = () => { const r = wave.rally, b = r.b; r.st = 'out'; mark.visible = false; b.set('stamp');
-      if (b.last = r.n + 1 >= r.need) { epic.title(TX.rally.last, 1.7); epic.look(BX - (W.tall ? 3.6 : 6.4), .3, W.tall ? 1 : .86, 1.7); snd('perfect'); }
-      sendBack(b, () => { r.n++; if (r.n >= r.need) { r.end(); return; }
+      // ลูกสุดท้าย: จดหมายปลอมแตกเป็นดาว ลิ่นลิ่นขี่น้ำพุขึ้นไปส่งดาวตกใส่วาฬ
+      if (r.n + 1 >= r.need) { const p = b.g.position; b.fly = null; b.on = b.film.visible = false; b.btns.forEach(q => { q.g.visible = false; });
+        b.gone = .01; snd('pop');
+        fx.star(p.x, 1.8); stage.play('fin', () => { b.g.visible = false; r.n++; later(.3, r.good); }, whaleHit); return; }
+      sendBack(b, () => { r.n++;
         r.st = 'in'; boss.st = 'attack'; later(.4, () => { if (boss.st === 'attack') boss.st = 'idle'; }); snd('block'); fx.hit(BX - 1.4, 1.2, -1, true);
         b.g.visible = b.on = true;
         const x1 = Math.max(LX + 1.2, Math.min(BX - 6, P.x)); mark.position.x = x1; mark.visible = true;
@@ -6009,7 +6267,9 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project, epic }) {
       done: () => sortN === SORT.length && !ui.talking, apply: open('sort') },
     { id: 'rise', gx: AT.rise, done: () => P.x > AT.arena && P.ground && P.y > -.2 },
     { id: 'boss', gx: LX + 3,
-      tick() { if (boss.phase === 'wait' && P.x > LX + 2 && P.ground) { boss.phase = 'intro'; if (boss.round) startRound(); else ui.talk(say.boss, demo1); } },
+      tick() {
+        if (boss.phase === 'wait' && P.x > LX + 2 && P.ground) { boss.phase = 'intro';
+          if (boss.round) startRound(); else stage.play('intro', () => ui.talk(say.boss, demo1)); } },
       done: () => false }
   ];
   function complete() { const q = quests[L.q]; if (!q) return; if (q.apply) q.apply(false); fx.star(P.x, P.y + 1.8); snd('quest'); L.q++; if (!L.over) save(); }
@@ -6020,7 +6280,8 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project, epic }) {
   L.respawn = () => { const [x, y] = World3.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = P.fade = 1.5; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(Content.say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y);
     snd('spawn');
-    if (boss.phase !== 'done' && at('boss')) { calmDown(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back();
+    if (boss.phase !== 'done' && at('boss')) { calmDown(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back(); stage.stop();
+      boss.round = Math.min(ROUNDS - 1, boss.round);
       Object.assign(boss, { phase: 'wait', hp: 1, st: 'idle' }); } };
   L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm(); };
   // โดนเบ็ดหรือเม่นครบ 2 ครั้ง: เบ็ดพักนานขึ้น
@@ -6104,7 +6365,7 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project, epic }) {
       const f = ['near', 'stamp'].includes(b.st) || b.st === 'ok' && wave && wave.lock; b.hot += ((f ? 1 : 0) - b.hot) * Math.min(1, dt * 10);
       b.fade += ((b.dim && !f ? 0 : 1) - b.fade) * Math.min(1, dt * 10);
       b.g.scale.setScalar((.2 + .8 * b.pop) * (b.fly ? .55 + .45 * (b.fly.back ? b.fly.t : 1 - b.fly.t) : 1));
-      b.card.scale.setScalar((1 + b.hot * .07) * (1 - b.gone) * (b.last && b.fly ? Math.max(0, 1 - b.fly.t * 6) : 1) + .001);
+      b.card.scale.setScalar((1 + b.hot * .07) * (1 - b.gone) + .001);
       b.card.rotation.z = S(b.shake * 40) * b.shake * .25 + b.gone * 2 - (b.fly ? b.fly.t * 6.3 : 0);
       b.card.position.set(0, 3.3 + b.hot * .04 + S(t * 2 + b.i * 2) * .04, b.hot * .25); b.film.position.y = 3.05 + S(t * 2 + b.i * 2) * .04;
       const s = S(t * 2.6 + b.i) * .03; b.film.scale.set(2.02 * (1 + s), 1.98 * (1 - s), 1);
@@ -6126,14 +6387,13 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project, epic }) {
       ui.prompt({ x: v[0], y: v[1], text: TX.rally.now, cue: true }); } else ui.prompt(null);
       L.use = false;
     // วาฬ: ลอยอยู่ในน้ำขวาลาน
-    whale.root.visible = P.x > AT.rise - 6 && P.y > -8;
-    boss.lean = Math.max(0, (boss.lean || 0) - dt * 1.3); boss.hop = Math.max(0, (boss.hop || 0) - dt / 1.5); showStep(dt, t);
-    if (whale.root.visible) { whale.root.rotation.z = -.24 * S(boss.lean * PI * .5) + S(boss.hop * PI * 2) * .3;
+    const wv = P.x > AT.rise - 6 && P.y > -8; whale.root.visible = wv && !stage.hidden;
+    bowStep(dt);
+    if (whale.root.visible) { whale.root.rotation.z = 0;
       whale.root.rotation.y = boss.st === 'pure' ? -.25 : -.55;
-      whale.root.position.set(BX + (boss.flash > 0 ? S(t * 60) * .15 : 0), WY + S(t * 1.6) * .12 + S(boss.hop * PI) * 2.6, -.4);
-      if (boss.hop > 0 && boss.hop < .06 && !boss.wet) { boss.wet = true; fx.splash(BX, -1); snd('geyser'); }
-      whale.tick(t, boss.st); }
-    if (boss.st === 'hurt' && boss.flash <= 0 && boss.phase !== 'mail') boss.st = 'idle';
+      whale.root.position.set(BX + (boss.flash > 0 ? S(t * 60) * .15 : 0), WY + S(t * 1.6) * .12, -.4); whale.tick(t, boss.st); }
+    if (wv) stage.step(dt, busy);
+    if (boss.st === 'hurt' && boss.flash <= 0 && boss.phase !== 'mail' && !stage.on) boss.st = 'idle';
     ui.boss(at('boss') && !['wait', 'intro', 'demo'].includes(boss.phase) ? { left: Math.max(0, ROUNDS - boss.round - 1 + boss.hp), stun: 0, shield: false } :
       null);
     // เป้าหมาย คำใบ้ แถบความคืบหน้า
@@ -6618,8 +6878,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
     hit() { go.press(); fx.hit(GOX, 1.2, P.face); snd('press'); snd('shoot'); const [pts, won] = trace();
       Object.assign(route, { fire: 1, len: 0, t: 0, hop: 0, won }); help.path = pts;
       later(legs(pts).reduce((a, b) => a + b, 0) / SPEED + (won ? .1 : .7), won ? solved : missed); } });
-  function solved() { if (!route.on) return; route.done = 1; snd('right'); dragonHit(true);
-    later(2, () => { const w = wave; ui.explain({ ok: true, head: XP.right, by: TX.brag, text: plain(w.text), why: route.why },
+  function solved() { if (!route.on) return; route.done = 1; snd('right'); dragonHit();
+    later(1.3, () => { const w = wave; ui.explain({ ok: true, head: XP.right, by: TX.brag, text: plain(w.text), why: route.why },
       () => { wave = null; wrongN = 0; endRoute(); nextRound(); }); }); }
   function missed() { if (!route.on) return; const why = route.why, bad = firstWrong(); help.n++; help.ask = lead(bad); help.ask = route.m.indexOf(help.ask);
     snd('laugh');
@@ -6682,20 +6942,20 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
     if (boss.round || aid.falls > 2) berry.set(BX - 13 + Math.random() * 3); }
   function angry() { Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: aid.plan(PLAN[boss.round]) }); snd('laugh');
     fx.warn(BX - 4, 0); }
-  /* ฉากจบรอบขั้น 4: ถ้ำมืดลงอีก แสงสายรุ้งแตกจากมงกุฎไปทั่วถ้ำ ภาพช้าลง; ชนะแล้วผลึกทั้งถ้ำสว่างไล่กัน */
-  const GEMS = ['#ff8ad0', '#5fd8ff', '#ffd23f', '#ffffff', '#b79bf5'];
-  function blaze(x, y, w, d) { epic.rays(x, y, w, { rb: 1, n: 9, d, s: .5, z: .4 }); epic.title(TX.route.blaze, d); boss.lean = 1; epic.slow(.5, .35);
-    snd('perfect');
-    fx.spray('star', 34, { x, y, z: .5, g: 1.4, drag: 1, size: .17, life: 1.6 }, [3, 10], GEMS, 1.4, 4.9); }
-  function dragonHit(big) { if (big) blaze(...CROWN[boss.round], 17, 1.9);
- boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; crownLook(boss.round + 1); const c = CROWN[boss.round]; fx.gem(c[0], c[1], '#ff8fd0');
+  /* ฉากเปิดตัว ท่าปิดรอบ และฉากชนะอยู่ใน js/show.js: แสงจากกระจกโดนมงกุฎ > อธิบายคำตอบ > ท่าปิดรอบ */
+  const GEMS = ['#ff8ad0', '#5fd8ff', '#ffd23f', '#ffffff', '#b79bf5'],
+    stage = L.stage = makeShow({ scene, P, L, fx, epic, boss, lv: 4, BX, own: 's', TX: TX.show });
+  function dragonHit() { const c = CROWN[boss.round]; epic.rays(c[0], c[1], 9, { rb: 1, n: 9, d: 1.1, s: .5, z: .4 }); snd('perfect');
+    fx.spray('star', 16, { x: c[0], y: c[1], z: .5, g: 1.4, drag: 1, size: .17, life: 1.2 }, [3, 8], GEMS, 1.4, 4.9);
+    boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; crownLook(boss.round + 1); fx.gem(c[0], c[1], '#ff8fd0');
     fx.hit(c[0], c[1], 1, true); fx.hit(BX - 1, 2.2, 1, true); fx.slam(BX - 2, 0); snd('king'); snd('thud'); }
-  function nextRound() { boss.round++;
-    if (boss.round < ROUNDS) { ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); snd('gem'); startRound(); save(); return; }
-    for (let i = 0; i < 12; i++) later(.1 + i * .14, () => { const x = BX + 1 - i * 1.4, y = 1.2 + (i * 2.3) % 4.4; fx.star(x, y); snd('turn' + (1 + i % 6));
-      fx.spray('star', 7, { x, y, z: -.8, g: 1, drag: 1.6, size: .2, life: 1.1 }, [1.5, 4], GEMS); });
-    epic.rays(BX - 6, 3.4, 26, { rb: 1, n: 10, d: 2.2, z: -2.2, glow: 0 }); calmDown(); boss.phase = 'end'; boss.st = 'pure'; boss.t = 2.4; fx.purify(BX, 0);
-    fx.win(BX - 6, 1); snd('purify'); snd('fanfare'); P.cheer = 3; }
+  function nextRound() { boss.round++; calmDown(); crownLook(boss.round); boss.hp = 0; boss.phase = 'show'; if (boss.round < ROUNDS) save();
+    stage.play('fin', () => {
+      if (boss.round < ROUNDS) { ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); snd('gem'); startRound(); return; }
+      for (let i = 0; i < 12; i++) later(.1 + i * .14,
+        () => { const x = BX + 1 - i * 1.4, y = 1.2 + (i * 2.3) % 4.4; fx.star(x, y); snd('turn' + (1 + i % 6)); });
+      Object.assign(boss, { phase: 'end', st: 'pure', t: 2.5 }); stage.play('win'); fx.purify(BX - 3.4, 0); fx.win(BX - 6, 1); snd('purify'); snd('fanfare');
+      P.cheer = 3; }); }
   const berry = (() => { const g = W.heals[0].clone(); scene.add(g); g.visible = false; W.heals.push(g);
     return { g, set(x) { g.position.set(x, .72, 0); g.visible = true; fx.star(x, .9); } }; })();
   const shard = (x, wait) => { const g = ring(1.1); g.position.x = x; const h = G(g, 0, 11, 0); crystal(h, 1.15, '#c98bff', 0, .75, 0, PI);
@@ -6751,7 +7011,7 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
     { id: 'boss', gx: LX + 3,
       tick() {
         if (boss.phase === 'wait' && !reg && P.x > LX + 1.6 && P.ground) { boss.phase = 'intro';
-          if (boss.round) startRound(); else ui.talk(say.boss, startRound); } },
+          if (boss.round) startRound(); else stage.play('intro', () => ui.talk(say.boss, startRound)); } },
       done: () => false }
   ];
   function complete() { const q = quests[L.q]; if (!q) return; if (q.apply) q.apply(false); fx.star(P.x, P.y + 1.8); snd('quest'); L.q++; if (!L.over) save(); }
@@ -6763,8 +7023,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
     reg = World4.reg = regOf(x); L.snap = true; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(Content.say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y);
     snd('spawn');
-    if (boss.phase !== 'done' && at('boss')) { calmDown(); wave = null; timers.length = 0; berry.g.visible = false; aid.back();
-      Object.assign(boss, { phase: 'wait', hp: 1, st: 'idle' }); } };
+    if (boss.phase !== 'done' && at('boss')) { calmDown(); wave = null; timers.length = 0; berry.g.visible = false; aid.back(); stage.stop();
+      boss.round = Math.min(ROUNDS - 1, boss.round); Object.assign(boss, { phase: 'wait', hp: 1, st: 'idle' }); } };
   L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm(); };
   L.miss = () => { };
   L.faint = () => { if (fell.cp !== L.cp) Object.assign(fell, { cp: L.cp, n: 0 }); fell.n++;
@@ -6897,14 +7157,15 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
         const v = c && project(c[0], c[1], 0); if (!c) aid.prompt(busy); else ui.prompt(c ? { x: v[0], y: v[1], text: c[2], cue: true } : null); }
     L.use = false;
     // มังกร
-    dragon.root.visible = !reg && P.x > 58;
+    const dv = !reg && P.x > 58; dragon.root.visible = dv && !stage.hidden;
     if (dragon.root.visible) { dragon.root.rotation.y = boss.st === 'pure' ? -.25 : -.6; dragon.root.position.x = BX + (boss.flash > 0 ? S(t * 60) * .15 : 0);
       dragon.tick(t, boss.st); }
     // ช่วงต่อทางแสง: มังกรย่อตัวให้ปากอยู่ระดับกระจกแถวล่าง และฉากหลังหรี่ลง
     low += ((route.on || fly.on ? 1 : 0) - low) * Math.min(1, dt * 9); dragon.root.scale.y = 1.12 * (1 - .21 * low); dragon.root.rotation.z = .105 * low;
-    deep += ((route.done ? 1 : 0) - deep) * Math.min(1, dt * 6); boss.lean = Math.max(0, (boss.lean || 0) - dt * .8);
-    dragon.root.rotation.z -= .16 * S(boss.lean * PI * .5); dim.material.opacity = (.42 + .25 * deep) * low; dim.visible = low > .02;
-    if (boss.st === 'hurt' && boss.flash <= 0 && boss.phase !== 'route') boss.st = 'idle';
+    deep += ((route.done ? 1 : 0) - deep) * Math.min(1, dt * 6);
+    dim.material.opacity = (.42 + .25 * deep) * low; dim.visible = low > .02;
+    if (dv) stage.step(dt, busy);
+    if (boss.st === 'hurt' && boss.flash <= 0 && boss.phase !== 'route' && !stage.on) boss.st = 'idle';
     ui.boss(at('boss') && !['wait', 'intro'].includes(boss.phase) && (!route.on || route.done) && !(wave && wave.boss) ?
       { left: Math.max(0, ROUNDS - boss.round - 1 + boss.hp), stun: 0, shield: false } : null);
     // เป้าหมาย คำใบ้ แถบความคืบหน้า
@@ -7342,7 +7603,7 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     const b = boss, T5 = team, here = show && !['wait', 'intro'].includes(b.phase), sky5 = b.phase === 'sky' || b.phase === 'combo' && cb.r === 1;
     if (!here) { team.all.forEach(o => o.visible = false); deck.visible = goo.visible = false;
       Object.assign(T5, { cut: true, k: 0, wait: 0 }); gooK = 0; return; }
-    const done = ['done', 'end'].includes(b.phase); T5.byeT += dt;
+    let big5 = null; const done = ['done', 'end'].includes(b.phase); T5.byeT += dt;
     // วาฬส่งลิ่นลิ่นถึงพื้นก่อน แล้วค่อยลา; รอบสุดท้ายอยู่ฉลองต่อ
     if (T5.bye === 1 && !P.ground) T5.byeT = 0; if (T5.bye >= 0 && T5.byeT > (done ? 2 : 1.1)) T5.on = T5.bye = -1;
     // เมฆมาเฉพาะตอนให้เลือกเพื่อน เลือกแล้วรอตัวที่เหลือขึ้นเมฆก่อน แล้วลอยออกนอกจอ ระหว่างสู้ลานต้องโล่ง (ผู้ใช้กำหนด)
@@ -7357,13 +7618,15 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       else if (T5.up) { if (T5.k > .7) { key = 'pick'; q = [...picks[i].home, picks[i].k, .1]; } }
       else if (on && i === 1 && !sky5 && P.ground && b.phase !== 'dodge') { key = 'land'; q = [P.x + 1.9, PEAK, -1.1, .5, .3]; }
       else if (on && i === 1 && !sky5 && seat.key === 'land') { key = 'land'; q = [seat.now[0], PEAK, -1.1, .5, .3]; }
-      else if (on && i === 1) { key = 'ride'; const a = L.act && L.act.rz || 0;
-        q = [P.x - .1 + 1.62 * S(a), Math.max(PEAK, P.y - 1.62 * C(a)), sky5 ? P.y < PEAK + 1.6 ? -1.1 * ez((PEAK + 1.6 - P.y) / 1.5) : 0 : -1.1, .5, 1]; }
+      else if (on && i === 1) { key = 'ride'; const a = L.act && L.act.rz || 0, W5 = b.phase === 'combo' && cb.t && cb.w5;
+        q = [P.x - .1 + 1.62 * S(a), Math.max(PEAK, P.y - 1.62 * C(a)), sky5 ? P.y < PEAK + 1.6 ? -1.1 * ez((PEAK + 1.6 - P.y) / 1.5) : 0 : -1.1, .5, 1];
+        if (W5) { q = [W5.X, W5.Y, 0, W5.s, 1]; big5 = W5; } }
       else if (on) { key = 'help'; q = [LX + (i ? 1.1 : -.2), PEAK + Math.abs(S(t * 3)) * .08, i ? -1.4 : -2.2, i ? .62 : .55, .7]; }
       // เมฆกับจุดรอนอกจอ สลับกันได้ทันทีเพราะทั้งคู่อยู่นอกจอ
       seat.put(key, q, dt, T5.cut || rest && (key === 'away' && seat.key === 'deck' || key === 'deck' && seat.key === 'away'));
       const sit = key === 'deck' && !seat.moving; m.lite.visible = sit; m.root.visible = !sit && !(key === 'away' && !seat.moving);
-      if (i === 1 && on && L.act && L.act.rz) m.root.rotation.z = L.act.rz;
+      if (i === 1 && big5) { m.root.position.set(big5.X, big5.Y, -.3); m.root.scale.setScalar(big5.s); m.root.rotation.z = big5.a; }
+      else if (i === 1 && on && L.act && L.act.rz) m.root.rotation.z = L.act.rz;
       if (T5.bye === i) m.root.rotation.z = S(t * 13) * .14;
       if (sit) { m.lite.position.copy(m.root.position); m.lite.rotation.copy(m.root.rotation);
         m.lite.scale.copy(m.root.scale); } else if (m.root.visible) m.tick(t + i, 'pure'); });
@@ -7418,10 +7681,11 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       if (c.r) { P.x = c.x; P.y = c.y + S(t * 2.4) * .12; b.x += (BX - 1.4 - b.x) * Math.min(1, dt * 3); b.y += (1.5 - b.y) * Math.min(1, dt * 2.5);
         c.bx = b.x; c.by = b.y; }
       if (Math.floor(t * 9) !== Math.floor((t - dt) * 9)) fx.charge(P.x, P.y + .8, 1);
-      if (pressed(dt)) { c.t = .001; c.x = P.x; c.y = P.y; epic.title(TX.combo[c.r], 2.5, true); epic.look(MID + .4, c.r ? PEAK + 1.6 : PEAK + .5, .86, 2.2);
+      if (pressed(dt)) { c.t = .001; c.x = P.x; c.y = P.y; epic.title(TX.combo[c.r], 2.5, true);
+        epic.look(MID + .4, c.r ? PEAK + 2.2 : PEAK + .5, c.r ? 1.04 : .86, 2.6);
         snd('fanfare'); }
       return; }
-    const q = c.t += dt, was = q - dt, at = s => was < s && q >= s; if (at(2.7)) { L.act = null; endRound(); return; }
+    const q = c.t += dt, was = q - dt, at = s => was < s && q >= s; if (at(c.r ? 3 : 2.7)) { L.act = null; endRound(); return; }
     if (c.r === 0) { const x0 = c.bx - 5.4, x1 = c.bx - 1.2; // มาดาม: กระโดดลงพื้นเหนียว ดีดตัวขึ้นไปหมุนฟาดหาง
       if (at(.36)) { snd('land'); fx.bounce(x0, PEAK); } if (at(.62)) { snd('jump'); fx.djump(x0, PEAK); }
       if (q < .36) { const k = q / .36; P.x = lerp(c.x, x0, ez(k)); P.y = PEAK + S(k * PI) * 1;
@@ -7429,14 +7693,29 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       else if (q < .62) { P.x = x0; P.y = PEAK - .14 * S((q - .36) / .26 * PI); Object.assign(A, { st: 'charge', face: 1 }); }
       else if (q < 1.3) { const k = (q - .62) / .68; P.x = lerp(x0, x1, k); P.y = PEAK + 1.3 * k + S(k * PI) * 3.1; A.st = 'dodge'; }
       else hitAndLand(q - 1.3, x1, 1.3, c.bx - 3.8); if (at(1.3)) blast(x1 + .5, PEAK + 1.6, 9, { c: '#ffe08a' }); }
-    else { const ax = MID - 5.2, ay = PEAK + 4.5, x1 = c.bx - 2, y1 = PEAK + 2.5; // วาฬ: พาขึ้นสูงแล้วพุ่งลงมาเป็นดาวตก
-      if (q < 1.25) b.y += (.1 - b.y) * Math.min(1, dt * 4); if (at(.55)) snd('spread');
-      if (q < .55) { const k = ez(q / .55); P.x = lerp(c.x, ax, k); P.y = lerp(c.y, ay, k); A.rz = .3 * S(k * PI); }
-      else if (q < 1.25) { const k = (q - .55) / .7, e = k * k; P.x = lerp(ax, x1, e); P.y = lerp(ay, y1, e); A.rz = -.55 * ez(k * 3);
-        const a = Math.atan2(y1 - ay, x1 - ax);
-        epic.tail(P.x + .6, P.y - .5, a, 9 * ez(k * 1.6), 2.7, { z: -.7 });
-        fx.spray('star', 1, { x: P.x - 1.6, y: P.y, z: .3, g: 2, drag: 1, size: .17, life: .7 }, [.5, 2], STARS); }
-      else hitAndLand(q - 1.25, x1, y1 - PEAK, c.bx - 4.6); if (at(1.25)) blast(x1 + 1.2, PEAK + 1.9, 10, { c: '#c4f4ff' }); if (at(1.95)) sky.on = false; } }
+    /* วาฬ (ผู้ใช้เลือกแบบ ก รุ่น 7.6): พองตัวเป็น 2 เท่า > ถอยเงื้อ > พุ่งลงชนจนราชาแบนกระเด็น > หดกลับ; w5 = ท่าของวาฬ ลิ่นลิ่นยืนบนหัว */
+    else { const SZ = 1.05, X0 = MID - 5, Y0 = PEAK + 1.6, X1 = c.bx - 1.2 - 1.55 * SZ, Y1 = PEAK + .15, w = cb.w5 = cb.w5 || {};
+      if (was < .002) Object.assign(w, { x: P.x, y: P.y - 1.62 });
+      b.y += (.1 - b.y) * Math.min(1, dt * 4); if (at(.1)) snd('charge'); if (at(.9)) snd('spread'); if (at(1.2)) epic.title('', 1.9, true);
+      if (q < .75) { const k = ez(q / .75), z = 1 - (1 - Math.min(1, q / .75)) ** 3; w.s = lerp(.5, SZ, z) + S(cl(q / .75, 0, 1) * PI * 3) * .07 * (1 - k);
+        w.X = lerp(w.x, X0, k); w.Y = lerp(w.y, Y0, k); w.a = .1 * S(k * PI);
+        if (Math.floor(q * 24) !== Math.floor(was * 24)) fx.spray('star', 2, { x: w.X, y: w.Y + w.s * 1.4, z: .8, g: -1, drag: 2, size: .2, life: .7 },
+          [3, 6], STARS); }
+      else if (q < .98) { const k = ez((q - .75) / .23); w.s = SZ; w.X = X0 - .7 * k; w.Y = Y0 + .5 * k; w.a = .22 * k; }
+      else if (q < 1.45) { const k = (q - .98) / .47, e = k * k; w.s = SZ; w.X = lerp(X0 - .7, X1, e); w.Y = lerp(Y0 + .5, Y1, e);
+        w.a = lerp(.22, -.42, ez(k * 2.2)); const a = Math.atan2(Y1 - Y0, X1 - X0) - .05;
+        epic.tail(w.X + 1.2 * SZ, w.Y + 1.1 * SZ, a, 12 * ez(k * 1.8), 4.2 * SZ, { z: -1.2 });
+        fx.spray('star', 2, { x: w.X - SZ, y: w.Y + SZ * (1 + S(q * 60)), z: .6, g: 2, drag: 1, size: .22, life: .7 }, [.5, 2], STARS); }
+      else { const k = cl((q - 1.45) / .35, 0, 1), m = ez((q - 1.95) / .7); w.s = lerp(SZ, .5, m); w.X = lerp(X1 - .9 * S(k * PI * .5), c.bx - 6.2, m);
+        w.Y = Y1 + S(k * PI) * .7 * SZ * .6 + S(m * PI) * 1.2; w.a = lerp(-.42 * (1 - k), 0, m); }
+      const h = 3.24 * w.s, sx = w.X + .1 - h * S(w.a), sy = w.Y + h * C(w.a);
+      if (q < 1.75) { P.x = sx; P.y = sy; A.rz = w.a; A.st = q > .98 ? 'win' : 'idle'; w.px = sx; w.py = sy; }
+      else { const k = cl((q - 1.75) / .7, 0, 1); P.x = lerp(w.px, c.bx - 4.6, ez(k)); P.y = lerp(w.py, PEAK, k * k) + S(k * PI) * 1.1; A.rz = 0;
+        A.st = k < 1 ? 'dodge' : 'win'; }
+      if (q > 1.45) { const v = q - 1.45; b.x = lerp(c.bx, BX + .4, ez(v / .45)); b.y = .1 + S(cl(v / .8, 0, 1) * PI) * 1.5; b.sq = Math.max(0, 1 - v / .5); }
+      if (at(1.45)) { const x = X1 + 1.5 * SZ, y = PEAK + 1.7; blast(x, y, 9 + 3 * SZ, { c: '#c4f4ff' }); fx.splash(x, PEAK); fx.slam(x - 1.4, PEAK);
+        fx.spray('drop', 34, { x, y: PEAK + .6, z: .9, g: 9, drag: .5, size: .26, life: 1.3 }, [5, 12], ['#ffffff', '#bff0ff', '#7fd8ff'], .5, 2.64); }
+          if (at(2.5)) sky.on = false; } }
   // หลังชน: ลิ่นลิ่นเด้งกลับลงพื้นแล้วดีใจ ราชากระเด็นถอยไปขวา
   function hitAndLand(q, x1, h, x2) { const b = boss, k = cl((q - .12) / .62, 0, 1), A = L.act; P.x = lerp(x1, x2, ez(k));
     P.y = PEAK + h * (1 - k * k) + S(k * PI) * .9;
@@ -7500,12 +7779,26 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     if (k < 1) return false;
     b.lean = 1; b.flash = .2; epic.rays(x, y, 6.5, { d: .8, z: to[2] + .2 }); epic.slow(.3, .35); fx.hit(x, y, 1, true); snd('shatter'); snd('king');
     fx.spray('star', 12, { x, y, z: .5, g: 5, drag: 1, size: .19, life: .9 }, [3, 7], ['#ffd23f', '#ffffff', '#ff8ad0']);
-    s.f.busy = false; s.f.at = [x, y, s.h.position.z]; s.f.k = 0; s.f.hp -= 3; struck(s.f); return true; }
+    s.f.hp -= 2; struck(s.f); if (s.f.hp <= 0) crack(s); goldHome(s); return false; }
+  function goldHome(s) { s.home = .001; s.p0 = s.h.position.toArray(); s.back = 0; s.far = s.p0[0] < LX;
+    s.gm = []; s.h.traverse(m => { if (!m.material || !m.material.color) return; const q = m.material = m.material.clone(), to = GOLD[q.color.getHexString()];
+      s.gm.push({ q, from: q.color.clone(), to: to && new T.Color(to), glow: q.emissiveIntensity || 0, op: m.isSprite ? q.opacity : 0 }); }); }
+  // กระแทกแล้วเด้งกลับ (หรือหลบพ้นแล้วลอยวนกลับทางด้านบน ไม่หลุดจอแล้วหาย)ไปข้างตัวราชา สีทองค่อย ๆ จางเป็นม่วงระหว่างลอย
+  const GOLD = { ffc93a: '#8a78ea', f0a91c: '#6f5cd4' };
+  function goHome(s, dt) { s.home += dt;
+    const K = king.root.position, i = s.f.i, k = Math.min(1, s.home / (s.far ? 1.3 : .75)), e = s.far ? ez(k) : 1 - (1 - k) ** 2, p = s.p0,
+      to = [K.x + i * 3.3 - 2, K.y + .7, K.z + 1.5];
+    s.h.position.set(lerp(p[0], to[0], e), lerp(p[1], to[1], e) + S(k * PI) * (s.far ? 4 : 1.3), lerp(p[2], to[2], e));
+    s.h.rotation.z = S(k * PI * 3) * .5 * (1 - k); s.h.scale.setScalar(lerp(.85, .7, e));
+    const c = ez((k - .25) / .7); s.gm.forEach(o => { if (o.to) { o.q.color.copy(o.from).lerp(o.to, c); if (o.glow) o.q.emissiveIntensity = o.glow * (1 - c); }
+      if (o.op) o.q.opacity = o.op * (1 - c); });
+    if (k < 1) return false; s.f.busy = false; s.f.at = null; s.f.k = 1; return true; }
 
   function shotStep(dt, t, hurt) { const b = boss, rel = P.y - PEAK;
     for (let i = b.shots.length - 1; i >= 0; i--) { const s = b.shots[i]; if (!s) continue; let dead = false; s.t += dt;
       if (s.crack) { s.crack += dt; const k = Math.min(1, s.crack / .24); s.h.scale.setScalar(Math.max(.01, 1.15 * (1 + S(k * PI) * .25) * (1 - k * k)));
         if (s.ring) s.ring.visible = false; dead = k === 1; }
+      else if (s.home) dead = goHome(s, dt);
       else if (s.back) dead = flyBack(s, dt);
       else if (s.kind === 'slam') { if (s.t < s.d * .5) s.x += (cl(P.x, LX + .6, RX - 3) - s.x) * Math.min(1, dt * 9);
         const left = s.d - s.t, up = Math.min(1, s.t / .35); s.ring.position.x = s.h.position.x = s.x; s.disc.scale.setScalar(cl(s.t / s.d, .05, 1));
@@ -7530,7 +7823,8 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
         if (g && s.t > s.d && d < 3 && d > -.4 && P.atk > 0 && !s.back) { s.back = .001; s.p0 = s.h.position.toArray(); fx.hit(s.x - .6, PEAK + 1.2, 1, true);
           snd('perfect'); snd('swing'); P.inv = Math.max(P.inv, 1.6); epic.freeze(.1); epic.title(TX.countered, 1.5);
           epic.look(MID + .6, PEAK, .8, 1.2); }
-        else if (Math.abs(d) < (g ? 1 : 1.05) && rel < (g ? 1.5 : 1.35) && s.t > s.d) hurt(s.x, s.kind); if (s.x < LX - 3) dead = true; }
+        else if (Math.abs(d) < (g ? 1 : 1.05) && rel < (g ? 1.5 : 1.35) && s.t > s.d) hurt(s.x, s.kind);
+          if (s.x < LX - 3) { if (g) goldHome(s); else dead = true; } }
       else if (s.kind === 'bolt') { if (s.t < s.d * .5) s.x += (cl(P.x, LX + .6, RX - 3) - s.x) * Math.min(1, dt * 9);
         s.ring.position.x = s.h.position.x = s.z.position.x = s.x; s.disc.scale.setScalar(cl(s.t / s.d, .05, 1)); const k = Math.min(1, s.t / .35);
         s.h.scale.setScalar(.2 + .8 * k + (s.d - s.t < .3 ? S(t * 60) * .06 : 0)); s.h.position.y = PEAK + s.y0; const f = s.t - s.d;
@@ -7558,11 +7852,11 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       else if (b.t <= 0) {
         if (b.plan.length) { b.next = b.plan.shift(); b.st = 'warn'; snd('warn'); b.t = p.warn; } else { b.st = 'idle';
           if (!b.shots.length && !timers.length && P.ground) askPal(); } } }
-    // รอบ 1: กำปั้นสลับกันทุบแล้วติดพื้น ทุก 3 ครั้งมีกำปั้นทองให้สวน
+    // รอบ 1: กำปั้นสลับกันทุบแล้วติดพื้น ครั้งที่ 2 เป็นกำปั้นทองเสมอ (เดิมครั้งที่ 3 รอบจบก่อนจึงไม่เคยเห็น)
     if (b.phase === 'fists') {
       if (!b.shots.length) { b.t -= dt; if (b.t < .6 && b.st !== 'warn') { b.st = 'warn'; snd('warn'); }
         if (b.t <= 0) { const live = fists.filter(f => f.hp > 0), f = live[b.turn % live.length]; b.turn++;
-          fire(b.turn % 3 === 0 && f.hp > 0 ? 'gold' : 'slam', f); b.st = 'attack'; b.t = 1.1 * aid.slow(); } } }
+          fire(b.turn % 2 === 0 && f.hp > 0 ? 'gold' : 'slam', f); b.st = 'attack'; b.t = 1.1 * aid.slow(); } } }
     if (b.phase === 'stun') { b.stun -= dt; b.x += (BX - 3.4 - b.x) * Math.min(1, dt * 7); b.y += (-.35 - b.y) * Math.min(1, dt * 9);
       b.z += (-.2 - b.z) * Math.min(1, dt * 7); if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) fx.charge(b.x, PEAK + 3.4, 1);
       if (b.stun <= 0) { ui.toast(say.awake); const f = fists[b.turn % 2]; f.hp = 2; Object.assign(b, { phase: 'fists', st: 'idle', t: 1 }); } }
@@ -7587,14 +7881,20 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       if (q.tap || q.go > 0 && cb.w > 1 || cb.w > 6) { q.shout = .01; epic.title(TX.combo[2], 2.1, true); epic.look(MID + .6, PEAK + .4, .88, 1.9);
         snd('fanfare'); snd('perfect'); }
       q.tap = false; q.go -= dt; }
-    else if (q.shout) { const was = q.shout; q.shout += dt; L.mash = null; shoutM.visible = q.shout > .35 && q.shout < 2.1; b.st = 'hurt';
-      const o = ez(q.shout / .25) * (1 - ez((q.shout - 1.45) / .5)), X = b.x - .4, Y = PEAK + 2.1, x0 = P.x + .9, y0 = PEAK + 1, l = Math.hypot(X - x0, Y - y0);
-      if (o > .01) epic.tail(lerp(x0, X, ez(q.shout / .3)), lerp(y0, Y, ez(q.shout / .3)), Math.atan2(Y - y0, X - x0), l * ez(q.shout / .3) + .01, 3.4 * o,
-        { rb: 1, a: o, z: .7 });
-      if (was < .32 && q.shout >= .32) { b.lean = 1.3; b.flash = 1; epic.rays(X, Y, 15, { rb: 1, n: 10, d: 1.6, z: .5 }); epic.slow(.5, .35); snd('shatter');
-        snd('king');
-        fx.spray('star', 34, { x: X, y: Y, z: .8, g: 2, drag: 1, size: .2, life: 1.4 }, [3, 10], STARS); }
-      if (q.shout > 2.2) { noRay(); b.phase = 'last'; b.hp = .12; snd('stun'); return; } }
+    else if (q.shout) { const was = q.shout, u = q.shout += dt, at = v => was < v && u >= v; L.mash = null; b.st = 'hurt'; if (u < 1.75) P.shoot = .2;
+      P.face = 1;
+      const sg = ez((u - .5) / .25) * (1 - ez((u - 1.7) / .2)); shoutM.visible = sg > .01; shoutM.scale.setScalar(sg + .001); q.go = 0;
+      const X = b.x - .55, Y = PEAK + 1.9, X0 = P.x + .75, Y0 = PEAK + .95; q.h = ez((u - .3) / .36); q.tl = ez((u - 1.4) / .42);
+      if (q.h > .01 && q.tl < .99) epic.flow(X0, Y0, X, Y, 2.5 * (1 + S(t * 9) * .05), q.h * 1.0, q.tl);
+      if (at(.62)) { b.flash = .5; epic.rays(X, Y, 13, { rb: 1, n: 10, d: 1.5, z: -.6 }); epic.slow(.35, .4); snd('shatter'); snd('king');
+        fx.spray('star', 26, { x: X, y: Y, z: .9, g: 2, drag: 1, size: .22, life: 1.2 }, [3, 9], STARS); }
+      if (u > .62 && u < 1.8) { b.lean = Math.max(b.lean, .75 + S(t * 34) * .12); b.x += dt * 1.1 + (BX - .2 - b.x) * -Math.min(1, dt * 4);
+        q.dust = (q.dust || 0) + dt;
+        if (q.dust > .05) { q.dust = 0;
+          fx.spray('star', 2, { x: X + .2, y: Y + S(t * 20) * .5, z: .9, g: 4, drag: .8, size: .18, life: .7 }, [3, 7], STARS, -1.2, 1.2); } }
+      if (at(1.78)) { b.lean = 1.3; fx.hit(X, Y, 1, true); fx.slam(b.x, PEAK); snd('thud');
+        fx.spray('star', 24, { x: X, y: Y, z: .9, g: 3, drag: 1, size: .22, life: 1.2 }, [3, 9], STARS); }
+      if (u > 1.95) { noRay(); shoutM.visible = false; b.phase = 'last'; b.hp = .12; snd('stun'); return; } }
     else { const rd = RD * aid.slow(), end = rd + .45 * aid.slow(); q.go -= dt; if (q.tap) q.pop = 1;
       if (Math.floor(q.t * 5) !== Math.floor((q.t - dt) * 5) && q.go > 0) snd('shoot');
       if (!q.u) { q.next -= dt; if (q.next <= 0) { q.u = .001; snd('charge'); } } else { q.u += dt; q.open = q.u > rd - .2 && q.u < end;
@@ -7613,11 +7913,18 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       hoop.scale.setScalar(1.05 + (q.ok ? 1.5 : -.25) * (1 - q.out * q.out)); hoopM.opacity = q.out; }
     hoop.visible = !!q.u || q.out > 0;
     const x0 = P.x + .9, y0 = PEAK + .95, x1 = b.x - 1.5 * b.size, y1 = PEAK + 2, x = x0 + (x1 - x0) * (.12 + .8 * cl(q.v, 0, 1)),
-      y = y0 + (y1 - y0) * (x - x0) / (x1 - x0), w = q.w + S(t * 40) * .06, on = !q.shout || q.shout < 1;
-    [mine.g, his2.g, core].forEach(o => o.visible = on); foe.g.visible = on && !q.shout; mine.set(x0, y0, x, y, w);
-    his2.set(pal(2).position.x + .8, PEAK + 2.35, x, y, w); foe.set(x, y, x1, y1, q.fw + S(t * 44) * .07);
+      y = y0 + (y1 - y0) * (x - x0) / (x1 - x0), w = q.w + S(t * 40) * .06, u = q.shout || 0, on = true, gone = 1 - ez((u - .3) / .25), fly = u ? q.h : 0,
+        end = u ? ez((u - .62) / .16) : 0;
+    [mine.g, his2.g, core].forEach(o => o.visible = on); foe.g.visible = u < .25; if (gone < .02) mine.g.visible = false; if (u > 1.6) his2.g.visible = false;
+    core.visible = end < .99;
+    mine.set(x0, y0, x, y, (w + ez(u / .3) * .7) * Math.max(.01, gone));
+    const mx = u ? lerp(x, x0 + 2.1, ez((u - .3) / .3)) : x, my = u ? lerp(y, y0 + .45, ez((u - .3) / .3)) : y;
+    his2.set(pal(2).position.x + .8, PEAK + 2.35, mx, my, w * (1 + ez(u / .3) * .5) * (1 - ez((u - 1.3) / .3) * .99));
+    foe.set(x, y, x1, y1, (q.fw + S(t * 44) * .07) * (1 - ez(u / .22) * .97));
     q.x = x; q.y = y; hoop.position.set(x, y, .6);
-    core.position.set(x, y, .5); core.scale.setScalar(q.w + S(t * 30) * .06 + (q.shout ? q.shout : 0));
+    { const hx = lerp(x0, b.x - .55, fly), cx = Math.max(x, hx);
+      core.position.set(cx, lerp(y, PEAK + 1.9, cl((cx - x) / Math.max(.01, b.x - .55 - x), 0, 1)), .9);
+      core.scale.setScalar((q.w + S(t * 30) * .06 + ez(u / .3) * .55 + end * .8) * (1 - end * end) + .001); }
     rays.forEach((s, i) => { const a = i * .785 + t * 3, r = 1 + S(t * 9 + i) * .3; s.position.set(C(a) * r, S(a) * r, .3); }); }
 
   /* ══ ฉากจบทั้งเกม ══ fin: คำขอโทษ > ข่าวจริงลอยผ่านฟ้า > ตราผู้พิทักษ์เมฆ > งานฉลอง (เดินคุยกับเพื่อนได้) > หน้าจบ; กดข้ามได้ตลอด */
@@ -7807,7 +8114,8 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       aura.visible = aura.material.opacity > .01;
       king.root.position.set(lerp(b.x, MID + 1, m) + (b.flash > 0 ? S(t * 60) * .15 : 0) + ln * .5, PEAK + lerp(b.y, -.5, m) + S(m * PI) * 1.2,
         lerp(b.z, -13, m));
-      king.root.scale.setScalar(k); king.root.rotation.y = b.st === 'pure' ? -.2 : lerp(-.45, -.1, m); king.root.rotation.z = -.3 * ln;
+      king.root.scale.set(k * (1 + .28 * (b.sq || 0)), k * (1 - .34 * (b.sq || 0)), k); king.root.rotation.y = b.st === 'pure' ? -.2 : lerp(-.45, -.1, m);
+      king.root.rotation.z = -.3 * ln;
       king.tick(t, ln > .35 && b.st !== 'pure' ? 'hurt' : b.st); const K = king.root.position;
       const show = ['wait', 'intro', 'dodge', 'ask', 'fists', 'rest'].includes(b.phase) && b.round < 1 || b.phase === 'dodge';
       fists.forEach((f, i) => { f.g.visible = show && !f.busy && f.hp > 0; if (!f.g.visible) { if (!f.busy) f.k = 0; return; }
@@ -7822,7 +8130,7 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
         v.m.tick(t + v.i, v.hurt > 0 ? 'hurt' : 'idle'); }); }
     { const m = P.x > 139.6 && P.y > PEAK - 4 && !['end', 'done'].includes(b.phase) ? 1 : 0; if (!L.hunt && !fin.st && W.mood !== m) W.setMood(m); }
     // ป้ายลอย
-    const gs = b.shots.find(s => s.kind === 'gold' && !s.back && !s.crack && s.t > s.d * .4), st = stuck(),
+    const gs = b.shots.find(s => s.kind === 'gold' && !s.back && !s.home && !s.crack && s.t > s.d * .4), st = stuck(),
       byeAt = team.bye === 1 && team.byeT <= 0 ? -1 : team.bye,
       cue = busy ? null :
         gs ? [Math.min(gs.x, P.x + 1.4), PEAK + (W.tall ? 4 : 3), TX.punch] :
@@ -9362,7 +9670,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     P.st = st;
     if (st === 'run') { P.stepT -= dt; if (P.stepT < 0) { P.stepT = .13; fx.step(P.x, P.y, P.face); } } if (st === 'dodge') fx.roll(P.x, P.y, P.face);
     if (st === 'glide') fx.glide(P.x, P.y, P.face);
-    P.yaw += ((st === 'idle' || st === 'win' ? .5 : 1.12) * P.face - P.yaw) * Math.min(1, dt * 14); hero.root.position.set(P.x, P.y, 0);
+    P.yaw += ((st === 'idle' || st === 'win' ? .5 : 1.12) * P.face - P.yaw) * Math.min(1, dt * 14); hero.root.position.set(P.x, P.y, L.act && L.act.z || 0);
     hero.root.rotation.z = L.act && L.act.rz || 0;
     hero.root.scale.x = P.yaw < 0 ? -1 : 1; hero.spin.rotation.y = Math.abs(P.yaw);
     hero.pose(t, st, L.act ? L.act.k || 0 : P.shoot > 0 ? 1 - P.shoot / .4 : kk, Math.min(1, dt * 22), dt);
@@ -10176,8 +10484,9 @@ const Bot6 = {
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '7.4'; // 7.0 = เวอร์ชันเต็ม, 7.1 = ดันลำแสงแบบกดค้าง และเมฆกองเชียร์, 7.2 = เกมเล่นเองไม่สั่นบนจอ 120Hz,
-  // 7.3 = บอสด่าน 5 ลานโล่ง และดันแสงไม่กระตุก, 7.4 = ฉากอลังการของบอสไล่ระดับด่าน 1 ถึง 5
+const VERSION = '7.6'; // 7.0 = เวอร์ชันเต็ม, 7.1 = ดันลำแสงแบบกดค้าง และเมฆกองเชียร์, 7.2 = เกมเล่นเองไม่สั่นบนจอ 120Hz,
+  // 7.3 = บอสด่าน 5 ลานโล่ง และดันแสงไม่กระตุก, 7.4 = ฉากอลังการของบอสไล่ระดับด่าน 1 ถึง 5,
+  // 7.5 = เกลียวสายรุ้งและหมัดทองออกให้เห็นเสมอ, 7.6 = ฉากเปิดตัว ปิดรอบ ชนะ ของบอสด่าน 1-4 และวาฬตัวใหญ่ด่าน 5
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
@@ -10279,7 +10588,7 @@ const Dev = !window.demo ? null : (() => {
   const A2 = World2.AT, A3 = World3.AT, A5 = World5.AT,
     boss = (cp, q, x, y) => [[1, 0], [2, 1], [3, 2]].map(([n, r]) => ['บอส ' + n, cp, q, r, x, y]).concat([['จบด่าน', cp, q, 2, x + 3, y, 1]]);
   const SPOTS = { 1: [['ลานฝึก'], ['ทุ่งผลึก', 1, 8], ['กระดานโหวต', 2, 9], ['หมู่บ้าน', 3, 10], ['กระดานข่าว', 5, 11, 0, 179, 0], ...boss(6, 12, 202.6, 0)],
-    2: [['ประตูเมือง'], ['ถนนลูกกวาด', 1, 2], ['ต่อแชท', 1, 3, 0, A2.order - 7, 0], ['แม่น้ำ', 2, 5], ['ลานหน้ากาก', 3, 7, 0, A2.plaza - 7.5, 27],
+    2: [['ประตูเมือง'], ['ถนนลูกกวาด', 1, 2], ['ต่อแชท', 1, 3, 0, A2.order - 7, 0], ['แม่น้ำ', 2, 5], ['ลานหน้ากาก', 3, 7, 0, A2.plaza - 7.6, 27],
       ...boss(4, 8, A2.boss - 14.4, World2.PEAK)],
     3: [['ท่าเรือ'], ['สะพานฟอง', 1, 1], ['หอจดหมาย', 1, 2, 0, A3.post - 7, 0], ['ดำน้ำ', 2, 3], ['ใต้ทะเลสาบ', 3, 4],
       ['คัดจดหมาย', 3, 4, 0, A3.sort - 7.4, World3.DEEP], ['ลำฟอง', 3, 5, 0, A3.rise - 2.4, World3.DEEP],
