@@ -1,6 +1,6 @@
 /* ด่าน 2 เมืองขนมหวาน: ภารกิจ จุดพัก เรียงแชท ลานหน้ากาก บทลงโทษ บอสมาดามคัสตาร์ด และการบันทึก
    โครงเดียวกับ level1.js: quests เรียงตามลำดับ, apply(now) คือผลที่ค้างอยู่ในฉาก ใช้ซ้ำตอนโหลดเกม */
-function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
+function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
   const { T, G, B, tor, lathe, mat } = Clay, S = Math.sin, PI = Math.PI, TX = Content2, say = TX.say, KEY = 'linlin-level2', snd = Sound.play,
     { H, PEAK, zoneAt, path, floorAt, npcX, AT, PAIR, BONUS } = World2, C0 = AT.plaza, K0 = AT.boss, O0 = AT.order;
   const near = (x, r) => Math.abs(P.x - x) < r, on = f => floorAt(P.y, P.x) === f, friends = mons.filter(m => !m.extra), crowd = mons.filter(m => m.extra),
@@ -181,7 +181,7 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
   // ── บอสมาดามคัสตาร์ด ──
   const BX = K0, LX = BX - 15.4, XS = [BX - 11.5, BX - 7.8, BX - 4.1], HP = 5, ROUNDS = 3, STUN = [6, 5, 5], king = Cast.make('custard');
   king.root.position.set(BX, PEAK, 0); scene.add(king.root);
-  const shell = G(scene, BX, PEAK + 1.9, 0);
+  const shell = G(scene, BX, PEAK + 1.9, 0); let shellK = 0; // เกราะค่อย ๆ โตขึ้นมา ไม่โผล่ทันที
   {
     const m = new T.MeshBasicMaterial({ color: '#ffb0e0', transparent: true, opacity: .26, depthWrite: false }),
       q = Clay.put(shell, new T.SphereGeometry(2.35, 32, 24), m);
@@ -220,9 +220,26 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     if (boss.round || aid.falls > 2) berry.set(BX - 12.4 + Math.random() * 3); }
   function angry() { boss.thick = Math.min(3, boss.thick + 1);
     Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: aid.plan(PLAN[boss.round]) }); snd('laugh'); fx.warn(BX, PEAK); }
-  function nextRound() { boss.round++; boss.stun = 0;
-    if (boss.round < ROUNDS) { fx.gem(BX, PEAK + 2.4, '#ffd23f'); snd('gem'); ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); startRound(); save();
+  /* ฉากจบรอบขั้น 2: แสงกระจาย ร่างแยก 2 ร่างกระเด็นออกข้างแล้วแตกเป็นลูกอม; ชนะแล้วลูกอมโปรยทั่วลาน
+     ร่างแยกเป็นโมเดลรวมชิ้น 2 ร่างวาดพร้อมกัน จึงเพิ่มแค่ราว 3 ครั้งต่อเฟรม */
+  const CANDY = ['#ff6fa8', '#ffd23f', '#7fe0d0', '#b79bf5', '#ff9a5a'], twin = { t: 9, D: new T.Object3D(), TO: [-5.2, 3.2], m: [] }; king.tick(0, 'hurt');
+  for (const p of Herd.bake(king.root, .06)) { const mt = p.mat.clone(), m = new T.InstancedMesh(p.geo, mt, 2);
+    Object.assign(mt, { transparent: true, opacity: .5 });
+    m.renderOrder = p.top ? 3 : 2; twin.m.push(m); scene.add(m); epic.prep(m); }
+  function twinStep(dt) { const w = twin, was = w.t; w.t += dt; const on = w.t < .62, D = w.D; if (was < .62 || on) w.m.forEach(m => { m.visible = on; });
+    if (was < .5 && w.t >= .5) { snd('pop');
+      w.TO.forEach(x => fx.spray('dot', 12, { x: BX + x, y: PEAK + 1.5, g: 7, drag: .8, size: .17, life: 1 }, [2.5, 6], CANDY, .3, 2.84)); }
+    if (!on) return; const k = Math.min(1, w.t / .42), e = 1 - (1 - k) ** 3, q = w.t > .48 ? Math.max(.01, 1 - (w.t - .48) / .13) : .4 + .5 * e;
+    w.TO.forEach((x, i) => { D.position.set(BX + x * e, PEAK + S(k * PI) * .9 + (w.t > .48 ? (1 - q) * .8 : 0), -1.1);
+      D.rotation.set(0, -.45, (i ? -.5 : .5) * e);
+      D.scale.copy(king.root.scale).multiplyScalar(q); D.updateMatrix(); w.m.forEach(m => m.setMatrixAt(i, D.matrix)); });
+    w.m.forEach(m => { m.instanceMatrix.needsUpdate = true; }); }
+  function blow() { boss.lean = 1; twin.t = 0; epic.freeze(.14); epic.rays(BX - .8, PEAK + 1.7, 6.2, { c: '#ffd9ec', d: .9 }); snd('spread');
+    fx.spray('petal', 14, { x: BX - 1, y: PEAK + 1.8, z: .6, g: 3, drag: 1.2, size: .17, life: 1.2 }, [3, 7], CANDY); }
+  function nextRound() { boss.round++; boss.stun = 0; blow();
+    if (boss.round < ROUNDS) { snd('gem'); ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); startRound(); boss.t = 1.9; save();
       return; }
+    fx.fall(BX - 6, PEAK + 7, 17, 60, 1.5, CANDY, ['dot', 'petal', 'star']);
     boss.hp = 0; boss.phase = 'end'; boss.st = 'pure'; boss.t = 1.6; fx.purify(BX, PEAK); fx.win(BX - 5, PEAK + 1); snd('purify'); snd('fanfare');
     P.cheer = 3; }
   const berry = (() => { const g = W.heals[0].clone(); scene.add(g); g.visible = false; W.heals.push(g);
@@ -443,11 +460,13 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     L.use = false;
     // บอส
     const bv = P.x > C0 + 8.8 && P.y > H[2] - 1; king.root.visible = bv && shown();
-    shell.visible = king.root.visible && !boss.jump && ['wait', 'intro', 'dodge', 'shield'].includes(boss.phase);
+    shell.visible = king.root.visible && !boss.jump && !(boss.lean > .15) && ['wait', 'intro', 'dodge', 'shield'].includes(boss.phase);
     if (!bv) { pool.visible = gust.visible = false; }
-    if (king.root.visible) { king.root.rotation.y = boss.st === 'pure' ? -.1 : -.45;
-      king.root.position.set(boss.x + (boss.flash > 0 ? .15 : 0), PEAK + boss.y, 0); king.tick(t, boss.st); shell.rotation.set(t * .4, t * .6, 0);
-      shell.scale.setScalar(1 + boss.thick * .06); shell.children[0].material.opacity = .24 + boss.thick * .12; }
+    boss.lean = Math.max(0, (boss.lean || 0) - dt * 1.5); twinStep(dt); shellK += ((shell.visible ? 1 : 0) - shellK) * Math.min(1, dt * 7);
+    if (king.root.visible) { king.root.rotation.y = boss.st === 'pure' ? -.1 : -.45; king.root.rotation.z = -.26 * S(boss.lean * PI * .5);
+      king.root.position.set(boss.x + (boss.flash > 0 ? .15 : 0) + boss.lean * .4, PEAK + boss.y, 0);
+      king.tick(t, boss.lean > .3 && boss.st !== 'pure' ? 'hurt' : boss.st); shell.rotation.set(t * .4, t * .6, 0);
+      shell.scale.setScalar((1 + boss.thick * .06) * shellK + .001); shell.children[0].material.opacity = .24 + boss.thick * .12; }
     ui.boss(at('boss') && !['wait', 'intro'].includes(boss.phase) ?
       { left: ROUNDS - boss.round - 1 + boss.hp / HP + (boss.round >= ROUNDS ? 1 : 0), stun: boss.phase === 'stun' ? boss.stun / STUN[boss.round] : 0,
         shield: ['dodge', 'shield'].includes(boss.phase) } :

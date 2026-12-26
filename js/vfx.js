@@ -88,6 +88,13 @@ function makeVFX(scene) {
       sheet('arc', { geo: 'full', x, y: y + .5, z: 0, r: [-1.5, 0, f > 0 ? 2.2 : .94], w, flip: f, d: .36, c });
       sheet('arc', { geo: 'full', x, y: y + .56, z: 0, r: [-1.5, 0, f > 0 ? 2.2 : .94], w: w * .78, flip: f, d: .32, c: c2, delay: .03 }); },
     pop(x, y, n = 5, cols = RB) { fan(P.star, n, { x, y, g: 6, drag: 2, size: .13, life: .5 }, 0, 6.28, 2, 4.5, cols); },
+    // ฉากอลังการของบอส: พ่นรอบจุดเดียว / โปรยจากฟ้า (ใช้ถังเดิม จึงไม่เพิ่มจำนวนครั้งที่วาด); เครื่องช้าลดเหลือครึ่งเดียว
+    low: 0,
+    spray(kind, n, o, v, cols, a0 = 0, a1 = 6.28) { fan(P[kind], fx.low ? Math.ceil(n / 2) : n, o, a0, a1, v[0], v[1], cols); },
+    fall(x, y, w, n, d, cols, kinds = ['star', 'petal']) { if (fx.low) n = Math.ceil(n / 2);
+      for (let i = 0; i < n; i++) P[kinds[i % kinds.length]].emit({ x: x + rnd(-w, w) / 2, y: y + rnd(0, 1.5), z: rnd(-2.2, .8), vx: rnd(-.4, .4),
+        vy: rnd(-2.6, -1.4),
+        g: .8, drag: .4, size: rnd(.17, .3), life: rnd(2, 2.9), delay: .01 + i / n * d, color: cols[i % cols.length] }); },
     love(x, y) {
       for (let i = 0; i < 2; i++) P.heart.emit({ x: x + rnd(-.3, .3), y: y + .4, vx: rnd(-.6, .6), vy: rnd(1.8, 2.8), drag: .8, spin: rnd(-1, 1),
         rot: rnd(-.3, .3),

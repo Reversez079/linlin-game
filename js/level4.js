@@ -1,7 +1,7 @@
 /* ด่าน 4 ถ้ำผลึกสายรุ้ง: หมุนแสง ห้อง 3 ห้องที่เลือกเข้าก่อนหลังได้ โจทย์ในโถง บอสมังกรผลึกปลอม และการบันทึก
    โครงเดียวกับ level3.js: quests เรียงตามลำดับ, apply(now) คือผลที่ค้างอยู่ในฉาก ใช้ซ้ำตอนโหลดเกม
    rs[ห้อง] = 0 ยังไม่ได้แสง | 1 ได้แสงแล้ว รอตอบโจทย์ในโถง | 2 ตอบถูกแล้ว */
-function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
+function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
   const { T, G, B, tor, cap, puff, rrect, crystal, glow, mat } = Clay, S = Math.sin, PI = Math.PI, TX = Content4, GL = TX.goal, XP = TX.explain, say = TX.say,
     KEY = 'linlin-level4', snd = Sound.play, { AT, REG, ROOMS, KEY: HK, WIRE, PIC, regOf, zoneAt, npcX } = World4,
     near = (x, r) => Math.abs(P.x - x) < r, cl = (v, a, b) => Math.max(a, Math.min(b, v)), friends = mons.filter(m => !m.extra),
@@ -366,7 +366,7 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
       glow(g, .75, '#ffffff', 0, 0, .1, .8); g.visible = false; return g; }),
     dim = W.flat(Clay.put(scene, new T.PlaneGeometry(90, 160),
       new T.MeshBasicMaterial({ color: '#24145c', transparent: true, opacity: 0, depthWrite: false, fog: false }), BX - 7, 4, -2.35));
-  let low = 0;
+  let low = 0, deep = 0;
   const crownLook = n => dragon.gems.forEach((c, i) => { c.m0 = c.m0 || c.material; c.material = i < n ? mat('#d6d0ea', { rough: .5 }) : c.m0; });
   // ผลึกที่ตอบถูกลอยไปเป็นกระจกบานแรก ป้ายชื่อคำตอบลอยตามไป แล้วไปอยู่ในแถบโจทย์ด้านบน
   const tag = { g: G(scene), text: '' }; tag.g.visible = false;
@@ -426,8 +426,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     hit() { go.press(); fx.hit(GOX, 1.2, P.face); snd('press'); snd('shoot'); const [pts, won] = trace();
       Object.assign(route, { fire: 1, len: 0, t: 0, hop: 0, won }); help.path = pts;
       later(legs(pts).reduce((a, b) => a + b, 0) / SPEED + (won ? .1 : .7), won ? solved : missed); } });
-  function solved() { if (!route.on) return; route.done = 1; snd('right'); dragonHit();
-    later(.8, () => { const w = wave; ui.explain({ ok: true, head: XP.right, by: TX.brag, text: plain(w.text), why: route.why },
+  function solved() { if (!route.on) return; route.done = 1; snd('right'); dragonHit(true);
+    later(2, () => { const w = wave; ui.explain({ ok: true, head: XP.right, by: TX.brag, text: plain(w.text), why: route.why },
       () => { wave = null; wrongN = 0; endRoute(); nextRound(); }); }); }
   function missed() { if (!route.on) return; const why = route.why, bad = firstWrong(); help.n++; help.ask = lead(bad); help.ask = route.m.indexOf(help.ask);
     snd('laugh');
@@ -490,11 +490,20 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     if (boss.round || aid.falls > 2) berry.set(BX - 13 + Math.random() * 3); }
   function angry() { Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: aid.plan(PLAN[boss.round]) }); snd('laugh');
     fx.warn(BX - 4, 0); }
-  function dragonHit() { boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; crownLook(boss.round + 1); const c = CROWN[boss.round]; fx.gem(c[0], c[1], '#ff8fd0');
+  /* ฉากจบรอบขั้น 4: ถ้ำมืดลงอีก แสงสายรุ้งแตกจากมงกุฎไปทั่วถ้ำ ภาพช้าลง; ชนะแล้วผลึกทั้งถ้ำสว่างไล่กัน */
+  const GEMS = ['#ff8ad0', '#5fd8ff', '#ffd23f', '#ffffff', '#b79bf5'];
+  function blaze(x, y, w, d) { epic.rays(x, y, w, { rb: 1, n: 9, d, s: .5, z: .4 }); epic.title(TX.route.blaze, d); boss.lean = 1; epic.slow(.5, .35);
+    snd('perfect');
+    fx.spray('star', 34, { x, y, z: .5, g: 1.4, drag: 1, size: .17, life: 1.6 }, [3, 10], GEMS, 1.4, 4.9); }
+  function dragonHit(big) { if (big) blaze(...CROWN[boss.round], 17, 1.9);
+ boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; crownLook(boss.round + 1); const c = CROWN[boss.round]; fx.gem(c[0], c[1], '#ff8fd0');
     fx.hit(c[0], c[1], 1, true); fx.hit(BX - 1, 2.2, 1, true); fx.slam(BX - 2, 0); snd('king'); snd('thud'); }
   function nextRound() { boss.round++;
     if (boss.round < ROUNDS) { ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); snd('gem'); startRound(); save(); return; }
-    calmDown(); boss.phase = 'end'; boss.st = 'pure'; boss.t = 1.6; fx.purify(BX, 0); fx.win(BX - 6, 1); snd('purify'); snd('fanfare'); P.cheer = 3; }
+    for (let i = 0; i < 12; i++) later(.1 + i * .14, () => { const x = BX + 1 - i * 1.4, y = 1.2 + (i * 2.3) % 4.4; fx.star(x, y); snd('turn' + (1 + i % 6));
+      fx.spray('star', 7, { x, y, z: -.8, g: 1, drag: 1.6, size: .2, life: 1.1 }, [1.5, 4], GEMS); });
+    epic.rays(BX - 6, 3.4, 26, { rb: 1, n: 10, d: 2.2, z: -2.2, glow: 0 }); calmDown(); boss.phase = 'end'; boss.st = 'pure'; boss.t = 2.4; fx.purify(BX, 0);
+    fx.win(BX - 6, 1); snd('purify'); snd('fanfare'); P.cheer = 3; }
   const berry = (() => { const g = W.heals[0].clone(); scene.add(g); g.visible = false; W.heals.push(g);
     return { g, set(x) { g.position.set(x, .72, 0); g.visible = true; fx.star(x, .9); } }; })();
   const shard = (x, wait) => { const g = ring(1.1); g.position.x = x; const h = G(g, 0, 11, 0); crystal(h, 1.15, '#c98bff', 0, .75, 0, PI);
@@ -701,7 +710,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
       dragon.tick(t, boss.st); }
     // ช่วงต่อทางแสง: มังกรย่อตัวให้ปากอยู่ระดับกระจกแถวล่าง และฉากหลังหรี่ลง
     low += ((route.on || fly.on ? 1 : 0) - low) * Math.min(1, dt * 9); dragon.root.scale.y = 1.12 * (1 - .21 * low); dragon.root.rotation.z = .105 * low;
-    dim.material.opacity = .42 * low; dim.visible = low > .02;
+    deep += ((route.done ? 1 : 0) - deep) * Math.min(1, dt * 6); boss.lean = Math.max(0, (boss.lean || 0) - dt * .8);
+    dragon.root.rotation.z -= .16 * S(boss.lean * PI * .5); dim.material.opacity = (.42 + .25 * deep) * low; dim.visible = low > .02;
     if (boss.st === 'hurt' && boss.flash <= 0 && boss.phase !== 'route') boss.st = 'idle';
     ui.boss(at('boss') && !['wait', 'intro'].includes(boss.phase) && (!route.on || route.done) && !(wave && wave.boss) ?
       { left: Math.max(0, ROUNDS - boss.round - 1 + boss.hp), stun: 0, shield: false } : null);
@@ -764,5 +774,5 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     { crowd, boss, quests, fire, m0, m1, picks, route, trace, houseKeys: keys, held, post, orb, cry, ghost, cmp, flow, signs, tag, beads, help, mates,
       startRoute, BX, GOX, X4, dots, cross, rings, webs, rocks, pics,
       prize,
-      OFF, XS, LX, RX, PLAN, lane: XS, enter, leave });
+      OFF, XS, LX, RX, PLAN, lane: XS, enter, leave, finish: nextRound });
 }

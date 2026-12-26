@@ -53,7 +53,7 @@ const Bot5 = !window.demo || LEVEL !== 5 ? null : (() => {
       yield* truth(); yield* at('boss'); },
     *toBoss() { need((yield* go(World5.cps[5][0])), 'จุดพักก่อนบอส'); need(L.cp === 5, 'บันทึกจุดพัก 5');
       need((yield* go(L.LX + 1.6, { stop: () => ui.talking })) || ui.talking, 'เข้าลานพายุ');
-      need((yield* run(60, () => ui.talking || L.boss.phase === 'dodge')), 'บทพูดบอส');
+      need((yield* run(400, () => ui.talking || L.boss.phase === 'dodge')), 'บทพูดบอส');
       if (ui.talking) yield* read();
       need((yield* run(300, () => L.boss.phase === 'dodge')), 'บอสเริ่มโจมตี'); },
     // หลบทุกท่า; ทำอย่างอื่นต่อเมื่อปลอดภัย (คืน true = กำลังหลบ)
@@ -61,20 +61,21 @@ const Bot5 = !window.demo || LEVEL !== 5 ? null : (() => {
     *fists() {
       need((yield* run(9000,
         i => { const b = L.boss, s = L.stuck(), g = b.shots.find(q => q.kind === 'gold'); if (b.phase === 'sky' || b.phase === 'rest') return true;
+        if (b.phase === 'combo') { keys.clear(); if (i % 12 === 0) press.add('a'); return; } // ท่าคู่หู: กดครั้งเดียว
         if (g) { keys.clear(); P.face = 1; if (g.x - P.x < 2.7 && g.x > P.x) press.add('a'); return; } if (avoid(false)) return;
         const x = b.phase === 'stun' ? b.x : s ? s.x : null; if (x === null) { steer(L.XS[1], .5); return; }
         P.face = x > P.x ? 1 : -1; if (steer(x - 1.5 * P.face, .5) && i % 12 === 0) { P.face = x > P.x ? 1 : -1; press.add('a'); } })), 'สู้กำปั้น');
           keys.clear(); },
     *sky() {
       need((yield* run(9000,
-        () => { health(); const b = L.boss; if (b.phase !== 'sky') return true;
+        i => { health(); const b = L.boss; if (b.phase === 'combo') { keys.clear(); if (i % 12 === 0) press.add('a'); return; } if (b.phase !== 'sky') return true;
           const z = b.shots.filter(s => s.kind === 'zap' && s.t < s.d + .3), v = L.veil.find(v => v.hp > 0);
           let y = (v ? v.y + .75 : World5.PEAK + b.y + 1.6) - .75;
         const bad = q => z.some(s => Math.abs(q + .8 - s.y) < 1.35);
         if (bad(y)) for (let k = .2; k < 5; k += .2) { if (y + k < World5.SKY[1] && !bad(y + k)) { y += k; break; }
           if (y - k > World5.SKY[0] && !bad(y - k)) { y -= k; break; } }
         keys.clear(); keys.add('a'); if (P.y < y) keys.add('j'); steer(L.LX + 4, .5); })), 'ศึกกลางฟ้า'); keys.clear(); },
-    *beam() { need((yield* run(4000, i => { health(); keys.add('a'); if (L.beam.open) press.add('a'); return L.boss.phase === 'last'; })), 'ดันลำแสง');
+    *beam() { need((yield* run(4000, i => { health(); keys.add('a'); if (L.beam.open || L.beam.ready) press.add('a'); return L.boss.phase === 'last'; })), 'ดันลำแสง');
       keys.clear();
       need((yield* run(900, i => { const x = L.boss.x - 1.6; P.face = 1; if (steer(x, .4) && i % 12 === 0) press.add('a'); return L.boss.round === 3; })),
         'ฟาดปิดฉาก');

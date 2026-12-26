@@ -228,14 +228,14 @@ const World5 = (() => {
       /* ลมหอข่าวลือสูงขึ้นตามจำนวนเมฆที่เช็กแล้ว (now = ไม่ต้องค่อย ๆ ขึ้น) */
       lift(n, now) { winds[3].to = LIFT[Math.min(3, n)]; if (now) winds[3].y1 = winds[3].to; },
       // บรรยากาศ: 0 กลางวัน 1 พายุ 2 ฉลอง
-      get mood() { return mood; }, setMood(k) { mood = k; moods(k); },
+      get mood() { return mood; }, setMood(k, now) { mood = k; moods(k, now); },
       markStars(own) {
         starM.forEach((s, i) => { s.own = !!own[i]; s.material = own[i] ? mat('#fff3cf', { op: .34 }) : gold(); s.castShadow = !own[i]; s.visible = true;
         s.scale.setScalar(own[i] ? .8 : 1); }); },
       refresh() { boards.forEach(b => b.draw()); },
       tick(t, cx = 0, dt = 0) {
         sway.forEach(([g, x]) => g.rotation.z = S(t * 1.4 + x) * .06); far.position.set((cx - 60) * .6, (eye - 14) * .55, 0);
-        k0 += ((mood === 1 ? 0 : 1) - k0) * Math.min(1, dt * 1.5); tint.forEach(m => m.color.lerpColors(stormC, calmC, k0));
+        moodTick(dt); k0 += ((mood === 1 ? 0 : 1) - k0) * Math.min(1, dt * 1.5); tint.forEach(m => m.color.lerpColors(stormC, calmC, k0));
         healM.forEach(g => { const k = (t * 1.25) % 1; g.children[0].scale.setScalar(1 + .16 * Math.max(0, S(k * PI * 5)) * (k < .6 ? 1 : 0)); });
         starM.forEach((s, i) => s.rotation.y = t * 2.4 + i * .4); padM.forEach(h => h.scale.y += (1 - h.scale.y) * .15);
         windM.forEach(({ w, g, col, bits }) => { g.visible = Math.abs(w.x - cx) < 24; if (!g.visible) return; const h = w.y1 - w.y0 + .6; col.scale.y = h;
@@ -253,22 +253,30 @@ const World5 = (() => {
       movePads(dt) { const w = winds[3]; if (w.to) w.y1 += Math.max(0, Math.min(w.to - w.y1, dt * 4)); }
     };
   }
-  let moods = () => { };
+  let moods = () => { }, moodTick = () => { }; // ฟ้าเปลี่ยนอารมณ์แบบค่อย ๆ จาง 1.2 วินาที (ห้ามเปลี่ยนในเฟรมเดียว)
   function lights(scene) {
-    const bg = cs => canvas(8, 512,
-      c => { const g = c.createLinearGradient(0, 0, 0, 512); cs.forEach((q, i) => g.addColorStop(i / (cs.length - 1), q)); c.fillStyle = g;
-        c.fillRect(0, 0, 8, 512); }),
-      set = [[bg(['#58b4ff', '#a9ddff', '#ffe9f4']), '#d9efff', '#ffffff', 1.9, '#fff1e0', 2.4],
-        [bg(['#4a3f9e', '#8a78d8', '#e7b8ea']), '#b9a4e6', '#e6dcff', 1.75, '#ffe6f4', 2],
-        [bg(['#6fb8ff', '#ffd9ec', '#fff2c4']), '#ffeccf', '#ffffff', 2, '#fff0d0', 2.5]];
+    const rgb = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k),
+      css = a => 'rgb(' + a.map(Math.round).join() + ')', // [ฟ้าบน กลาง ล่าง หมอก แสงฟ้า แสงแดด], ความสว่าง 2 ค่า
+      set = [[['#58b4ff', '#a9ddff', '#ffe9f4', '#d9efff', '#ffffff', '#fff1e0'], [1.9, 2.4]],
+        [['#4a3f9e', '#8a78d8', '#e7b8ea', '#b9a4e6', '#e6dcff', '#ffe6f4'], [1.75, 2]],
+        [['#6fb8ff', '#ffd9ec', '#fff2c4', '#ffeccf', '#ffffff', '#fff0d0'], [2, 2.5]]].map(([c, p]) => [c.map(rgb), p]);
+    let c2 = null, from = set[0], to = set[0], now = set[0], bk = 1;
+    const paint = () => { const g = c2.createLinearGradient(0, 0, 0, 512); now[0].slice(0, 3).forEach((q, i) => g.addColorStop(i / 2, css(q)));
+      c2.fillStyle = g;
+      c2.fillRect(0, 0, 8, 512); }, bg = canvas(8, 512, c => { c2 = c; paint(); });
     scene.fog = new T.Fog('#d9efff', 26, 120); const hemi = new T.HemisphereLight('#ffffff', '#ffd0e6', 1.9), sun = new T.DirectionalLight('#fff1e0', 2.4);
     scene.add(hemi);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 13, bottom: -9, near: 1, far: 50 });
     sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 5; scene.add(sun, sun.target);
-    moods = k => { const [b, f, h, hi, s, si] = set[k]; scene.background = b; scene.fog.color.set(f); hemi.color.set(h); hemi.intensity = hi;
-      sun.color.set(s); sun.intensity = si; };
-    moods(0);
+    scene.background = bg;
+    const show = () => { const [c, p] = now; paint(); bg.needsUpdate = true; scene.fog.color.set(css(c[3])); hemi.color.set(css(c[4]));
+      sun.color.set(css(c[5]));
+      hemi.intensity = p[0]; sun.intensity = p[1]; };
+    moods = (k, fast) => { from = now; to = set[k]; bk = fast ? .999 : 0; if (fast) moodTick(1); };
+    moodTick = dt => { if (bk >= 1) return; bk = Math.min(1, bk + dt / 1.2); const e = bk * bk * (3 - 2 * bk);
+      now = [to[0].map((q, i) => mix(from[0][i], q, e)), mix(from[1], to[1], e)]; show(); };
+    show();
     return (x, y = 0) => { sun.position.set(x - 7, y + 15, 12); sun.target.position.set(x, y, -2); };
   }
   return { AT, Y, PEAK, PERCH, LIFT, base, camY, zoneAt, path, way, sky, SKY, swimAt, fit, ride: true, drop: 3.4, minX: -6, maxX: 216, camX: [-1, 211],

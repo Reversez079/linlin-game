@@ -3,8 +3,8 @@
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '7.3'; // 7.0 = เวอร์ชันเต็ม, 7.1 = ดันลำแสงแบบกดค้าง และเมฆกองเชียร์, 7.2 = เกมเล่นเองไม่สั่นบนจอ 120Hz,
-  // 7.3 = บอสด่าน 5 ลานโล่ง และดันแสงไม่กระตุก
+const VERSION = '7.4'; // 7.0 = เวอร์ชันเต็ม, 7.1 = ดันลำแสงแบบกดค้าง และเมฆกองเชียร์, 7.2 = เกมเล่นเองไม่สั่นบนจอ 120Hz,
+  // 7.3 = บอสด่าน 5 ลานโล่ง และดันแสงไม่กระตุก, 7.4 = ฉากอลังการของบอสไล่ระดับด่าน 1 ถึง 5
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
@@ -147,7 +147,9 @@ const Dev = !window.demo ? null : (() => {
   function startAuto(i = 0) {
     const B = [Bot, Bot2, Bot3, Bot4, Bot5][LEVEL - 1], from = SELF[LEVEL][i] || 'boss', it = (function* () {
       // เริ่มที่บอส: เดินเข้าลานก่อน
-      if (from === 'boss') { yield* Bot.gen.run(900, () => { Bot.steer(P.x + 5); return L.boss.phase !== 'wait' || ui.talking; }); D.keys.clear();
+      if (from === 'boss') {
+        yield* Bot.gen.run(1100, () => { const ph = L.boss.phase; if (ph === 'wait') Bot.steer(P.x + 5); else D.keys.clear(); // intro = ฉากเปิดตัว
+        return !['wait', 'intro'].includes(ph) || ui.talking; }); D.keys.clear();
         yield* Bot.gen.read(); }
       for (const k of B.order.slice(B.order.indexOf(from))) yield* B.gen.parts[k](); })(); Bot.wait = 70;
     auto = { t: 0, acc: 0, lost: 0, hp: P.hp }; msg = { text: `เกมกำลังเล่นเองจาก${SPOTS[LEVEL][i][0]}` }; draw();
