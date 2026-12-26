@@ -236,30 +236,41 @@ module.exports = ({ ready, settle, endTop }) => {
         o.slow = go(i => { if (i % 30 === 0) press.add('a'); }) < 16 && P.hp === 5;
         o.counter = go(() => { keys.add('a'); if (q.open) press.add('a'); }) < hold - 4 && q.hit > 1; go(() => { }, 700);
         o.idle = P.hp < 5 && b.phase === 'beam';
+        // กดตรงจังหวะแล้วภาพไม่กระตุก: ดาวกลางแสงและความหนาของแสงเปลี่ยนทีละน้อย และไม่มีเอฟเฟกต์ที่ต้องเตรียมใหม่ตอนนั้น
+        { let jx = 0, jw = 0, hit = 0, x = 0, w = 0;
+          go(() => { keys.add('a'); if (q.open) press.add('a'); if (x && q.t > .1) { jx = Math.max(jx, Math.abs(q.x - x));
+            jw = Math.max(jw, Math.abs(q.w - w)); } x = q.t > .1 && q.x; w = q.w; hit = q.hit; }); o.smooth = hit > 0 && jx < .16 && jw < .12;
+          if (!o.smooth) console.error(`ดาวขยับ ${jx} หนา ${jw} สวน ${hit}`); }
         go(() => { }, 1); let seen = 0; for (let i = 0; i < 400 && q.u < .9; i++) { Bot.run(1); if (q.u) seen++; } o.warned = seen > 45;
         const cue = () => document.getElementById('prompt'); for (let i = 0; i < 200 && !q.open; i++) Bot.run(1); o.now = cue().classList.contains('hot');
         return o; }); },
     /* เพื่อนที่มาช่วยไม่หายวับ: ตั้งแต่เริ่มสู้จนถึงฉากจบ ทุกตัวต้องเห็นอยู่ตลอด และไม่มีเฟรมไหนย้ายที่ไกลเกินไป */
     async allies5(p) { await load(p, { cp: 5, q: 8 });
-      return p.evaluate(() => { const { P, L } = demo, o = {}, b = L.boss, T = L.team, last = [], bad = [], said = new Set(); let on = false, n = 0; calm();
+      return p.evaluate(() => { const { P, L } = demo, o = {}, b = L.boss, T = L.team, last = [], bad = [], said = new Set(); let on = false, n = 0, most = 0;
+        calm();
         Bot5.parts.toBoss();
         const step = L.step;
         L.step = (dt, t, busy, hurt) => { step(dt, t, busy, hurt); const e = document.getElementById('prompt');
           if (!e.hidden) Content5.bye.forEach(s => { if (e.textContent === s) said.add(s); });
           if (L.fin.guests.length || ['wait', 'intro'].includes(b.phase)) { on = false; return; }
-          T.cast.forEach((m, i) => { const r = m.root.visible ? m.root : m.lite.visible ? m.lite : null, x = r && r.position;
-            if (!r) { bad.push(`${i} หาย ${b.phase}${b.round}`); return; }
-            if (on && Math.hypot(x.x - last[i][0], x.y - last[i][1], x.z - last[i][2]) > 1.3) bad.push(`${i} วาป ${b.phase}${b.round}`);
-            last[i] = x.toArray(); });
+          // หายหรือโผล่ได้เฉพาะนอกจอเท่านั้น
+          T.cast.forEach((m, i) => { const r = m.root.visible ? m.root : m.lite.visible ? m.lite : null, x = (r || m.root).position, was = last[i],
+              v = x.clone().setY(x.y + .8).project(demo.cam), out = Math.abs(v.x) > 1.05;
+            if (on && !!r !== was[3] && !(out && was[4])) bad.push(`${i} ${r ? 'โผล่' : 'หาย'} ${b.phase}${b.round}`);
+            if (on && r && was[3] && Math.hypot(x.x - was[0], x.y - was[1], x.z - was[2]) > 1.3) bad.push(`${i} วาป ${b.phase}${b.round}`);
+            last[i] = [...x.toArray(), !!r, out]; });
+          if (['fists', 'sky'].includes(b.phase) && T.k <= 0) most = Math.max(most, T.cast.filter(m => m.lite.visible || m.root.visible).length);
               on = true; n++; };
         const next = r => { for (let i = 0; i < 200 && b.phase !== 'dodge'; i++) { P.hp = 5; Bot.run(1); } Bot.run(100); stop();
           Object.assign(b, { plan: [], next: null, t: 99, round: r }); };
-        next(0); o.cloud = T.deck.visible && T.cast.every(m => m.lite.visible); T.up = true; Bot.run(60);
+        const empty = () => !T.deck.visible && T.cast.every(m => !m.lite.visible && !m.root.visible);
+        next(0); o.clear = empty(); T.up = true; Bot.run(40); o.cloud = T.deck.visible && T.cast.every(m => m.lite.visible); Bot.run(80);
         o.down = L.picks.every(c => Math.abs(c.pal.root.position.y - World5.PEAK - .28) < .1);
-        L.fight(); Bot.run(60); o.one = T.cast.filter(m => m.lite.visible).length === 3; Bot5.parts.fists(); next(1);
-        o.back = T.cast.every(m => m.lite.visible);
+        L.fight(); Bot.run(60); Bot.run(80); o.one = !T.deck.visible && T.cast.filter(m => m.root.visible).length === 1; Bot5.parts.fists(); next(1);
+        Bot.run(60); o.back = empty();
         L.fight(); Bot5.parts.sky(); next(2); L.fight(); Bot5.parts.beam(); for (let i = 0; i < 200 && b.phase !== 'done'; i++) Bot.run(1); Bot.run(60);
-        o.party = b.phase === 'done' && T.cast.every(m => m.root.visible && Math.abs(m.root.position.x - P.x) < 9); o.bye = said.size === 3; o.long = n > 1200;
+        o.party = b.phase === 'done' && T.cast.every(m => m.root.visible && Math.abs(m.root.position.x - P.x) < 9); o.bye = said.size === 3;
+        o.long = n > 1200; o.alone = most === 1;
         o.smooth = !bad.length; if (bad.length) console.error([...new Set(bad)].join(' / ')); if (!o.bye) console.error([...said].join()); P.hp = 5;
         L.over = false; return o; }); },
     // ฉากจบ: ลำดับครบ คุยกับเพื่อนทั้ง 5 ได้ และข้ามได้จากทุกขั้น

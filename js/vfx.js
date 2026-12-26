@@ -79,6 +79,8 @@ function makeVFX(scene) {
   const flat = [-PI / 2, 0, 0]; let shake = 0;
   const fx = {
     at(z) { Z = z; return fx; },
+    // เตรียมเอฟเฟกต์ทุกชนิดไว้ตั้งแต่เปิดเกม ไม่ให้เครื่องสะดุดตอนใช้ครั้งแรกกลางการสู้
+    warm: () => ['ring', 'burst', 'arc', 'pillar'].map(k => sheet(k, { x: 0, y: -99, w: .01, d: .01 })),
     // วงแหวนราบบนพื้นและประกายเล็ก ๆ (โหมดศึกพายุดาว)
     ring(x, y, w, c, d = .45, b = '#ffffff') { sheet('ring', { x, y, z: 0, r: flat, w, d, c, b }); },
     // ฟาดหางเป็นวงรอบตัว กว้าง w (โหมดศึกพายุดาว)
