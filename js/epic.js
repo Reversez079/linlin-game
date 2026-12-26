@@ -16,11 +16,24 @@ void main(){ ${body} if(gl_FragColor.a<.004) discard;\n#include <colorspace_frag
      float b = pow(abs(cos(a*n*.5)),9.)*(.72+.28*cos(a*3.+1.)), f = smoothstep(0.,.1,k)*(1.-smoothstep(.5,1.,k));
      float q = b*(1.-smoothstep(e*.35,e,r)), o = g*exp(-r*r*mix(38.,110.,rb)); vec3 h = mix(c,hue(a/6.2832+.5),rb);
      gl_FragColor = vec4(mix(h,vec3(1.),clamp(exp(-r*r*mix(14.,90.,rb))*.9+o,0.,1.)), clamp(q*.8+o,0.,1.)*f);`, new T.PlaneGeometry(2, 2));
-  // หางแสงของสิ่งที่พุ่ง (ดาวตก) และลำแสงสายรุ้ง (e = 1 เข้มเท่ากันทั้งเส้น)
-  const tail = mk({ c: new T.Color(), a: 1, e: 0, rb: 0, s: 0 },
-    `float hd = sqrt(max(.0001,1.-pow(clamp((v.x-.88)/.12,0.,1.),2.)))*mix(1.,.35+.65*smoothstep(0.,.45,v.x),rb), y = abs(v.y*2.-1.)/hd, l = mix(pow(v.x,1.5),1.,e); vec3 h = mix(c,hue(floor(clamp((v.y-.5)/hd+.5,0.,.99)*6.)/6.),rb);
-     float w = .9+.1*sin(v.x*18.-s*22.); gl_FragColor = vec4(mix(h,vec3(1.),(1.-smoothstep(0.,mix(.7,.45,rb),y))*mix(.9,.75,rb)*w), (1.-smoothstep(.72,1.,y))*l*a*.92);`,
+  // หางแสงของสิ่งที่พุ่ง (ดาวตก) หัวมน จางไปทางท้าย
+  const tail = mk({ c: new T.Color(), a: 1, s: 0 },
+    `float hd = sqrt(max(.0001,1.-pow(clamp((v.x-.88)/.12,0.,1.),2.))), y = abs(v.y*2.-1.)/hd, w = .9+.1*sin(v.x*18.-s*22.);
+     gl_FragColor = vec4(mix(c,vec3(1.),(1.-smoothstep(0.,.7,y))*.9*w), (1.-smoothstep(.72,1.,y))*pow(v.x,1.5)*a*.92);`,
     new T.PlaneGeometry(1, 1).translate(-.5, 0, 0));
+  // ลำแสงเกลียวสายรุ้ง 6 สี (ผู้ใช้เลือกแบบนี้ รุ่น 7.5) แผ่นเดียว ไหลด้วย shader: h = หัวที่พุ่งไป q = ท้ายที่วิ่งตาม L = ยาวต่อกว้าง
+  const HUE = ['#ff5f8f', '#ff9d3c', '#ffd93b', '#5fe08a', '#4fc4ff', '#a98bff'].map(c => new T.Color(c));
+  const flow = new T.Mesh(new T.PlaneGeometry(1, 1).translate(.5, 0, 0),
+    new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: vs,
+    uniforms: { hs: { value: HUE }, t: { value: 0 }, h: { value: 0 }, q: { value: 0 }, L: { value: 4 } },
+    fragmentShader: `varying vec2 v; uniform vec3 hs[6]; uniform float t,h,q,L; void main(){
+      float x = v.x, y = (v.y*2.-1.)*1.5, e = .16+.84*smoothstep(0.,.2,x); float ch = clamp((x-(h-.07))/.07,0.,1.), ct = clamp(((q+.14*step(.001,q))-x)/.14,0.,1.);
+      e *= sqrt(max(0.,1.-ch*ch))*(1.-ct*ct); if (e < .01) discard; vec3 col = vec3(0.); float a = 0., X = x*L;
+      float best = -2.; for (int i = 0; i < 6; i++) { float p = float(i)*1.0472+X*1.55-t*8.5, z = cos(p), c = sin(p)*.66*e, d = abs(y-c)/(.36*e);
+        if (d < 1. && z > best) { best = z; float s = 1.-d*d; col = hs[i]*(.72+.28*z)*(.8+.2*s)+vec3(.34)*s*s*max(0.,z); a = max(a, smoothstep(1.,.86,d)); } }
+      float glow = .42*exp(-max(0.,abs(y)-.8*e)*4.5)*smoothstep(1.5,1.1,abs(y)); vec3 gc = mix(vec3(1.,.75,.95),vec3(1.),.4);
+      gl_FragColor = vec4(mix(gc,col,a), max(a,glow*(1.-a))); if (gl_FragColor.a < .004) discard;\n#include <colorspace_fragment>\n}` }));
+  flow.frustumCulled = false; flow.renderOrder = 3; scene.add(flow); let flowOn = false;
   const R = { t: 9, d: 1 }; let tailOn = false, tt = 0, slowT = 0, slowTo = 1, lookT = 0, look = null, clock = 0;
   const E = {
     rate: 1, hold: 0, name: '',
@@ -32,8 +45,10 @@ void main(){ ${body} if(gl_FragColor.a<.004) discard;\n#include <colorspace_frag
       rays.position.set(x, y, o.z === undefined ? -.9 : o.z); rays.scale.setScalar(w); },
     // เรียกทุกเฟรมที่ยังพุ่งอยู่: หัวอยู่ที่ x,y หันไปทาง a ยาว l กว้าง w
     tail(x, y, a, l, w, o = {}) { const u = tail.material.uniforms; tailOn = true; u.c.value.set(o.c || '#5fe4ff'); u.a.value = o.a === undefined ? 1 : o.a;
-      u.e.value = u.rb.value = o.rb ? 1 : 0; u.s.value = clock; tail.position.set(x, y, o.z === undefined ? -.2 : o.z); tail.rotation.z = a;
+      u.s.value = clock; tail.position.set(x, y, o.z === undefined ? -.2 : o.z); tail.rotation.z = a;
       tail.scale.set(l, w, 1); },
+    flow(x0, y0, x1, y1, w, h, q, z = .7) { const u = flow.material.uniforms, l = Math.hypot(x1 - x0, y1 - y0); flowOn = true; flow.position.set(x0, y0, z);
+      flow.rotation.z = Math.atan2(y1 - y0, x1 - x0); flow.scale.set(l, w * 1.5, 1); u.L.value = l / w * 2; u.t.value = clock; u.h.value = h; u.q.value = q; },
     slow(s, rate = .4) { slowT = s; slowTo = rate; },
     freeze(s) { E.hold = Math.max(E.hold, s); },
     title(s, d = 1.6, bars) { E.name = name.textContent = s || ''; tt = d; el.classList.toggle('name', !!s); el.classList.toggle('bars', !!bars);
@@ -43,11 +58,12 @@ void main(){ ${body} if(gl_FragColor.a<.004) discard;\n#include <colorspace_frag
     clear() { R.t = 9; slowT = lookT = E.hold = 0; if (tt > 0) { tt = 0; E.title('', 0); } },
     tick(dt) { clock += dt; if (warm < 3 && ++warm) prep.forEach(m => { m.visible = warm < 3; });
       R.t += dt; const k = Math.min(1, R.t / R.d); rays.visible = k < 1 || warm < 3; rays.material.uniforms.k.value = k;
-      tail.visible = tailOn || warm < 3; tailOn = false; lookT -= dt; if (tt > 0 && (tt -= dt) <= 0) E.title('', 0); },
+      tail.visible = tailOn || warm < 3; tailOn = false; flow.visible = flowOn || warm < 3; flowOn = false; lookT -= dt;
+      if (tt > 0 && (tt -= dt) <= 0) E.title('', 0); },
     // เวลาจริงของจอ: เข้าและออกจากภาพช้าแบบนุ่ม ไม่เปลี่ยนในเฟรมเดียว
     frame(raw) { slowT -= raw; const to = slowT > 0 ? slowTo : 1; E.rate += (to - E.rate) * (1 - Math.exp(-raw * (to < 1 ? 22 : 7)));
       if (E.rate > .985) E.rate = 1; },
-    warm: () => [rays, tail, ...prep], get busy() { return tt > 0; }
+    warm: () => [rays, tail, flow, ...prep], get busy() { return tt > 0; }
   };
-  rays.scale.setScalar(.001); tail.scale.setScalar(.001); return E;
+  rays.scale.setScalar(.001); tail.scale.setScalar(.001); flow.scale.setScalar(.001); return E;
 }

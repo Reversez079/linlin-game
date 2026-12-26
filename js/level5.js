@@ -528,12 +528,26 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     if (k < 1) return false;
     b.lean = 1; b.flash = .2; epic.rays(x, y, 6.5, { d: .8, z: to[2] + .2 }); epic.slow(.3, .35); fx.hit(x, y, 1, true); snd('shatter'); snd('king');
     fx.spray('star', 12, { x, y, z: .5, g: 5, drag: 1, size: .19, life: .9 }, [3, 7], ['#ffd23f', '#ffffff', '#ff8ad0']);
-    s.f.busy = false; s.f.at = [x, y, s.h.position.z]; s.f.k = 0; s.f.hp -= 3; struck(s.f); return true; }
+    s.f.hp -= 2; struck(s.f); if (s.f.hp <= 0) crack(s); goldHome(s); return false; }
+  function goldHome(s) { s.home = .001; s.p0 = s.h.position.toArray(); s.back = 0; s.far = s.p0[0] < LX;
+    s.gm = []; s.h.traverse(m => { if (!m.material || !m.material.color) return; const q = m.material = m.material.clone(), to = GOLD[q.color.getHexString()];
+      s.gm.push({ q, from: q.color.clone(), to: to && new T.Color(to), glow: q.emissiveIntensity || 0, op: m.isSprite ? q.opacity : 0 }); }); }
+  // กระแทกแล้วเด้งกลับ (หรือหลบพ้นแล้วลอยวนกลับทางด้านบน ไม่หลุดจอแล้วหาย)ไปข้างตัวราชา สีทองค่อย ๆ จางเป็นม่วงระหว่างลอย
+  const GOLD = { ffc93a: '#8a78ea', f0a91c: '#6f5cd4' };
+  function goHome(s, dt) { s.home += dt;
+    const K = king.root.position, i = s.f.i, k = Math.min(1, s.home / (s.far ? 1.3 : .75)), e = s.far ? ez(k) : 1 - (1 - k) ** 2, p = s.p0,
+      to = [K.x + i * 3.3 - 2, K.y + .7, K.z + 1.5];
+    s.h.position.set(lerp(p[0], to[0], e), lerp(p[1], to[1], e) + S(k * PI) * (s.far ? 4 : 1.3), lerp(p[2], to[2], e));
+    s.h.rotation.z = S(k * PI * 3) * .5 * (1 - k); s.h.scale.setScalar(lerp(.85, .7, e));
+    const c = ez((k - .25) / .7); s.gm.forEach(o => { if (o.to) { o.q.color.copy(o.from).lerp(o.to, c); if (o.glow) o.q.emissiveIntensity = o.glow * (1 - c); }
+      if (o.op) o.q.opacity = o.op * (1 - c); });
+    if (k < 1) return false; s.f.busy = false; s.f.at = null; s.f.k = 1; return true; }
 
   function shotStep(dt, t, hurt) { const b = boss, rel = P.y - PEAK;
     for (let i = b.shots.length - 1; i >= 0; i--) { const s = b.shots[i]; if (!s) continue; let dead = false; s.t += dt;
       if (s.crack) { s.crack += dt; const k = Math.min(1, s.crack / .24); s.h.scale.setScalar(Math.max(.01, 1.15 * (1 + S(k * PI) * .25) * (1 - k * k)));
         if (s.ring) s.ring.visible = false; dead = k === 1; }
+      else if (s.home) dead = goHome(s, dt);
       else if (s.back) dead = flyBack(s, dt);
       else if (s.kind === 'slam') { if (s.t < s.d * .5) s.x += (cl(P.x, LX + .6, RX - 3) - s.x) * Math.min(1, dt * 9);
         const left = s.d - s.t, up = Math.min(1, s.t / .35); s.ring.position.x = s.h.position.x = s.x; s.disc.scale.setScalar(cl(s.t / s.d, .05, 1));
@@ -558,7 +572,8 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
         if (g && s.t > s.d && d < 3 && d > -.4 && P.atk > 0 && !s.back) { s.back = .001; s.p0 = s.h.position.toArray(); fx.hit(s.x - .6, PEAK + 1.2, 1, true);
           snd('perfect'); snd('swing'); P.inv = Math.max(P.inv, 1.6); epic.freeze(.1); epic.title(TX.countered, 1.5);
           epic.look(MID + .6, PEAK, .8, 1.2); }
-        else if (Math.abs(d) < (g ? 1 : 1.05) && rel < (g ? 1.5 : 1.35) && s.t > s.d) hurt(s.x, s.kind); if (s.x < LX - 3) dead = true; }
+        else if (Math.abs(d) < (g ? 1 : 1.05) && rel < (g ? 1.5 : 1.35) && s.t > s.d) hurt(s.x, s.kind);
+          if (s.x < LX - 3) { if (g) goldHome(s); else dead = true; } }
       else if (s.kind === 'bolt') { if (s.t < s.d * .5) s.x += (cl(P.x, LX + .6, RX - 3) - s.x) * Math.min(1, dt * 9);
         s.ring.position.x = s.h.position.x = s.z.position.x = s.x; s.disc.scale.setScalar(cl(s.t / s.d, .05, 1)); const k = Math.min(1, s.t / .35);
         s.h.scale.setScalar(.2 + .8 * k + (s.d - s.t < .3 ? S(t * 60) * .06 : 0)); s.h.position.y = PEAK + s.y0; const f = s.t - s.d;
@@ -586,11 +601,11 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       else if (b.t <= 0) {
         if (b.plan.length) { b.next = b.plan.shift(); b.st = 'warn'; snd('warn'); b.t = p.warn; } else { b.st = 'idle';
           if (!b.shots.length && !timers.length && P.ground) askPal(); } } }
-    // รอบ 1: กำปั้นสลับกันทุบแล้วติดพื้น ทุก 3 ครั้งมีกำปั้นทองให้สวน
+    // รอบ 1: กำปั้นสลับกันทุบแล้วติดพื้น ครั้งที่ 2 เป็นกำปั้นทองเสมอ (เดิมครั้งที่ 3 รอบจบก่อนจึงไม่เคยเห็น)
     if (b.phase === 'fists') {
       if (!b.shots.length) { b.t -= dt; if (b.t < .6 && b.st !== 'warn') { b.st = 'warn'; snd('warn'); }
         if (b.t <= 0) { const live = fists.filter(f => f.hp > 0), f = live[b.turn % live.length]; b.turn++;
-          fire(b.turn % 3 === 0 && f.hp > 0 ? 'gold' : 'slam', f); b.st = 'attack'; b.t = 1.1 * aid.slow(); } } }
+          fire(b.turn % 2 === 0 && f.hp > 0 ? 'gold' : 'slam', f); b.st = 'attack'; b.t = 1.1 * aid.slow(); } } }
     if (b.phase === 'stun') { b.stun -= dt; b.x += (BX - 3.4 - b.x) * Math.min(1, dt * 7); b.y += (-.35 - b.y) * Math.min(1, dt * 9);
       b.z += (-.2 - b.z) * Math.min(1, dt * 7); if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) fx.charge(b.x, PEAK + 3.4, 1);
       if (b.stun <= 0) { ui.toast(say.awake); const f = fists[b.turn % 2]; f.hp = 2; Object.assign(b, { phase: 'fists', st: 'idle', t: 1 }); } }
@@ -615,14 +630,20 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       if (q.tap || q.go > 0 && cb.w > 1 || cb.w > 6) { q.shout = .01; epic.title(TX.combo[2], 2.1, true); epic.look(MID + .6, PEAK + .4, .88, 1.9);
         snd('fanfare'); snd('perfect'); }
       q.tap = false; q.go -= dt; }
-    else if (q.shout) { const was = q.shout; q.shout += dt; L.mash = null; shoutM.visible = q.shout > .35 && q.shout < 2.1; b.st = 'hurt';
-      const o = ez(q.shout / .25) * (1 - ez((q.shout - 1.45) / .5)), X = b.x - .4, Y = PEAK + 2.1, x0 = P.x + .9, y0 = PEAK + 1, l = Math.hypot(X - x0, Y - y0);
-      if (o > .01) epic.tail(lerp(x0, X, ez(q.shout / .3)), lerp(y0, Y, ez(q.shout / .3)), Math.atan2(Y - y0, X - x0), l * ez(q.shout / .3) + .01, 3.4 * o,
-        { rb: 1, a: o, z: .7 });
-      if (was < .32 && q.shout >= .32) { b.lean = 1.3; b.flash = 1; epic.rays(X, Y, 15, { rb: 1, n: 10, d: 1.6, z: .5 }); epic.slow(.5, .35); snd('shatter');
-        snd('king');
-        fx.spray('star', 34, { x: X, y: Y, z: .8, g: 2, drag: 1, size: .2, life: 1.4 }, [3, 10], STARS); }
-      if (q.shout > 2.2) { noRay(); b.phase = 'last'; b.hp = .12; snd('stun'); return; } }
+    else if (q.shout) { const was = q.shout, u = q.shout += dt, at = v => was < v && u >= v; L.mash = null; b.st = 'hurt'; if (u < 1.75) P.shoot = .2;
+      P.face = 1;
+      const sg = ez((u - .5) / .25) * (1 - ez((u - 1.7) / .2)); shoutM.visible = sg > .01; shoutM.scale.setScalar(sg + .001); q.go = 0;
+      const X = b.x - .55, Y = PEAK + 1.9, X0 = P.x + .75, Y0 = PEAK + .95; q.h = ez((u - .3) / .36); q.tl = ez((u - 1.4) / .42);
+      if (q.h > .01 && q.tl < .99) epic.flow(X0, Y0, X, Y, 2.5 * (1 + S(t * 9) * .05), q.h * 1.0, q.tl);
+      if (at(.62)) { b.flash = .5; epic.rays(X, Y, 13, { rb: 1, n: 10, d: 1.5, z: -.6 }); epic.slow(.35, .4); snd('shatter'); snd('king');
+        fx.spray('star', 26, { x: X, y: Y, z: .9, g: 2, drag: 1, size: .22, life: 1.2 }, [3, 9], STARS); }
+      if (u > .62 && u < 1.8) { b.lean = Math.max(b.lean, .75 + S(t * 34) * .12); b.x += dt * 1.1 + (BX - .2 - b.x) * -Math.min(1, dt * 4);
+        q.dust = (q.dust || 0) + dt;
+        if (q.dust > .05) { q.dust = 0;
+          fx.spray('star', 2, { x: X + .2, y: Y + S(t * 20) * .5, z: .9, g: 4, drag: .8, size: .18, life: .7 }, [3, 7], STARS, -1.2, 1.2); } }
+      if (at(1.78)) { b.lean = 1.3; fx.hit(X, Y, 1, true); fx.slam(b.x, PEAK); snd('thud');
+        fx.spray('star', 24, { x: X, y: Y, z: .9, g: 3, drag: 1, size: .22, life: 1.2 }, [3, 9], STARS); }
+      if (u > 1.95) { noRay(); shoutM.visible = false; b.phase = 'last'; b.hp = .12; snd('stun'); return; } }
     else { const rd = RD * aid.slow(), end = rd + .45 * aid.slow(); q.go -= dt; if (q.tap) q.pop = 1;
       if (Math.floor(q.t * 5) !== Math.floor((q.t - dt) * 5) && q.go > 0) snd('shoot');
       if (!q.u) { q.next -= dt; if (q.next <= 0) { q.u = .001; snd('charge'); } } else { q.u += dt; q.open = q.u > rd - .2 && q.u < end;
@@ -641,11 +662,18 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       hoop.scale.setScalar(1.05 + (q.ok ? 1.5 : -.25) * (1 - q.out * q.out)); hoopM.opacity = q.out; }
     hoop.visible = !!q.u || q.out > 0;
     const x0 = P.x + .9, y0 = PEAK + .95, x1 = b.x - 1.5 * b.size, y1 = PEAK + 2, x = x0 + (x1 - x0) * (.12 + .8 * cl(q.v, 0, 1)),
-      y = y0 + (y1 - y0) * (x - x0) / (x1 - x0), w = q.w + S(t * 40) * .06, on = !q.shout || q.shout < 1;
-    [mine.g, his2.g, core].forEach(o => o.visible = on); foe.g.visible = on && !q.shout; mine.set(x0, y0, x, y, w);
-    his2.set(pal(2).position.x + .8, PEAK + 2.35, x, y, w); foe.set(x, y, x1, y1, q.fw + S(t * 44) * .07);
+      y = y0 + (y1 - y0) * (x - x0) / (x1 - x0), w = q.w + S(t * 40) * .06, u = q.shout || 0, on = true, gone = 1 - ez((u - .3) / .25), fly = u ? q.h : 0,
+        end = u ? ez((u - .62) / .16) : 0;
+    [mine.g, his2.g, core].forEach(o => o.visible = on); foe.g.visible = u < .25; if (gone < .02) mine.g.visible = false; if (u > 1.6) his2.g.visible = false;
+    core.visible = end < .99;
+    mine.set(x0, y0, x, y, (w + ez(u / .3) * .7) * Math.max(.01, gone));
+    const mx = u ? lerp(x, x0 + 2.1, ez((u - .3) / .3)) : x, my = u ? lerp(y, y0 + .45, ez((u - .3) / .3)) : y;
+    his2.set(pal(2).position.x + .8, PEAK + 2.35, mx, my, w * (1 + ez(u / .3) * .5) * (1 - ez((u - 1.3) / .3) * .99));
+    foe.set(x, y, x1, y1, (q.fw + S(t * 44) * .07) * (1 - ez(u / .22) * .97));
     q.x = x; q.y = y; hoop.position.set(x, y, .6);
-    core.position.set(x, y, .5); core.scale.setScalar(q.w + S(t * 30) * .06 + (q.shout ? q.shout : 0));
+    { const hx = lerp(x0, b.x - .55, fly), cx = Math.max(x, hx);
+      core.position.set(cx, lerp(y, PEAK + 1.9, cl((cx - x) / Math.max(.01, b.x - .55 - x), 0, 1)), .9);
+      core.scale.setScalar((q.w + S(t * 30) * .06 + ez(u / .3) * .55 + end * .8) * (1 - end * end) + .001); }
     rays.forEach((s, i) => { const a = i * .785 + t * 3, r = 1 + S(t * 9 + i) * .3; s.position.set(C(a) * r, S(a) * r, .3); }); }
 
   /* ══ ฉากจบทั้งเกม ══ fin: คำขอโทษ > ข่าวจริงลอยผ่านฟ้า > ตราผู้พิทักษ์เมฆ > งานฉลอง (เดินคุยกับเพื่อนได้) > หน้าจบ; กดข้ามได้ตลอด */
@@ -850,7 +878,7 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
         v.m.tick(t + v.i, v.hurt > 0 ? 'hurt' : 'idle'); }); }
     { const m = P.x > 139.6 && P.y > PEAK - 4 && !['end', 'done'].includes(b.phase) ? 1 : 0; if (!L.hunt && !fin.st && W.mood !== m) W.setMood(m); }
     // ป้ายลอย
-    const gs = b.shots.find(s => s.kind === 'gold' && !s.back && !s.crack && s.t > s.d * .4), st = stuck(),
+    const gs = b.shots.find(s => s.kind === 'gold' && !s.back && !s.home && !s.crack && s.t > s.d * .4), st = stuck(),
       byeAt = team.bye === 1 && team.byeT <= 0 ? -1 : team.bye,
       cue = busy ? null :
         gs ? [Math.min(gs.x, P.x + 1.4), PEAK + (W.tall ? 4 : 3), TX.punch] :
