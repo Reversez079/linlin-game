@@ -60,10 +60,12 @@ const Bot4 = !window.demo ? null : (() => {
         need((yield* go(World4.PIC.at[1] + L.OFF[i], { tol: .2 })), 'ใต้จุดที่ถูกแก้'); yield* run(6); yield* tap('a'); yield* run(12);
         need(!L.pics.bad.includes(i), 'ฟาดจุดที่ถูกแก้'); } }];
   const room = function* (r) { yield* enter(r); yield* rooms[r](); yield* light(r); };
-  // ทางแสง: หมุนผลึกสีเหลืองที่ยังผิดมุมให้ครบ
+  // ทางแสง: หมุนกระจกที่ต้องใช้และยังผิดมุมให้ครบ แล้วกดปล่อยแสง
+  const fire = function* () { need((yield* go(L.GOX, { tol: .4 })), 'ปุ่มปล่อยแสง'); yield* run(4); yield* tap('a'); };
   const turn = function* () { need((yield* run(400, () => L.route.on)), 'เริ่มต่อทางแสง'); yield* run(20 + Bot.wait);
-    for (let k = 0; !L.route.done; k++) { need(k < 9, 'ต่อทางแสงสำเร็จ'); const m = L.route.m.find(m => m.free && m.a !== m.ok); need(m, 'ผลึกที่ต้องหมุน');
-      need((yield* go(m.x, { tol: .4 })), 'ใต้ผลึก'); yield* tap('a'); yield* run(16); }
+    for (let k = 0; ; k++) { need(k < 9, 'ต่อทางแสงสำเร็จ'); const m = L.route.m.find(m => m.free && m.need && m.a !== m.ok); if (!m) break;
+      need((yield* go(m.x, { tol: .4 })), 'หน้ากระจก'); yield* tap('a'); yield* run(16); }
+    yield* fire();
     need((yield* run(600, () => ui.talking)), 'มังกรโดนแสงแล้วมีคำอธิบาย'); yield* read(); };
   const pick = function* (bad) { if ((yield* run(300, () => ui.talking))) yield* read();
     need((yield* run(400, () => L.wave && !L.wave.lock && L.picks[0].on)), 'ผลึกคำตอบขึ้น'); yield* run(Bot.wait);
@@ -95,14 +97,14 @@ const Bot4 = !window.demo ? null : (() => {
           steer(to, .05); }
         else if (!reds.length && !bolt) steer(L.XS[0] + 1, .4);
         if (roll && P.ground) { press.add('j'); keys.add('j'); } if (bolt && P.dcd <= 0 && P.ground) { P.face = 1; press.add('d'); }
-        return b.phase === 'mail' || ui.talking; });
+        return b.phase === 'mail' || b.phase === 'route' || ui.talking; });
           keys.clear(); need(ok, 'หลบมังกร'); yield* read(); },
     *boss() {
       for (let k = 0; L.boss.round < 3; k++) { need(k < 9, 'ชนะบอส'); const r = L.boss.round; yield* parts.dodge(); yield* pick(); yield* turn();
         yield* run(10); need(L.boss.round === r + 1, 'จบรอบ ' + (r + 1)); }
       need((yield* run(400, () => ui.talking)), 'มังกรหายคำสาป'); yield* read(); need(ui.screen === 'end', 'หน้าสรุป'); }
   };
-  const gen = { save, shoot, answer, rescue, enter, light, room, turn, pick };
+  const gen = { save, shoot, answer, rescue, enter, light, room, turn, fire, pick };
   return { ...Bot.sync(gen), parts: Bot.sync(parts), gen: { ...gen, parts }, rooms: Bot.sync(rooms), inRoom,
     order: Object.keys(parts).filter(k => k !== 'dodge') };
 })();

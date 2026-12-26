@@ -24,7 +24,8 @@ module.exports = ({ ready, settle, endTop }) => {
           return q.left < bn.right && q.right > bn.left && q.top < bn.bottom && q.bottom > bn.top; })) bad.push('ใบประกาศทับแถบบน');
       if (bn.width && (bn.left < 0 || bn.right > innerWidth)) bad.push('ใบประกาศล้นจอ');
       if (bad.length) console.error(bad.join()); return !bad.length; }, await p.evaluate(fn)); };
-  const machineBox = i => `[3.95, 2.7, 1.45].map(y => [World4.AT.mach[${i}][2] - 2.35, y - .55, World4.AT.mach[${i}][2] + 2.35, y + .55, -.9]).concat([[World4.AT.mach[${i}][0] - .9, .8, World4.AT.mach[${i}][0] + .9, 1.3, -.4]])`;
+  const machineBox = i => `[3.95, 2.7, 1.45].map(y => [World4.AT.mach[${i}][2] - 2.35, y - .55, World4.AT.mach[${i}][2] + 2.35, y + .55, -.9])` +
+    `.concat([[World4.AT.mach[${i}][0] - .9, .8, World4.AT.mach[${i}][0] + .9, 1.3, -.4]])`;
   const screens = async p => { const o = {}; await load(p, {}); if (await p.locator('#upBtn').isVisible()) await p.click('#upBtn');
     await p.evaluate(() => { set(World4.npcX.pebble - .9); Bot.run(3); demo.press.add('e'); Bot.run(8, () => demo.ui.talking); Bot.read(); Bot.run(5);
       set(11.4); Bot.run(170); });
@@ -191,17 +192,67 @@ module.exports = ({ ready, settle, endTop }) => {
       o.rain = [0, .8, 1.6, 2.4].some(d => act(2, 'rain', M + d) === 4); o.rainWalk = [L.LX + .5, M, L.RX].every(x => act(2, 'rain', x, gap) === 5);
       const start = r => { quiet(r); set(M); b.t = 0; run(300, () => ui.talking); Bot.read(); run(40); }; start(0); run(1800);
       o.noClock = L.wave && !L.wave.lock && L.picks.every(c => c.on) && P.hp === 5;
-      const turns = r => { if (r) start(r); Bot4.pick(); run(300, () => L.route.on); run(10);
-        const n = L.route.m.filter(m => m.free && m.a !== m.ok).length, dark = !L.trace()[1]; L.route.m.forEach(m => { m.keep = m.a; m.a = m.ok; });
-        const lit = L.trace()[1], pts = L.trace()[0]; L.route.m.forEach(m => m.a = m.keep);
-        // แสงเดินแนวนอนหรือตั้งเท่านั้น และเลี้ยวเฉพาะตรงที่มีกระจก
+      // จำนวนบานที่ต้องหมุน, แสงไม่ออกจนกว่าจะกดปล่อย, แสงเดินแนวนอนหรือตั้งและเลี้ยวเฉพาะที่มีกระจก, บานที่ฟาดได้อยู่ระดับตัว
+      const turns = r => { if (r) start(r); Bot4.pick(); run(300, () => L.route.on); run(10); const R = L.route;
+        const n = R.m.filter(m => m.free && m.need && m.a !== m.ok).length, dark = !L.trace()[1]; R.m.forEach(m => { m.keep = m.a; m.a = m.ok; });
+        const [pts, lit] = L.trace(); R.m.forEach(m => m.a = m.keep);
         o['mirrors' + r] = pts.every((q, i) => !i || q[0] === pts[i - 1][0] || q[1] === pts[i - 1][1]) &&
-          pts.slice(1, -1).every(q => L.route.m.some(m => m.x === q[0] && m.y === q[1])) && L.tag.text === Content4.acts[3 + r].name;
-        if (r === 2) { set(L.LX + .2); run(420); o.guide = !!L.guide && P.hp === 5 && L.route.on; } Bot4.turn(); run(10); return dark && lit ? n : -1; };
-      o.turns = turns(0) === 1 && b.round === 1 && L.score[3] === 1 && turns(1) === 2 && turns(2) === 3 && b.phase !== 'dodge';
+          pts.slice(1, -1).every(q => R.m.some(m => m.x === q[0] && m.y === q[1])) && L.tag.text === Content4.acts[3 + r].name;
+        o['low' + r] = R.m.every(m => !m.free || m.y < 1.6); run(60); o['dark' + r] = !R.fire && !L.beads.some(b => b.visible) && !L.dots.visible;
+        if (r === 2) { const m = R.m.find(m => m.kind === 4 && m.free), up = L.mates(m).find(q => q !== m), a = [m.a, up.a]; set(m.x - .8); press.add('a');
+          run(45);
+          o.twins = m.a === -a[0] && up.a === -a[1]; set(m.x - .8); press.add('a'); run(45); o.turnBack = m.a === a[0] && up.a === a[1]; }
+        Bot4.turn(); run(10); return dark && lit ? n : -1; };
+      o.smallHeart = W.heals.every(h => h.scale.x < .6);
+      o.turns = turns(0) === 2 && b.round === 1 && L.score[3] === 1 && turns(1) === 2 && turns(2) === 3 && b.phase !== 'dodge';
       Object.assign(b, { phase: 'dodge', round: 1 }); quiet(1); W.heals.forEach(h => { h.visible = false; }); set(M); P.hp = 1; L.fire('shard');
       run(300, () => L.down > 0); run(140); o.retry = P.hp === 5 && Math.abs(P.x - World4.cps[5][0]) < 1 && b.phase === 'wait' && b.round === 1;
       return o; }); },
+    // ปริศนาแสง: ไล่ครบ 16 แบบของทุกรอบ ผ่านได้จริง คำตอบเดียว เดายาก แสงไม่วนไม่จบและไม่ย้อนชนตัวมังกร จำคำตอบรอบก่อนมาใช้ไม่ได้
+    async puzzle4(p) { await load(p, { cp: 5, q: 3 });
+      return p.evaluate(() => { const { L, W } = demo, o = {}, sols = []; calm(); Bot4.parts.toBoss();
+        for (const r of [0, 1, 2]) { L.boss.round = r; L.startRoute('x');
+          const R = L.route, free = R.m.filter(m => m.free), up = [...free].sort((a, b) => a.x - b.x);
+          const start = up.map(m => m.a), win = []; let odd = 0; o['start' + r] = !L.trace()[1];
+          for (let k = 0; k < 16; k++) { up.forEach((m, i) => { const a = k >> i & 1 ? 1 : -1; if (m.a !== a) L.mates(m).forEach(q => q.a = -q.a); });
+            const [pts, won] = L.trace(), e = pts[pts.length - 1]; if (won) win.push(up.map(m => m.a)); else if (pts.length > 12 || e[0] === L.BX - 1) odd++; }
+          const need = up.map((m, i) => m.need ? i : -1).filter(i => i >= 0), key = a => need.map(i => a[i]).join();
+          o['one' + r] = win.length > 0 && win.length <= 2 && new Set(win.map(key)).size === 1; o['clean' + r] = !odd;
+          o['decoy' + r] = r === 2 || need.length === 3;
+          o['think' + r] = up.some((m, i) => m.need && start[i] === win[0][i]); // บางบานถูกอยู่แล้ว ฟาดทุกบานจึงไม่ผ่าน
+          o['fresh' + r] = !sols.some(s => { up.forEach((m, i) => { if (m.a !== s[i]) L.mates(m).forEach(q => q.a = -q.a); }); return L.trace()[1]; });
+          const far = a => a.filter((v, i) => v !== start[i]).length; sols.push(win.sort((a, b) => far(a) - far(b))[0]); }
+        return o; }); },
+    // ตัวช่วย: พลาด 1 รอยแสง, 2 ชี้บานแรกที่ผิด, 3 แสงสดและมังกรหยุดยิง, 4+ ล็อกบานที่ถูก; ฟาดมั่วก็จบได้ และตัวช่วยอยู่ต่อหลังหัวใจหมด
+    async help4(p) { await load(p, { cp: 5, q: 3 });
+      return p.evaluate(() => { const { L, P, ui, press } = demo, { run } = Bot, H = L.help, R = L.route, b = L.boss, o = {}; calm(); Bot4.parts.toBoss();
+        const begin = r => { R.on = false; b.round = r; H.r = -1; Object.assign(b, { phase: 'dodge', plan: [], next: null, t: 0 }); run(300, () => ui.talking); Bot.read();
+          run(40); Bot4.pick();
+            run(300, () => R.on); run(20); },
+          shoot = () => { Bot4.fire(); run(300, () => !R.on || !R.fire || ui.talking); },
+            back = () => { if (!R.on) Bot4.parts.dodge(); P.hp = 5; ui.hp(5); run(20); },
+          hint = () => document.querySelector('#hint').textContent, T = Content4.route.aid; begin(1);
+        o.quiet = !L.dots.visible && !L.cross.visible && !L.rings[0].visible; run(1500); o.idle = hint().includes(Content4.route.idle);
+        const was = R.m.map(m => m.a).join(); shoot(); o.strikes = !R.on && b.phase === 'dodge' && b.plan.length + (b.next ? 1 : 0) === 1; back();
+        o.kept = R.on && R.m.map(m => m.a).join() === was;
+        o.trail = H.n === 1 && L.dots.visible && L.cross.visible && !L.rings[0].visible && hint().includes(T[0]);
+        shoot(); back(); const first = R.m[H.ask]; run(30);
+        o.points = H.n === 2 && L.rings[0].visible && L.rings[0].position.x === first.x && first.x === L.X4[1] && !!L.guide &&
+          hint().includes(T[1]);
+        P.hp = 1; b.phase = 'dodge'; R.on = false; L.fire('shard'); run(400, () => L.down > 0); run(200); o.fainted = b.phase === 'wait' && H.n === 2;
+        P.hp = 5; ui.hp(5);
+        run(400, () => { Bot.steer(L.LX + 4); return b.phase !== 'wait'; }); demo.keys.clear(); Bot4.parts.dodge(); Bot4.pick(); run(300, () => R.on);
+        run(20); o.same = H.n === 2 && R.m.map(m => m.a).join() === was;
+        shoot(); run(20); o.live = H.n === 3 && R.on && b.phase === 'route' && L.dots.visible && !L.cross.visible && hint().includes(T[2]);
+        shoot(); run(20); const lk = R.m.filter(m => m.lock); o.lock = lk.length === 1 && lk[0].a === lk[0].ok && lk[0] === R.m[2]; Bot.steer(0);
+        demo.keys.clear();
+        P.x = lk[0].x - .3; press.add('a'); run(24); o.locked = lk[0].a === lk[0].ok;
+        o.sure = [0, 1, 2].every(r => { begin(r); let k = 0;
+          for (; k < 9 && b.round === r && !ui.talking; k++) {
+            R.m.filter(m => m.free && !m.lock && m.need).forEach(m => { if (m.a === m.ok) L.mates(m).forEach(q => q.a = -q.a); });
+            H.a = R.m.map(m => m.a); shoot(); if (R.done || ui.talking) break; back(); }
+          run(100, () => ui.talking); const ok = k < 8 && ui.talking; if (!ok) console.error('รอบ', r, 'ครั้งที่', k, H.n); Bot.read(); return ok; });
+        return o; }); },
     // ดาว 50 ดวงเก็บถึงทุกดวง ไม่ซ้อนแท่น และโหมดเก็บดาวที่เหลือบอกประตูของห้องที่ขาด
     async stars4(p) { const o = {}; await boot(p);
       o.reach = await p.evaluate(() => {

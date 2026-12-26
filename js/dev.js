@@ -3,7 +3,7 @@
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '4.1';
+const VERSION = '4.3';
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
@@ -257,7 +257,9 @@ const Dev = !window.demo ? null : (() => {
     splash: 'ตกน้ำ', spawn: 'เกิดใหม่', hit: 'ตีโดน', star: 'เก็บดาว', gem: 'เก็บชิ้นส่วน', heal: 'ได้หัวใจ', bounce: 'เด้ง', checkpoint: 'จุดพัก', wind: 'ลม',
     spike: 'หนามยื่น', gate: 'ประตูเปิด', bridge: 'สะพานขึ้น', quest: 'ภารกิจสำเร็จ', warn: 'เตือน', horn: 'โทรโข่ง', buzz: 'โฉบ', swing: 'เหวี่ยง',
       pop: 'ฟองแตก', geyser: 'น้ำพุ', purify: 'หายคำสาป',
-    press: 'กดปุ่มแดง', stamp: 'ประทับตรา', crumple: 'ขยำกระดาษ', right: 'ตอบถูก', wrong: 'ตอบผิด', spread: 'ถูกแชร์ต่อ', curse: 'โดนคำสาป', bars: 'กราฟขึ้น',
+    press: 'กดปุ่มแดง', stamp: 'ประทับตรา', crumple: 'ขยำกระดาษ', turn1: 'แสงสะท้อน 1', turn2: 'แสงสะท้อน 2', turn3: 'แสงสะท้อน 3', turn4: 'แสงสะท้อน 4',
+      turn5: 'แสงสะท้อน 5', turn6: 'แสงสะท้อน 6',
+    right: 'ตอบถูก', wrong: 'ตอบผิด', spread: 'ถูกแชร์ต่อ', curse: 'โดนคำสาป', bars: 'กราฟขึ้น',
     wave: 'คลื่นบอส', drop: 'ดอกตูมตก', thud: 'ตกกระแทก', block: 'โล่กัน', shatter: 'เกราะแตก', stun: 'มึน', laugh: 'บอสหัวเราะ', king: 'บอสโดนตี',
     click: 'กดปุ่ม', talk: 'บทพูด', page: 'เปิดหน้า', locked: 'ยังล็อก', unlock: 'ปลดล็อก', fanfare: 'ฉลอง' };
   const music = () => open(top('เพลงและเสียง') +

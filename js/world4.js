@@ -167,11 +167,11 @@ const World4 = (() => {
       return { x, kind, col, g, dr, lamp, open: 0, done: false }; });
     // ── หัวใจ จุดพัก ประตูแสงกั้นทาง ──
     const healM = heals.map(([x, y]) => {
-      const g = G(p, x, y, 0), k = G(g), hp = [[0, -.5], [-.42, -.1], [-.46, .25], [-.2, .42], [0, .22], [.2, .42], [.46, .25], [.42, -.1]];
+      const g = G(p, x, y - .19, 0), k = G(g), hp = [[0, -.5], [-.42, -.1], [-.46, .25], [-.2, .42], [0, .22], [.2, .42], [.46, .25], [.42, -.1]];
       puff(k, hp.map(q => [q[0] * 1.22, q[1] * 1.2 - .01]), .06, .05, mat('#ffffff', { glow: .3 }), 0, 0, -.12);
       puff(k, hp, .16, .13, mat('#ff1f3d', { rough: .3, glow: .12 }), 0, 0, 0); B(k, .07, '#ffc2cb', -.24, .2, .27, 1.3, 1, .4);
       Clay.bakeVC(k); glow(g, 2.3, '#ff8aa0', 0, 0, -.35, .7);
-      board(g, .9, .5, .52, .56, .4, (c, a, b) => txt(c, '+1', a / 2, b / 2 + 4, 84, '#ffffff', '#c4102c')); return g; });
+      board(g, .9, .5, .52, .56, .4, (c, a, b) => txt(c, '+1', a / 2, b / 2 + 4, 84, '#ffffff', '#c4102c')); g.scale.setScalar(.55); return g; });
     const gates = Object.entries(gateX).map(([id, x]) => { const g = G(p, x, 0, 0);
       for (const z of [-1.5, 1.35]) { cap(g, .17, 1.3, '#c9b6f0', 0, .8, z); crystal(g, .36, '#ff9fd0', 0, 1.8, z);
         tor(g, .19, .06, '#7a4fd0', 0, 1.1, z, PI / 2); }

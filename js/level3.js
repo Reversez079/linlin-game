@@ -219,7 +219,7 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
     if (boss.round < ROUNDS) { ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); snd('gem'); startRound(); save(); return; }
     calmDown(); boss.phase = 'end'; boss.st = 'pure'; boss.t = 1.6; fx.purify(BX, 0); fx.win(BX - 6, 1); snd('purify'); snd('fanfare'); P.cheer = 3; }
   const berry = (() => { const g = W.heals[0].clone(); scene.add(g); g.visible = false; W.heals.push(g);
-    return { g, set(x) { g.position.set(x, .85, 0); g.visible = true; fx.star(x, .9); } }; })();
+    return { g, set(x) { g.position.set(x, .7, 0); g.visible = true; fx.star(x, .9); } }; })();
   // จดหมายปลอมลอยกลับไปโดนวาฬ
   const sendBack = (b, then) => { b.film.visible = false; snd('pop'); snd('swing'); b.btns.forEach(q => q.g.visible = false); const p = b.g.position;
     b.fly = { t: 0, x: p.x, y: p.y, x1: BX - 1, y1: -2.3, dur: .75, then }; };
@@ -368,7 +368,7 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
     boxHeart = W.boxes.map(b => { if (!b.heart) return null; const g = W.heals[0].clone(); g.visible = false; scene.add(g); W.heals.push(g); return g; });
   const openBox = (b, i) => { if (b.open) return; b.open = true; b.g.visible = false; const y = b.y + .7; fx.hit(b.x, y, P.face, true); snd('shatter');
     PIX.forEach((c, k) => later(k * .09, () => fx.gem(b.x - .6 + k * .4, y + .3 + k % 2 * .5, c))); snd('gem');
-    if (boxHeart[i]) { boxHeart[i].position.set(b.x, b.y + .95, 0); boxHeart[i].visible = true; ui.toast(say.boxHeart, 3); } else ui.toast(say.box, 3); };
+    if (boxHeart[i]) { boxHeart[i].position.set(b.x, b.y + .76, 0); boxHeart[i].visible = true; ui.toast(say.boxHeart, 3); } else ui.toast(say.box, 3); };
   W.boxes.forEach((b, i) => targets.push({ x: b.x, y: b.y + 1, r: 1.9, ball: .9, on: () => !b.open && Math.abs(P.y - b.y) < 3 && !ui.talking && !wave,
     hit: () => openBox(b, i) }));
 
