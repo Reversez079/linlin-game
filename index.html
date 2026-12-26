@@ -55,6 +55,13 @@ kbd{font:inherit;display:inline-block;min-width:1.9em;text-align:center;backgrou
 .screen{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;overflow:auto}
 .nb{white-space:nowrap}#title{align-items:flex-start;padding-left:max(5vw,env(safe-area-inset-left))}
 .home{width:440px;display:flex;flex-direction:column;align-items:center;gap:20px}
+#crest .crest{width:58px;height:58px;vertical-align:-14px;margin-left:12px;overflow:visible}.touch #crest .crest{width:44px;height:44px;vertical-align:-10px}
+#endH .crest{width:48px;height:48px;vertical-align:-11px}#sum .five{list-style:none;padding:0;margin:14px 0 4px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#sum .five li{background:#f3edff;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:16px;line-height:1.3}
+#sum .five .medal{width:46px;height:53px;margin:0}#sum .five b{font-size:16px;font-weight:500;color:#5b2fb0}#sum .five small{font-size:15px;color:#6b5490}
+#sum .five .wait svg{width:34px;height:53px}#sum .ok{color:#1f7a38}#skip{right:16px;top:68px;background:#fff;color:#5b2fb0;font-size:17px;padding:7px 18px;box-shadow:0 4px 0 #cbbaf0;z-index:3}
+.touch #skip{right:var(--r);top:50px;font-size:15px;padding:5px 14px}
+@media(max-width:560px){#sum .five{grid-template-columns:1fr;gap:5px}#sum .five li{flex-direction:row;padding:4px 12px;gap:10px}#sum .five b{flex:1;text-align:left}#sum .five .medal,#sum .five .wait svg{width:28px;height:34px}}
 #title h1 small{display:block;font-size:1.25em;line-height:1.1;color:#ff5f9e}
 #title h1{font-size:49px;line-height:1.25;color:#7a3fd0;-webkit-text-stroke:10px #fff;paint-order:stroke fill;font-weight:500;white-space:nowrap}
 .big small{display:block;font-size:17px;line-height:1.35}#title .big{font-size:32px;line-height:1.25;padding:12px 56px 14px}
@@ -226,7 +233,7 @@ body:not([data-screen=""]):not([data-screen=pause]) .play{display:none!important
 #turn b{font-size:27px;font-weight:500}#turn button{font-size:18px;padding:11px 26px}
 #turn .fs{display:block;background:#e8337a;color:#fff;box-shadow:0 5px 0 #9c1b4d}
 .touch #left{max-width:62vw}.touch #low{bottom:calc(var(--panel) + 10px);padding:0 12px}.touch[data-talk="1"] #low{bottom:calc(var(--b) + 14px);padding:0 12px}
-.touch #talk{min-height:150px;padding-top:24px}.touch #toast{top:104px;white-space:normal;width:max-content;max-width:92vw;text-align:center}
+.touch #talk{min-height:150px;padding-top:24px}.touch #toast{top:104px;white-space:normal;width:max-content;max-width:92vw;text-align:center}.touch.asking #toast,#boss:not([hidden])~#toast{top:172px}
 .touch #boss{top:86px;width:min(420px,88vw)}
 .touch #banner,.touch #banner.low{top:50px;width:max-content;max-width:calc(100vw - 20px);white-space:normal;text-align:center;font-size:20px}
 .touch #right>*{padding:5px 10px}
@@ -320,7 +327,8 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 <div id="fade" aria-hidden="true"></div><div id="toast" class="ui pill play" role="status" hidden></div><div id="prompt" class="ui pill play" hidden></div>
 <div id="low" class="ui play"><div id="pick" hidden></div><div id="hint" hidden></div><div id="talk" aria-live="polite" hidden><div id="who2"></div><div id="line"></div><div id="more"><span class="kb">กด <kbd>E</kbd> ไปต่อ</span><span class="tp">แตะเพื่อไปต่อ</span></div></div><div id="zonebar"><span id="zoneN"></span><ol id="zones" aria-hidden="true"></ol></div></div>
 <button id="home" class="ui">กลับหน้าแรก</button>
-<div id="title" class="screen" hidden><div class="home"><h1><small>ลิ่นลิ่น</small>ผู้พิทักษ์เมฆ</h1><button id="cont" class="big">เล่นต่อ<small class="where"></small></button><button id="new" class="big"><span id="newT">เริ่มเล่น</span><small class="where"></small></button><div class="tiles"><button data-open="levels"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.200 5.800 20.600l1.400-6.800L2.100 9.100 9 8.300z" fill="#ffb400"/></svg>เลือกด่าน</button><button data-open="book"><svg viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h7z" fill="#1fa2e8"/></svg>สมุดความรู้</button><button data-m="show"><svg viewBox="0 0 24 24"><path d="M3 22a9 8 0 0 1 18 0z" fill="#1f9d57"/><circle cx="12" cy="8" r="5" fill="#1f9d57"/></svg>ตัวละคร</button><button data-open="settings"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18" stroke="#7a4fd0" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="7" r="3.600" fill="#7a4fd0"/><circle cx="16" cy="17" r="3.600" fill="#7a4fd0"/></svg>ตั้งค่า</button></div></div></div>
+<button id="skip" class="ui play" hidden>ข้ามไปหน้าสุดท้าย</button>
+<div id="title" class="screen" hidden><div class="home"><h1><small>ลิ่นลิ่น<i id="crest" hidden></i></small>ผู้พิทักษ์เมฆ</h1><button id="cont" class="big">เล่นต่อ<small class="where"></small></button><button id="new" class="big"><span id="newT">เริ่มเล่น</span><small class="where"></small></button><div class="tiles"><button data-open="levels"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.200 5.800 20.600l1.400-6.800L2.100 9.100 9 8.300z" fill="#ffb400"/></svg>เลือกด่าน</button><button data-open="book"><svg viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h7z" fill="#1fa2e8"/></svg>สมุดความรู้</button><button data-m="show"><svg viewBox="0 0 24 24"><path d="M3 22a9 8 0 0 1 18 0z" fill="#1f9d57"/><circle cx="12" cy="8" r="5" fill="#1f9d57"/></svg>ตัวละคร</button><button data-open="settings"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18" stroke="#7a4fd0" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="7" r="3.600" fill="#7a4fd0"/><circle cx="16" cy="17" r="3.600" fill="#7a4fd0"/></svg>ตั้งค่า</button></div></div></div>
 <div id="pause" class="screen" hidden><div class="box"><h2>หยุดพัก</h2><button id="resume" class="big">เล่นต่อ</button><div class="two"><button id="toHome">กลับหน้าแรก</button><button data-open="settings">ตั้งค่า</button><button id="back">กลับจุดพัก</button><button id="restart">เริ่มด่านใหม่</button></div><p class="note">กลับหน้าแรกได้เลย เกมจำจุดพักล่าสุดไว้ให้</p></div></div>
 <div id="settings" class="screen" hidden><div class="box"><div class="head"><h2>ตั้งค่า</h2><button class="backBtn">กลับ</button></div><div id="opts"><label for="musicV">เพลง</label><input id="musicV" type="range" min="0" max="100"><label for="sfxV">เสียงเอฟเฟกต์</label><input id="sfxV" type="range" min="0" max="100"><span>ปุ่มบนจอ</span><div><button data-set="pad" data-v="auto">อัตโนมัติ</button><button data-set="pad" data-v="on">เปิด</button><button data-set="pad" data-v="off">ปิด</button></div><span>ภาพ</span><div><button data-set="gfx" data-v="auto">อัตโนมัติ</button><button data-set="gfx" data-v="high">สวย</button><button data-set="gfx" data-v="low">ลื่น</button></div></div><div class="two"><button id="mute"></button><button id="sndTest">ทดสอบเสียง</button><button data-open="how">วิธีกดปุ่ม</button><button class="tp fs">เต็มจอ</button></div><p id="sndMsg" role="status"></p><button id="ver" tabindex="-1"></button></div></div>
 <div id="how" class="screen" hidden><div class="box"><div class="head"><h2>วิธีกดปุ่ม</h2><button class="backBtn">กลับ</button></div><div id="keys"><span><kbd>A</kbd><kbd>D</kbd></span><span>เดิน</span><span><kbd>Space</kbd></span><span>กระโดด กดซ้ำแล้วค้างเพื่อร่อน</span><span><kbd>J</kbd></span><span>ฟาดหาง กดค้างแล้วปล่อยเพื่อยิงดาว</span><span><kbd>L</kbd></span><span>กลิ้งหลบ</span><span><kbd>E</kbd></span><span>คุยหรือไปต่อ</span><span class="kb"><kbd>Esc</kbd></span><span class="kb">หยุดเกม</span><span class="kb"><kbd>M</kbd></span><span class="kb">ปิดหรือเปิดเสียง</span></div></div></div>
@@ -354,7 +362,9 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 <script src="js/content3.js"></script>
 <script src="js/world3.js"></script>
 <script src="js/content4.js"></script>
+<script src="js/content5.js"></script>
 <script src="js/world4.js"></script>
+<script src="js/world5.js"></script>
 <script src="js/fly.js"></script>
 <script src="js/save.js"></script>
 <script src="js/ui.js"></script>
@@ -363,9 +373,11 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 <script src="js/level2.js"></script>
 <script src="js/level3.js"></script>
 <script src="js/level4.js"></script>
+<script src="js/level5.js"></script>
 <script src="js/app.js"></script>
 <script src="js/bot.js"></script>
 <script src="js/bot2.js"></script>
 <script src="js/bot3.js"></script>
 <script src="js/bot4.js"></script>
+<script src="js/bot5.js"></script>
 <script src="js/dev.js"></script></body></html>

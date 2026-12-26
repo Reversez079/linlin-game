@@ -55,7 +55,7 @@ module.exports = ({ ready, settle, endTop }) => {
     },
     // เลือกด่าน: ด่านที่ยังไม่สร้างเปิดไม่ได้และไม่โหลดวน, จบด่าน 1 แล้วไปต่อได้, เซฟสองด่านไม่ปนกัน
     async levels2(p) {
-      const o = {}; let loads = 0; p.on('load', () => loads++); const at = p.url(); await p.goto('about:blank'); loads = 0; await p.goto(at + '#lv=5');
+      const o = {}; let loads = 0; p.on('load', () => loads++); const at = p.url(); await p.goto('about:blank'); loads = 0; await p.goto(at + '#lv=9');
       await ready(p); await p.waitForTimeout(600);
       o.unbuiltStays1 = await p.evaluate(() => LEVEL === 1 && !location.hash) && loads === 1 && await p.locator('#title').isVisible();
       await p.evaluate(() => { demo.ui.open(null); Save.pass(1, 'silver');

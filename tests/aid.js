@@ -1,6 +1,8 @@
-/* ท่าบอสต้องเห็นบนจอก่อนโดน และตัวช่วยเมื่อไม่ผ่าน ใช้กับบอสทุกด่าน: เพิ่มด่าน 5 ใน BOSS แถวเดียว ได้ครบทุกชุด */
+/* ท่าบอสต้องเห็นบนจอก่อนโดน และตัวช่วยเมื่อไม่ผ่าน ใช้กับบอสทุกด่าน: ข้อมูลเข้าลานของแต่ละด่านอยู่ใน BOSS */
 const BOSS = [null, { cp: 6, q: 12, gems: [1, 1, 1], go: 'to(204)' }, { cp: 4, q: 8, gems: [1, 1, 1], go: 'to(World2.AT.boss - 12.6, World2.PEAK)' },
-  { cp: 4, q: 6, go: 'to(demo.L.LX + 2.6, 0)' }, { cp: 5, q: 3, go: 'to(demo.L.LX + 2.4, 0)' }];
+  { cp: 4, q: 6, go: 'to(demo.L.LX + 2.6, 0)' }, { cp: 5, q: 3, go: 'to(demo.L.LX + 2.4, 0)' },
+  { cp: 5, q: 8, go: 'to(World5.AT.arena + 1.8, World5.PEAK)' }];
+// ด่านที่คำตอบเป็นตัวเลือก L.picks (ตอบถูกแล้วไปช่วงสู้): ด่าน 4 ยิงแสง ด่าน 5 กำปั้น วาฬ ลำแสง
 module.exports = ({ ready, url }) => {
   const open = async (p, lv, s) => { if (lv > 1) { await p.goto('about:blank'); await p.goto(url + '#lv=' + lv); await ready(p); }
     if (await p.locator('#upBtn').isVisible()) await p.click('#upBtn');
@@ -37,14 +39,14 @@ module.exports = ({ ready, url }) => {
     const quiz = () => { P.hp = 5; b.shots.forEach(s => demo.scene.remove(s.g)); b.shots.length = 0;
       Object.assign(b, { plan: [], next: null, t: 0, flood: null, jump: null, wind: 0 });
       run(200, () => L.wave || ui.talking); talkOut(); run(80); },
-      cards = () => LEVEL === 4 ? L.picks : L.bubbles, good = c => LEVEL === 4 ? c.id === L.wave.type : c.bad,
+      cards = () => LEVEL >= 4 ? L.picks : L.bubbles, good = c => LEVEL >= 4 ? c.id === L.wave.type : c.bad,
       hit = right => { if (LEVEL === 2 && L.wave.stage) { demo.press.add('e'); run(900, () => !L.wave.stage); run(40); }
         const c = cards().find(c => good(c) === right && !c.cut); to(c.g.position.x); run(20); Bot.tap('a'); run(120, () => ui.talking);
         const t = document.getElementById('explain').textContent;
         if (!right) talkOut(); return t; };
     const A = Content.aid; quiz(); o.plain = !cards().some(c => c.cut || c.hint) && !document.querySelector('#banner u');
     hit(false); quiz(); o.once = !cards().some(c => c.cut); o.say2 = hit(false).includes(A.quiz[0]); quiz();
-    o.underline = LEVEL === 4 ? !!document.querySelector('#banner u') : cards().every(c => c.hint);
+    o.underline = LEVEL >= 4 ? !!document.querySelector('#banner u') : cards().every(c => c.hint);
     if (LEVEL === 2) o.rings = cards().every(c => c.ring.visible);
     o.say3 = hit(false).includes(A.quiz[1]); quiz(); const cut = cards().filter(c => c.cut); o.cut = cut.length === 1 && !good(cut[0]);
     if (LEVEL === 2) o.noSwap = !L.wave.stage;
@@ -53,7 +55,8 @@ module.exports = ({ ready, url }) => {
     const ans = cards().find(good), tip = document.getElementById('hint'); o.points = !!L.guide && Math.abs(L.guide[0] - ans.g.position.x) < 1.7;
     o.reason = tip.textContent.startsWith('ภูตแสงชี้ให้') && !!tip.offsetWidth; hit(true);
     if (LEVEL === 3) for (let i = 0; i < 6 && !ui.talking; i++) { run(100); Bot.tap('a'); }
-    o.passes = LEVEL === 4 ? !!run(300, () => b.phase === 'route') : !cards().some(c => c.on && c.cut) || ui.talking;
+    if (LEVEL === 5) talkOut();
+    o.passes = LEVEL >= 4 ? !!run(300, () => ['route', 'fists'].includes(b.phase)) : !cards().some(c => c.on && c.cut) || ui.talking;
     return o; }, BOSS[lv].go); };
   /* เด็กที่ยืนเฉย ไม่หลบเลย: ล้มกี่ครั้งก็ต้องผ่านช่วงหลบได้ในที่สุดทุกรอบ และตัวช่วยขึ้นตามขั้น */
   const clumsy = lv => async p => { await open(p, lv, BOSS[lv]);
@@ -72,7 +75,7 @@ module.exports = ({ ready, url }) => {
     L.setAid(2); const slow = L.aid.pace({ warn: 1, gap: 1, v: 1 }); o.slow = slow.warn > 1 && slow.v < 1; L.setAid(0); o.normal = L.aid.pace(slow) === slow;
     return o; },
       BOSS[lv].go); };
-  const all = {}; for (const lv of [1, 2, 3, 4]) Object.assign(all, { ['seen' + lv]: seen(lv), ['quizAid' + lv]: wrong(lv), ['clumsy' + lv]: clumsy(lv) });
+  const all = {}; for (const lv of [1, 2, 3, 4, 5]) Object.assign(all, { ['seen' + lv]: seen(lv), ['quizAid' + lv]: wrong(lv), ['clumsy' + lv]: clumsy(lv) });
   return Object.assign(all, {
     // กระโดดสองครั้ง: กดห่างกันเท่าไรก็สูงเท่ากัน และกระโดดครั้งเดียวสูงเท่าเดิม
     async jumpAny(p) { await open(p, 1, { cp: 1, q: 8 });

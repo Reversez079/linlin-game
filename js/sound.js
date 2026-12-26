@@ -65,6 +65,7 @@ const Sound = (() => {
     bounce: (b, t) => { b.tone(t, { f: 180, to: 760, d: .3, v: .28, w: 'triangle', vib: 18 }); },
     checkpoint: (b, t) => b.run(t, ['C5', 'G5', 'E5', 'C6', 'E6'], .09, .15, .7),
     wind: (b, t) => b.noise(t, { f: 500, to: 1500, d: .5, v: .09, q: .7, a: .18 }),
+    zap: (b, t) => { b.noise(t, { f: 5200, to: 700, d: .26, v: .3 }); b.tone(t, { f: 1500, to: 180, d: .22, v: .16, w: 'triangle' }); },
     spike: (b, t) => { b.tone(t, { f: 900, to: 1700, d: .09, v: .07, w: 'triangle' }); b.noise(t, { f: 4200, d: .06, v: .07 }); },
     gate: (b, t) => { b.noise(t, { f: 300, to: 1800, d: .6, v: .12, a: .2 }); b.run(t, ['D5', 'A5', 'D6'], .11, .13, .7); },
     bridge: (b, t) => ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'].forEach((n, i) => { b.bell(t, hz(n), .13, .35, i * .11);
@@ -117,10 +118,10 @@ const Sound = (() => {
      โหลดทีละเพลงเมื่อต้องใช้ (รวมไฟล์เดียวแล้วเพลงอยู่ท้ายหน้า จึงรอให้หน้าโหลดจบก่อน) แปลงเป็นเสียงแล้วจำไว้ 2 เพลงล่าสุด ไม่ให้กินหน่วยความจำมือถือ */
   const TUNES = { title: 'หน้าแรก', field: 'ด่าน 1 ทุ่งดอกไม้ลำโพง', village: 'หมู่บ้านเห็ด', candy: 'ด่าน 2 เมืองขนมหวาน', lake: 'ด่าน 3 ทะเลสาบฟองสบู่',
     cave: 'ด่าน 4 ถ้ำผลึกสายรุ้ง',
-    news: 'ช่วงอ่านข้อความ',
+    sky: 'ด่าน 5 ปราสาทเหนือเมฆ', news: 'ช่วงอ่านข้อความ',
     boss: 'สู้บอส', win: 'จบด่าน' },
     HEAD = .1,
-    NEXT = { title: 1, field: 'village', village: 'news', candy: 'news', lake: 'news', cave: 'news', news: 'boss',
+    NEXT = { title: 1, field: 'village', village: 'news', candy: 'news', lake: 'news', cave: 'news', sky: 'news', news: 'boss',
       boss: 'win' }; // HEAD = เสียงเผื่อหัวไฟล์, NEXT = เพลงที่โหลดรอไว้ (1 = เพลงแรกของด่าน)
   const files = {}, ready = {}, fetchTune = name => files[name] || (files[name] = new Promise((ok, no) => {
     const get = () => { if (Tunes[name]) return ok(Tunes[name]); const s = document.createElement('script'); s.src = `js/tunes/${name}.js`;
@@ -147,7 +148,7 @@ const Sound = (() => {
       const src = ctx.createBufferSource(), out = ctx.createGain(), t = ctx.currentTime; src.buffer = buf; src.loop = true; src.loopStart = HEAD;
       src.loopEnd = HEAD + sec; out.gain.setValueAtTime(0, t); out.gain.setTargetAtTime(1, t + .05, .2); src.connect(out); out.connect(mus);
       src.start(t + .05, HEAD); Object.assign(me, { src, out }); const nx = NEXT[want];
-      if (nx) fetchTune(nx === 1 ? ['field', 'candy', 'lake', 'cave'][LEVEL - 1] : nx).catch(() => 0); },
+      if (nx) fetchTune(nx === 1 ? ['field', 'candy', 'lake', 'cave', 'sky'][LEVEL - 1] : nx).catch(() => 0); },
       () => { setTimeout(() => { if (cur === me) { cur = null; swap(); } }, 9000); }); };
   /* เปิดเสียงบนโทรศัพท์และ iPad: เบราว์เซอร์ให้สิทธิ์ตอนยกนิ้ว ไม่ใช่ตอนเริ่มแตะ จึงฟังหลายเหตุการณ์และลองใหม่ทุกครั้งที่แตะจนกว่าเสียงจะเดิน */
   const nav = navigator, ios = /iP(hone|ad|od)/.test(nav.userAgent) || nav.platform === 'MacIntel' && nav.maxTouchPoints > 1;

@@ -114,7 +114,7 @@
     if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) b.remove(); });
   const project = (x, y, z) => { const v = new T.Vector3(x, y, z).project(cam), b = $('stage');
     return [(v.x + 1) / 2 * b.clientWidth, (1 - v.y) / 2 * b.clientHeight]; };
-  const L = [0, makeLevel1, makeLevel2, makeLevel3, makeLevel4][LEVEL]({ scene, W, P, fx: fx0, mons, ui, topAt, keys, project }),
+  const L = [0, makeLevel1, makeLevel2, makeLevel3, makeLevel4, makeLevel5][LEVEL]({ scene, W, P, fx: fx0, mons, ui, topAt, keys, project }),
     pause = on => { if (L.over) return; Sound.play('click'); $('restart').hidden = !!(L.hunt || L.train); ui.open(on ? 'pause' : null); keys.clear();
       press.clear(); };
   /* เสียหัวใจ 1 ดวง (หัวใจเกราะรับแทนก่อน) ถ้าหมดให้กลับจุดพัก */
@@ -314,6 +314,50 @@
       else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .8)); m.left = 0; }
     }
   };
+  /* ศัตรูด่าน 5
+     เมฆส่งต่อ: ปาจดหมายโค้งใส่จุดที่ผู้เล่นยืน (วงแดง) ให้เดินหนี แล้วตีตอนพัก; ปล่อยไว้นานจะแยกร่าง ปาทีละ 2 ฉบับ
+     นกฮูกหลับตา: พุ่งชนไปข้างหน้าโดยไม่มอง ให้กลิ้งหลบหรือกระโดดข้าม แล้วตีตอนมึน */
+  Object.assign(BRAIN, {
+    cloud(m, dt, t, d, gy) {
+      const sees = m.awake = near2(m, d, gy) && (m.awake || P.ground), mail = m.mail || (m.mail = [0, 1].map(() => { const g = G(scene);
+        Cast.envelope(g, .7, 0, 0, 0); g.visible = false; return { g, x: 0 }; }));
+      m.long = sees && !m.extra ? (m.long || 0) + dt : Math.max(0, (m.long || 0) - dt);
+      if (m.long > 9 && !m.twin && m.st === 'idle') { m.twin = Cast.make('cloud'); scene.add(m.twin.root); fx0.djump(m.x, gy + 1); Sound.play('spread'); }
+      if (m.twin) { const o = m.twin.root; o.visible = m.root.visible; o.scale.copy(m.root.scale).multiplyScalar(.8);
+        o.position.set(m.x + (m.x > (m.lo + m.hi) / 2 ? -1.15 : 1.15), gy + m.alt + .25, m.z - .5); o.rotation.y = m.yaw || 0;
+        m.twin.tick(t + 2, m.st === 'rest' ? 'hurt' : m.st); }
+      if (m.st !== 'attack') { mail.forEach(q => q.g.visible = false);
+        m.alt += ((['rest', 'hurt'].includes(m.st) ? -.35 : .15) - m.alt) * Math.min(1, dt * 7); }
+      if (m.st === 'idle') { stroll(m, dt, d, sees, 1.3, 3.4);
+        if (sees && m.tm < 0 && Math.abs(d) < 5.8 && ready()) { set2(m, 'warn', WARN); fx.warn(m.x, gy); } }
+      else if (m.st === 'warn') { if (m.tm < 0) { set2(m, 'attack', MAIL); m.dir = d > 0 ? -1 : 1; m.from = m.x;
+        mail.forEach((q, i) => { q.on = !i || !!m.twin; q.x = i ? P.x + (P.x > m.x ? 2.3 : -2.3) : P.x; if (topAt(q.x, gy) !== gy) q.on = q.on && !i;
+          if (q.on) fx.warn(q.x, gy); });
+        Sound.play('swing'); } }
+      else if (m.st === 'attack') { const k = cl(1 - m.tm / MAIL, 0, 1);
+        mail.forEach(q => { q.g.visible = q.on && m.root.visible;
+          q.g.position.set(m.from + (q.x - m.from) * k, gy + 1.2 * (1 - k) + .3 + 2.3 * 4 * k * (1 - k), .15); q.g.rotation.z = k * 9 * -m.dir;
+          if (q.on && k > .86 && Math.abs(q.x - P.x) < .85 && P.y - gy < 1.1) hurt(q.x); });
+        if (m.tm < 0) { mail.forEach(q => { if (q.on) fx0.land(q.x, gy); }); set2(m, 'rest', 2); Sound.play('thud'); } }
+      else if (m.st === 'rest') dizzy(m, gy, t, dt, .9);
+      else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .5)); m.left = 0; }
+      if (m.st === 'pure' && m.twin) { scene.remove(m.twin.root); m.twin = null; m.long = 0; }
+    },
+    owl(m, dt, t, d, gy) {
+      const sees = m.awake = near2(m, d, gy) && (m.awake || P.ground);
+      if (m.st === 'idle') { stroll(m, dt, d, sees, 1.5, 3.4);
+        if (sees && m.tm < 0 && Math.abs(d) < 5.6 && ready()) { set2(m, 'warn', WARN); fx.warn(m.x, gy); } }
+      else if (m.st === 'warn') { m.dir = d > 0 ? -1 : 1; if (m.tm < 0) { m.from = m.x; m.goal = reachTo(m, gy, m.x + m.dir * 7.5);
+        m.dur = Math.max(.3, Math.abs(m.goal - m.x) / 8.5); set2(m, 'attack', m.dur); Sound.play('roll'); } }
+      else if (m.st === 'attack') { const k = cl(1 - m.tm / m.dur, 0, 1); m.x = m.from + (m.goal - m.from) * k;
+        if (Math.floor(t * 12) !== Math.floor((t - dt) * 12)) fx0.step(m.x, gy, m.dir);
+        if (Math.abs(m.x - P.x) < .8 && P.y - gy < 1 && k > .06) hurt(m.x);
+        if (m.tm < 0) { fx0.land(m.x, gy, true); set2(m, 'rest', 2.1); Sound.play('stun'); } }
+      else if (m.st === 'rest') dizzy(m, gy, t, dt, .8);
+      else if (m.st === 'hurt' && m.tm < 0) { set2(m, 'rest', Math.max(m.left || 0, .5)); m.left = 0; }
+    }
+  });
+  const MAIL = .95;
   // จดหมายล่อของปลาคันเบ็ดกับสายเบ็ด
   const CAST = .95,
     lure = () => { const g = G(scene), e = Cast.envelope(g, .75, 0, 0, 0), ln = Clay.put(g, new T.CylinderGeometry(.02, .02, 1, 6), '#ffffff', 0, 0, 0);
@@ -329,7 +373,9 @@
     m.id === 'crab' || m.id === 'mole' && m.st === 'attack' && !m.out || m.id === 'chief' && (P.x - m.x) * m.dir > 0);
   let guardT = 0;
   L.clear = () => { clearWaves();
-    mons.forEach(m => { if (m.cast) m.cast.g.visible = false; if (m.st !== 'pure') Object.assign(m, { st: 'idle', tm: 1, x: m.home, alt: 0, up: false }); }); };
+    mons.forEach(m => { if (m.cast) m.cast.g.visible = false; if (m.mail) m.mail.forEach(q => q.g.visible = false); m.long = 0;
+      if (m.twin) { scene.remove(m.twin.root); m.twin = null; }
+      if (m.st !== 'pure') Object.assign(m, { st: 'idle', tm: 1, x: m.home, alt: 0, up: false }); }); };
   /* ข้างเนิน: ตรวจทุกเฟรมว่าตัวเกยเนินที่สูงกว่าเท้าไหม (ไม่ใช่แค่ตอนเริ่มแตะ ไม่งั้นเกยมุมแล้วเดินทะลุตกแมพ)
      เท้าใกล้ขอบบน = ดันขึ้นไปยืน; นอกนั้นดันออกมาข้างผนัง BODY = ระยะจากกลางตัวถึงผนัง */
   const BODY = .6, TOP = 1.5,
@@ -351,7 +397,12 @@
     const busy = !!ui.screen || ui.talking || L.down > 0; if (busy) { press.clear(); keys.clear(); P.hold = 0; P.charging = false; }
     { const s = !!World.swimAt && World.swimAt(P.x, P.y, P.vy);
       if (s !== !!P.swim) { P.swim = s; P.sv = s ? Math.max(-3, P.vy * .4) : 0; P.dodge = P.atk = P.shoot = 0; if (L.swim) L.swim(s); }
-      if (s) { press.delete('a'); press.delete('d'); press.delete('j'); keys.delete('a'); } }
+      // ขี่วาฬบิน (บอสด่าน 5): ท่าเดียวกับดำน้ำ แต่กดโจมตี (ค้างได้) = ยิงดาวทันที
+      if (s && World.ride) { P.rs = Math.max(0, (P.rs || 0) - dt); P.face = 1;
+        if ((press.has('a') || keys.has('a')) && P.rs <= 0 && P.hurt <= 0) { P.rs = .3; P.shoot = .2; fx.shoot(P.x, P.y, 1); } }
+      if (s) { press.delete('a'); press.delete('d'); press.delete('j'); if (!World.ride) keys.delete('a'); else P.hold = 0; } }
+    // ดันลำแสง (บอสด่าน 5): ทุกครั้งที่กดโจมตีนับเป็นแรงดัน ตัวยืนอยู่กับที่
+    if (L.mash) { if (press.has('a')) L.mash(); press.clear(); keys.clear(); P.vx = 0; P.hold = 0; P.charging = false; P.shoot = .2; P.face = 1; }
     if (press.has('e')) L.use = true; W.movePads(dt); { const q = World.pads[P.on]; if (q && q.dx) P.x += q.dx; if (q && q.dy) P.y += q.dy; } P.on = -1;
     guardT -= dt;
     const dir = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0);
@@ -370,7 +421,7 @@
         m.alt < 1).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0];
       if (m) P.face = m.x > P.x ? 1 : -1; P.vx = P.face * (P.combo === 3 ? 5 : 3); fx.slash(P.combo, P.x, P.y, P.face); }
     // กดโจมตีค้าง = ชาร์จดาว
-    if (keys.has('a') && P.dodge <= 0 && P.hurt <= 0) { const b = P.hold; P.hold += dt;
+    if (keys.has('a') && P.dodge <= 0 && P.hurt <= 0 && !(P.swim && World.ride)) { const b = P.hold; P.hold += dt;
       if (P.hold > .45 && P.atk <= 0) { P.charging = true; const lv = P.hold > 1.15 ? 1 : 0; fx.charge(P.x - P.face * .25, P.y + 1.25, lv);
         if (b <= 1.15 && P.hold > 1.15) fx.ready(P.x - P.face * .25, P.y + 1.3); } } else {
       if (P.charging && P.hold > 1.15 && P.hurt <= 0) { P.shoot = .4; fx.shoot(P.x, P.y, P.face); P.vx = -P.face * 3; } P.hold = 0; P.charging = false; }
@@ -418,12 +469,14 @@
         P.slam)) for (const g of L.targets.filter(g => g.on() && !hit.has(g) && Math.abs(g.x - P.x) < g.r && P.y < g.y + 1.6 &&
           P.y > g.y - 6).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))) {
         if (g.solo && hit.has('solo')) continue; if (g.solo) hit.add('solo'); hit.add(g); stop = .05; g.hit(P.kind === 3 ? 2 : 1, P.kind === 3); }
-    for (const b of fx.balls) for (const g of L.targets) if (!b.dead && g.ball && g.on() && Math.abs(b.x - g.x) < g.ball && b.y < g.y + 1.6 && b.y > g.y - 6) {
+    for (const b of fx.balls) for (const g of L.targets) if (!b.dead && g.ball && g.on() && Math.abs(b.x - g.x) < g.ball &&
+      (g.band ? Math.abs(b.y - g.y) < g.band : b.y < g.y + 1.6 && b.y > g.y - 6)) {
       b.dead = true; stop = .09; g.hit(3, true); }
     const reach = P.kind === 3 ? 2.4 : P.kind === 1 ? 1.9 : 1.8; if (!busy) roster();
     for (const m of mons) { const d = m.x - P.x, gy = topAt(m.x, m.y0);
       if (!(m.root.visible = m.sh.visible = Math.abs(d) < 18 && Math.abs(P.y - m.y0) < 9 &&
-        !!(m.up || m.id === 'gift' || m.extra || m.st === 'pure'))) continue;
+        !!(m.up || m.id === 'gift' || m.extra || m.st === 'pure'))) { if (m.twin) m.twin.root.visible = false;
+          if (m.mail) m.mail.forEach(q => q.g.visible = false); continue; }
       if (!m.extra) { m.pop = Math.min(1, (m.pop === undefined ? 1 : m.pop) + dt * 4);
         { const s = .2 + .8 * m.pop; if (m.id !== 'jelly' || m.pop < 1 || m.st === 'pure') m.root.scale.setScalar(s); }
         m.z += ((m.st === 'pure' ? -1.75 : 0) - m.z) * Math.min(1, dt * 3); }
@@ -440,7 +493,7 @@
       m.root.position.set(m.x, gy + m.alt, m.z); m.yaw = (m.yaw || 0) + ((m.st === 'pure' ? .15 : m.dir * .95) - (m.yaw || 0)) * Math.min(1, dt * 8);
       m.root.rotation.y = m.yaw; m.tick(t + m.home, m.st === 'rest' ? 'hurt' : m.st); m.sh.position.set(m.x, gy + .02, m.z + .05); }
     if (!busy) waveStep(dt, t); press.clear(); L.step(dt, t, busy, hurt); P.cheer = Math.max(0, (P.cheer || 0) - dt);
-    const st = P.hurt > 0 || L.down > 0 ? 'hurt' :
+    const st = P.hurt > 0 || L.down > 0 ? 'hurt' : P.swim && World.ride ? P.shoot > 0 ? 'shoot' : 'idle' :
       P.dodge > 0 ? 'dodge' :
         P.shoot > 0 ? 'shoot' :
           P.atk > 0 ? 'hit' + P.kind :
@@ -464,7 +517,7 @@
   }
   let cx = 0, cy = 0; let cz = 15.5, cw = 1.25, home = 0;
   function playCam(dt) { const k = L.cam();
-    if (L.snap) { L.snap = false; cx = k ? k[0] : cl(P.x, ...World.camX); cy = 0;
+    if (L.snap) { L.snap = false; cx = k ? k[0] : cl(P.x, ...World.camX); cy = LEVEL === 5 ? World.camY(P.x, P.y) : 0;
       fairy.root.position.set(P.x + 1, P.y + 2, .5); } // ผ่านประตูย้ายห้อง (ด่าน 4) กล้องตามไปทันที
     cx += ((k ? k[0] : cl(P.x + P.face * (W.tall ? 1.9 : 1.4), ...World.camX)) - cx) * Math.min(1, dt * (k ? 2.2 : 3.5));
     cy += ((k && k[3] !== undefined ? k[3] : World.camY(P.x, P.y) * (k ? .3 : 1)) - cy) * Math.min(1, dt * (Math.abs(P.vy) > 14 ? 9 : 3));
