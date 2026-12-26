@@ -198,6 +198,11 @@ module.exports = ({ ready, url }) => {
       const win = k => { w.start(k); const q = w.its.find(q => q.good); S.P.x = q.x; S.P.z = q.z; q.on(false); go(230); };
       quiet(); S.st.xp = -9999; S.P.big = 0; win(1); const a = S.P.big < .5; win(1); win(1); o.three = a && S.P.big === 1 && S.st.right === 3;
       o.guest = document.querySelectorAll('#sPow li.up').length === 1; S.P.inv = 1e9; go(21 * 60); o.leaves = !document.querySelector('#sPow li.up');
+      // เพื่อนชั่วคราวหมดเวลา: โบกมือลาก่อนออกไป
+      quiet(); S.st.xp = -9999; w.start(1); { const q = w.its.find(q => q.good); S.P.x = q.x; S.P.z = q.z; q.on(false); } S.P.inv = 1e9; S.st.next = 1e9;
+      o.guestOn = !!S.pals.goo; go(21 * 60, () => { S.st.next = 1e9; return S.pals.goo.bye; }); o.waves = !!S.pals.goo; S.draw(1 / 60, 1);
+      for (let i = 0; i < 90; i++) S.draw(1 / 60, i / 60);
+      o.left = !S.pals.goo;
       quiet(); S.st.xp = -9999; const lose = () => { w.start(1); w.its.find(q => q.good === false).on(); S.P.inv = 1e9; go(230); };
       const tip = () => { w.start(1); w.draw(0, () => 0, () => 0); return w.its.some(q => q.tip); };
       w.miss[1] = 0; o.noTip = !tip(); w.clear(); quiet(); S.st.xp = -9999; lose(); lose(); o.tip = tip(); w.miss.fill(0);

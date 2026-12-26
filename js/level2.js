@@ -281,8 +281,8 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     }
     if (b.phase === 'stun') { b.stun -= dt; if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) fx.charge(BX, PEAK + 3.9, 1);
       if (b.stun <= 0) { ui.toast(say.awake); startRound(true); } }
-    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; aid.win(); berry.g.visible = false; mom.root.position.set(BX - 6.1, PEAK, -1.4);
-      kid.root.position.set(BX - 4.4, PEAK, -1.1); fx.spawn(BX - 6.1, PEAK);
+    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; aid.win(); berry.g.visible = false; Ally.runIn(mom.root, BX - 6.1, PEAK, -1.4);
+      Ally.hopTo(kid.root, BX - 4.4, PEAK, -1.1);
       ui.talk(say.bossEnd,
         () => { L.over = true; complete(); L.erase();
           const first = L.score.filter(v => v === 1).length, medal = Save.medalOf(first), isNew = Save.pass(2, medal); snd('unlock');

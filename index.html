@@ -48,7 +48,7 @@ kbd{font:inherit;display:inline-block;min-width:1.9em;text-align:center;backgrou
 #zonebar{background:#fffffff2;border-radius:99px;padding:5px 18px;display:flex;align-items:center;gap:12px;font-size:16px;color:#5b3f86}
 #zones{display:flex;gap:7px;list-style:none;padding:0}#zones li{width:11px;height:11px;border-radius:50%;background:#d8ccf0}#zones .done{background:#27aef0}
 #zones .now{background:#27aef0;box-shadow:0 0 0 3px #bfe6fb}
-#prompt{left:0;top:0;white-space:nowrap}
+#prompt{left:0;top:0;white-space:nowrap}#prompt.hot{background:#e8337a;color:#fff;font-size:calc(23px*var(--k));border:4px solid #fff;padding:4px 20px}
 @media(orientation:landscape){.touch #banner.wide{font-size:23px;max-width:56vw}}
 #fade{position:absolute;inset:0;top:0;right:0;bottom:0;left:0;background:#fff;opacity:0;pointer-events:none}#fade.on{animation:fade .55s ease-out}@keyframes fade{0%{opacity:1}100%{opacity:0}}
 #banner.wide{font-size:25px;max-width:min(860px,62vw);width:-moz-max-content;width:max-content;white-space:normal;text-align:center;text-wrap:balance}#banner u{text-decoration-color:#ffd23f;text-decoration-thickness:3px;text-underline-offset:4px}
@@ -445,6 +445,7 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 <script src="js/save.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/aid.js"></script>
+<script src="js/ally.js"></script>
 <script src="js/level1.js"></script>
 <script src="js/level2.js"></script>
 <script src="js/level3.js"></script>

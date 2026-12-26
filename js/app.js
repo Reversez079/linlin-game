@@ -418,8 +418,9 @@
       if (s && World.ride) { P.rs = Math.max(0, (P.rs || 0) - dt); P.face = 1;
         if ((press.has('a') || keys.has('a')) && P.rs <= 0 && P.hurt <= 0) { P.rs = .3; P.shoot = .2; fx.shoot(P.x, P.y, 1); } }
       if (s) { press.delete('a'); press.delete('d'); press.delete('j'); if (!World.ride) keys.delete('a'); else P.hold = 0; } }
-    // ดันลำแสง (บอสด่าน 5): ทุกครั้งที่กดโจมตีนับเป็นแรงดัน ตัวยืนอยู่กับที่
-    if (L.mash) { if (press.has('a')) L.mash(); press.clear(); keys.clear(); P.vx = 0; P.hold = 0; P.charging = false; P.shoot = .2; P.face = 1; }
+    // ดันลำแสง (บอสด่าน 5): กดค้างหรือกดซ้ำก็ดันได้ ตัวยืนอยู่กับที่
+    if (L.mash) { L.mash(press.has('a'), keys.has('a')); press.clear(); for (const k of keys) if (k !== 'a') keys.delete(k);
+      P.vx = 0; P.hold = 0; P.charging = false; P.shoot = .2; P.face = 1; }
     if (press.has('e')) L.use = true; W.movePads(dt); { const q = World.pads[P.on]; if (q && q.dx) P.x += q.dx; if (q && q.dy) P.y += q.dy; } P.on = -1;
     guardT -= dt;
     const dir = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0);
@@ -509,7 +510,7 @@
       (BRAIN[m.id] || mind)(m, dt, t, d, gy); m.x = air(m, m.x); if (m.st === 'pure') m.alt += (0 - m.alt) * Math.min(1, dt * 5);
       m.root.position.set(m.x, gy + m.alt, m.z); m.yaw = (m.yaw || 0) + ((m.st === 'pure' ? .15 : m.dir * .95) - (m.yaw || 0)) * Math.min(1, dt * 8);
       m.root.rotation.y = m.yaw; m.tick(t + m.home, m.st === 'rest' ? 'hurt' : m.st); m.sh.position.set(m.x, gy + .02, m.z + .05); }
-    if (!busy) waveStep(dt, t); press.clear(); L.step(dt, t, busy, hurt); P.cheer = Math.max(0, (P.cheer || 0) - dt);
+    if (!busy) waveStep(dt, t); press.clear(); L.step(dt, t, busy, hurt); Ally.tick(dt); P.cheer = Math.max(0, (P.cheer || 0) - dt);
     const st = P.hurt > 0 || L.down > 0 ? 'hurt' : P.swim && World.ride ? P.shoot > 0 ? 'shoot' : 'idle' :
       P.dodge > 0 ? 'dodge' :
         P.shoot > 0 ? 'shoot' :

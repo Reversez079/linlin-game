@@ -74,7 +74,8 @@ const Bot5 = !window.demo || LEVEL !== 5 ? null : (() => {
         if (bad(y)) for (let k = .2; k < 5; k += .2) { if (y + k < World5.SKY[1] && !bad(y + k)) { y += k; break; }
           if (y - k > World5.SKY[0] && !bad(y - k)) { y -= k; break; } }
         keys.clear(); keys.add('a'); if (P.y < y) keys.add('j'); steer(L.LX + 4, .5); })), 'ศึกกลางฟ้า'); keys.clear(); },
-    *beam() { need((yield* run(4000, i => { health(); if (i % 11 === 0) press.add('a'); return L.boss.phase === 'last'; })), 'ดันลำแสง');
+    *beam() { need((yield* run(4000, i => { health(); keys.add('a'); if (L.beam.open) press.add('a'); return L.boss.phase === 'last'; })), 'ดันลำแสง');
+      keys.clear();
       need((yield* run(900, i => { const x = L.boss.x - 1.6; P.face = 1; if (steer(x, .4) && i % 12 === 0) press.add('a'); return L.boss.round === 3; })),
         'ฟาดปิดฉาก');
       keys.clear(); },

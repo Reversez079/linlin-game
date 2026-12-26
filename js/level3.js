@@ -306,9 +306,8 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
         if (b.plan.length) { b.next = b.plan.shift(); b.st = 'warn'; snd('warn'); b.t = pace().warn; } else { b.st = 'idle';
           if (!b.shots.length && !b.flood && !timers.length) { b.phase = 'mail'; const type = TX.bossOrder[b.round];
         pose(type, 1, 0, () => { b.st = 'attack'; later(.5, () => b.st = 'idle'); ask(type, XS, 1, SORT.length + b.round, nextRound); }); } } } }
-    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; aid.win(); berry.g.visible = false; pong.root.position.set(BX - 8, 0, -1.1);
-      mom.root.visible = true;
-      fx.spawn(BX - 8, 0);
+    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; aid.win(); berry.g.visible = false; Ally.runIn(pong.root, BX - 8, 0, -1.1);
+      Ally.runIn(mom.root, AT.boss - 9.8, 0, -1.5, 1.7);
       ui.talk(say.bossEnd,
         () => { L.over = true; complete(); L.erase();
           const first = L.score.filter(v => v === 1).length, medal = Save.medalOf(first, L.score.length), isNew = Save.pass(3, medal); snd('unlock');
