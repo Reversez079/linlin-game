@@ -528,8 +528,7 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
       if (b.next && b.t <= 0) { fire(b.next); b.t = b.next === 'rain' ? 2.6 : b.next === 'bolt' ? 1.8 : pace().gap; b.next = null; b.st = 'attack'; }
       else if (b.t <= 0) { if (b.plan.length) { b.next = b.plan.shift(); b.st = 'warn'; snd('warn'); b.t = pace().warn; } else { b.st = 'idle';
         if (!b.shots.length && !timers.length) { if (b.back) { const f = b.back; b.back = null; f(); } else { b.phase = 'mail'; ask(3 + b.round); } } } } }
-    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; aid.win(); berry.g.visible = false; peb.root.position.set(BX - 7, 0, -1.1);
-      fx.spawn(BX - 7, 0);
+    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; aid.win(); berry.g.visible = false; Ally.runIn(peb.root, BX - 7, 0, -1.1);
       ui.talk(say.bossEnd,
         () => { L.over = true; complete(); L.erase();
           const first = L.score.filter(v => v === 1).length, medal = Save.medalOf(first), isNew = Save.pass(4, medal); snd('unlock');

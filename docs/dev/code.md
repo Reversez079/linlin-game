@@ -13,6 +13,7 @@
 | js/fly.js | `Fly.move` กติกาเดียวของทุกตัวที่ลอยหรือบินได้: แท่นและเนินคือกำแพง (ผู้ใช้กำหนด) ตัวบินใหม่ทุกด่านต้องใช้ |
 | js/save.js | `Boot` ที่เก็บข้อมูลและการส่งปลายทางข้ามการโหลดหน้า (ผ่าน `window.name`; อ่านเขียนความคืบหน้าผ่าน `Boot.get/set/del` เท่านั้น ห้ามเรียก localStorage ตรง); `Save` ด่านที่ผ่าน เหรียญ ดาวสะสม; ท้ายไฟล์เลือก `LEVEL` `World` `Lv` ของหน้านี้ (เปลี่ยนด่าน = `Boot.go('lv=2&new')` แล้วโหลดหน้าใหม่; `new` `go` `hunt=ช่วง` `train=ด่าน` ดู `travel()` ใน app.js; `#lv=2` เฉย ๆ คือลิงก์ที่ครูส่งให้เด็กเข้าด่าน 2) |
 | js/signs.js | `Signs()` ป้าย กระดาน และปุ่มแดง ใช้ร่วมทุกด่าน |
+| js/ally.js | `Ally` เพื่อนที่มาช่วยเข้าและออกจากฉากแบบไม่หายวับ ใช้ทุกด่าน (กติกาใน new-level.md) |
 | js/aid.js | `makeAid()` ตัวช่วยเมื่อไม่ผ่านของบอสและคำถามทุกด่าน ท่าที่ตกจากฟ้า ป้ายบอกกระโดดซ้ำ; `makeGhost()` เงาลิ่นลิ่นที่ทำให้ดู (รายละเอียดใน new-level.md) |
 | js/world3d.js | `World1` พื้น แท่น ฉาก ตำแหน่งศัตรู; `pads` ชนิด `move` (เลื่อน) `lift` (ขึ้นลง) `cloud` (เมฆนิ่ง) `leaf` (ยุบหลังเหยียบ), `beds` หนาม, `winds` ลำลม ขยับโดย `W.movePads(dt)` |
 | js/content.js | ข้อความทั้งหมดของด่าน 1 (ใบประกาศ บทพูด เป้าหมาย การ์ด สมุดความรู้) แก้ที่นี่ที่เดียว แล้วปรับ `docs/bubble-texts.md` ให้ตรงกัน |
@@ -29,8 +30,8 @@
 | js/dev.js, tests/dev.js | โหมดทดสอบสำหรับผู้พัฒนา (ดูหัวข้อด้านล่าง) และชุดทดสอบ `devLock devSpots1-5 devSelf1 devSelf2 devSelf3 devSelf3b devSelf4 devSelf4b devSelf5 devSelf5b devPanelPc phoneDev uprightDev devTools devAuto1-5 realtimeDev phoneChat uprightChat` |
 | tests/level3.js | ชุดทดสอบด่าน 3 (`full3 levels3 floors3 foes3 swim3 wrong3 boss3 stars3 extras3 desktop3 phone3 upright3`); play.js ทยอยรันพร้อมกันไม่เกินจำนวนคอร์+1 หน้า |
 | tests/level4.js | ชุดทดสอบด่าน 4 (`full4 levels4 floors4 foes4 rooms4 wrong4 boss4 puzzle4 help4 stars4 extras4 desktop4 phone4 upright4`) |
-| tests/level5.js | ชุดทดสอบด่าน 5 (`full5 levels5 floors5 foes5 tasks5 wrong5 boss5 final5 stars5 extras5 desktop5 phone5 upright5`); `final5` = ฉากจบและปุ่มข้าม |
-| tests/aid.js | ชุดทดสอบ `seen1-5` (เห็นท่าบอสก่อนโดน) `quizAid1-5` `clumsy1-5` `jumpAny` `jumpCue` `dummy` `partsFly` `stairCloud` |
+| tests/level5.js | ชุดทดสอบด่าน 5 (`full5 levels5 floors5 foes5 tasks5 wrong5 boss5 beam5 allies5 final5 stars5 extras5 desktop5 phone5 upright5`); `final5` = ฉากจบและปุ่มข้าม |
+| tests/aid.js | ชุดทดสอบ `seen1-5` (เห็นท่าบอสก่อนโดน) `quizAid1-5` `clumsy1-5` `jumpAny` `jumpCue` `dummy` `runIn` `partsFly` `stairCloud` |
 | js/storm.js, js/wise.js, js/herd.js, js/content6.js, js/bot6.js, tests/storm.js | โหมดพิเศษศึกพายุดาว ดู docs/dev/storm.md |
 | tests/level2.js | ชุดทดสอบด่าน 2 (`full2 levels2 floors2 foes2 wrong2 boss2 stars2 extras2 desktop2 phone2 upright2`); `starsClear` ใน play.js ตรวจว่าดาวของทุกด่านไม่ซ้อนแท่น |
 

@@ -112,6 +112,14 @@ module.exports = ({ ready, url }) => {
         Bot.run(70, () => { cue = cue || document.getElementById('prompt').textContent.includes('อีกครั้ง') && !document.getElementById('prompt').hidden; });
         keys.clear(); return cue; }; o.quiet = !hop() && !hop(); o.tells = hop(); return o; }); },
     // เดินผ่านถนนลูกกวาดโดยไม่กระโดดเก็บอะไรเลย ชิ้นส่วนแชทก็ยังครบ
+    // ฉากจบบอสด่าน 2-5: เพื่อนวิ่งเข้ามาจากขอบจอ ไม่โผล่ขึ้นมาข้างตัว
+    async runIn(p) { const o = {}; for (const lv of [2, 3, 4, 5]) { await open(p, lv, BOSS[lv]);
+        o[lv] = await p.evaluate(go => { const { L, P } = demo, b = L.boss, got = [], f = Ally.runIn;
+          Ally.runIn = (r, x, ...a) => { got.push([r, x]); f(r, x, ...a); };
+          arena(go); b.shots.forEach(s => demo.scene.remove(s.g)); b.shots.length = 0; Object.assign(b, { phase: 'end', st: 'pure', hp: 0, t: .1 });
+          for (let i = 0; i < 60 && !got.length; i++) { P.hp = 5; Bot.run(1); } const far = got.every(([r, x]) => r.visible && x - r.position.x > 9);
+          Bot.run(120);
+          return got.length > 0 && far && got.every(([r, x]) => r.visible && Math.abs(r.position.x - x) < .05); }, BOSS[lv].go); } return o; },
     async partsFly(p) { await open(p, 2, { cp: 1, q: 2 }); return p.evaluate(() => { const { P, L, ui } = demo, o = {}; let said = false, x = 23;
       for (const X of [36, 47, 53, 60, 66, 70, 74, 78]) { to(X, 0);
         Bot.run(70, () => { said = said || document.getElementById('toast').textContent === Content2.say.partFly; }); if (ui.talking) talkOut();

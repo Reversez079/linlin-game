@@ -226,6 +226,42 @@ module.exports = ({ ready, settle, endTop }) => {
         o.holds = Math.abs(P.x - x0) < .4; const k1 = L.beam.k; press.add('a'); run(2); o.push = L.beam.k > k1; P.hp = 5; run(700, () => P.hp < 5);
         o.soft = P.hp === 4 && b.phase === 'beam';
         Bot5.parts.beam(); o.r3 = b.round === 3; o.noStrand = demo.mons.length > 0; return o; }); },
+    /* ดันลำแสง: กดค้างอย่างเดียวหรือกดช้าราว 2 ครั้งต่อวินาทีก็ผ่าน สวนถูกจังหวะเร็วกว่า พลาดไม่เสียหัวใจ ไม่กดเลยจึงเสีย */
+    async beam5(p) { await load(p, { cp: 5, q: 8 });
+      return p.evaluate(() => { const { P, L, keys, press } = demo, o = {}, b = L.boss, q = L.beam; calm(); Bot5.parts.toBoss();
+        const go = (f, n = 1500) => { L.startRound(); stop(); Object.assign(b, { phase: 'dodge', round: 2, plan: [], next: null, t: 99 }); P.hp = 5;
+          L.fight(); let i = 0;
+          for (; i < n && b.phase === 'beam' && !q.shout; i++) { keys.clear(); f(i); Bot.run(1); } keys.clear(); return q.shout ? i / 60 : 99; };
+        const hold = go(() => keys.add('a')); o.hold = hold < 18 && P.hp === 5 && q.miss > 1;
+        o.slow = go(i => { if (i % 30 === 0) press.add('a'); }) < 16 && P.hp === 5;
+        o.counter = go(() => { keys.add('a'); if (q.open) press.add('a'); }) < hold - 4 && q.hit > 1; go(() => { }, 700);
+        o.idle = P.hp < 5 && b.phase === 'beam';
+        go(() => { }, 1); let seen = 0; for (let i = 0; i < 400 && q.u < .9; i++) { Bot.run(1); if (q.u) seen++; } o.warned = seen > 45;
+        const cue = () => document.getElementById('prompt'); for (let i = 0; i < 200 && !q.open; i++) Bot.run(1); o.now = cue().classList.contains('hot');
+        return o; }); },
+    /* เพื่อนที่มาช่วยไม่หายวับ: ตั้งแต่เริ่มสู้จนถึงฉากจบ ทุกตัวต้องเห็นอยู่ตลอด และไม่มีเฟรมไหนย้ายที่ไกลเกินไป */
+    async allies5(p) { await load(p, { cp: 5, q: 8 });
+      return p.evaluate(() => { const { P, L } = demo, o = {}, b = L.boss, T = L.team, last = [], bad = [], said = new Set(); let on = false, n = 0; calm();
+        Bot5.parts.toBoss();
+        const step = L.step;
+        L.step = (dt, t, busy, hurt) => { step(dt, t, busy, hurt); const e = document.getElementById('prompt');
+          if (!e.hidden) Content5.bye.forEach(s => { if (e.textContent === s) said.add(s); });
+          if (L.fin.guests.length || ['wait', 'intro'].includes(b.phase)) { on = false; return; }
+          T.cast.forEach((m, i) => { const r = m.root.visible ? m.root : m.lite.visible ? m.lite : null, x = r && r.position;
+            if (!r) { bad.push(`${i} หาย ${b.phase}${b.round}`); return; }
+            if (on && Math.hypot(x.x - last[i][0], x.y - last[i][1], x.z - last[i][2]) > 1.3) bad.push(`${i} วาป ${b.phase}${b.round}`);
+            last[i] = x.toArray(); });
+              on = true; n++; };
+        const next = r => { for (let i = 0; i < 200 && b.phase !== 'dodge'; i++) { P.hp = 5; Bot.run(1); } Bot.run(100); stop();
+          Object.assign(b, { plan: [], next: null, t: 99, round: r }); };
+        next(0); o.cloud = T.deck.visible && T.cast.every(m => m.lite.visible); T.up = true; Bot.run(60);
+        o.down = L.picks.every(c => Math.abs(c.pal.root.position.y - World5.PEAK - .28) < .1);
+        L.fight(); Bot.run(60); o.one = T.cast.filter(m => m.lite.visible).length === 3; Bot5.parts.fists(); next(1);
+        o.back = T.cast.every(m => m.lite.visible);
+        L.fight(); Bot5.parts.sky(); next(2); L.fight(); Bot5.parts.beam(); for (let i = 0; i < 200 && b.phase !== 'done'; i++) Bot.run(1); Bot.run(60);
+        o.party = b.phase === 'done' && T.cast.every(m => m.root.visible && Math.abs(m.root.position.x - P.x) < 9); o.bye = said.size === 3; o.long = n > 1200;
+        o.smooth = !bad.length; if (bad.length) console.error([...new Set(bad)].join(' / ')); if (!o.bye) console.error([...said].join()); P.hp = 5;
+        L.over = false; return o; }); },
     // ฉากจบ: ลำดับครบ คุยกับเพื่อนทั้ง 5 ได้ และข้ามได้จากทุกขั้น
     async final5(p) { const o = {}; for (const at of ['sorry', 'news', 'badge', 'party']) { await load(p, { cp: 5, q: 8, round: 2 });
         o[at] = await p.evaluate(at => { const { L, ui, P } = demo, F = L.fin, b = L.boss; calm(); set(L.LX + 3, World5.PEAK);

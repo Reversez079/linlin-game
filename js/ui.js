@@ -200,6 +200,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
       [...$('bossHp').children].forEach((e, i) => e.firstElementChild.style.width = Math.max(0, Math.min(1, b.left - i)) * 100 + '%');
       put('bossSt', b.stun > 0 ? 'มึนอยู่ โจมตีได้!' : b.shield ? 'มีเกราะ' : ''); $('stun').style.width = Math.max(0, b.stun) * 100 + '%'; },
     prompt(v) { const on = !!v && !talk && !box, B = document.body.dataset; show('prompt', on); $('prompt').classList.toggle('cue', !!(v && v.cue));
+      $('prompt').classList.toggle('hot', !!(v && v.hot));
       if (B.can !== (on && !v.cue ? 'e' : '')) B.can = on && !v.cue ? 'e' : '';
       if (on && !v.cue) { const e = document.querySelector('#pad [data-k=e]'), s = v.act || PAD.E; if (e.textContent !== s) e.textContent = s; }
       if (v) { put('prompt', keyed(v.text)); $('prompt').style.transform = `translate(-50%,-100%) translate(${v.x}px,${v.y}px)`; } },

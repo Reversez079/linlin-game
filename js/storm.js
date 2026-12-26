@@ -327,7 +327,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
         hitE(e, (1.3 + n * .5) * pace(), (e.x - P.x) * 2, (e.z - P.z) * 2, true); fx.at(z).pop(x, .7, 2, ['#ffd23f', '#ffffff']); } }
         done(starM, n ? n + 1 : 0);
     for (const k in boost) if ((boost[k] -= dt) <= 0) { delete boost[k];
-      if (guest[k]) { delete guest[k]; if (!pw[k]) { if (pals[k]) fx.at(pals[k].z).pop(pals[k].x, .6, 6); delete pals[k]; } } hud.powers(); }
+      if (guest[k]) { delete guest[k]; if (!pw[k]) { if (pals[k]) pals[k].bye = 1; } } hud.powers(); }
     goos = goos.filter(g => { g.t -= dt;
       for (const e of E) if (!e.pure && Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * .5) { e.slow = .3;
         if ((e.goo || 0) < st.t) { e.goo = st.t + .8; hitE(e, 1.1 * pace() * strong('goo'), 0, 0, true); } }
@@ -368,7 +368,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
   function choose(i) { if (ui.screen !== 'spick' || pickT > 0 || !card[i]) return; const k = card[i]; card = []; snd('unlock');
     if (k === '+heal') P.hp = Math.min(P.max, P.hp + 2); else if (k === '+full') P.big = 1; else if (k === '+calm') st.calm = 4; else {
       const p = pw[k] || (pw[k] = { lv: 0, t: .4 }); p.lv++; if (k === 'life') { P.max++; P.hp = Math.min(P.max, P.hp + 1); } const f = C6.powers[k].pal;
-      if (f && !pals[k]) pals[k] = { id: f, x: P.x, z: P.z, hop: 1, a: 0 }; }
+      if (f && (!pals[k] || pals[k].bye)) pals[k] = { id: f, x: P.x, z: P.z, hop: 1, a: 0 }; }
     hud.hp(); hud.powers(); ui.open(null); keys.clear(); press.clear(); P.inv = Math.max(P.inv, .6); fx.at(P.z).ready(P.x, .8); }
 
   // ── วาด ──
@@ -386,7 +386,13 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       if (e.boss && !e.pure && c < 2) { const o = crowns[c++]; o.visible = true; o.position.set(e.x, y + (e.id === 'chief' ? 2.75 : 1.42 * e.s) + .1, e.z);
         o.scale.setScalar(.95); o.rotation.y = e.a; } }
     let i = 0;
-    for (const k in pals) { const f = pals[k], a = P.a + PI + (i - (Object.keys(pals).length - 1) / 2) * .62, w = 2, x = P.x + S(a) * w, z = P.z + C(a) * w;
+    for (const k in pals) { const f = pals[k];
+      // เพื่อนชั่วคราวหมดเวลา: โบกมือแล้วกระโดดออกไป ไม่หายวับ
+      if (f.bye) { const u = 1 - f.bye, go = Math.max(0, u - .35) / .65, s = f.x >= P.x ? 1 : -1; f.bye -= dt / 1.3;
+        if (f.bye <= 0) { delete pals[k]; continue; } const x = f.x + s * go * go * 7, z = f.z - go * 1.5;
+        herd.put(f.id, true, x, go ? S(go * PI) * 2.2 : Math.abs(S(u * 27)) * .25, z, go ? s * 1.3 : S(u * 27) * .35, .3 * (1 - go * go * .75));
+        sh(x, z, .85 * (1 - go)); continue; }
+      const a = P.a + PI + (i - (Object.keys(pals).length - 1) / 2) * .62, w = 2, x = P.x + S(a) * w, z = P.z + C(a) * w;
       i++; const dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz), q = Math.min(1, dt * (d > 5 ? 20 : 4.5)); f.x += dx * q; f.z += dz * q;
       if (d > .25) f.a = Math.atan2(dx, dz); else f.a = P.a;
       f.hop = Math.max(0, f.hop - dt * 2); herd.put(f.id, true, f.x, S(f.hop * PI) * 1.1 + Math.abs(S(t * 7 + i)) * .08, f.z, f.a, .27 + f.hop * .08);
@@ -508,14 +514,14 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
   const wise = makeWise({ scene, P, fx, snd, ui, cam, view, rnd, pickOne, add, gem, live, cap, mark, hurt, say, later: (s, f) => later(s, f),
     boss: () => bossE(), card: () => card.length, palName: k => C6.powers[k].n,
     boost(k, s) { boost[k] = s; if (!pw[k]) guest[k] = guest[k] || { lv: 1, t: .4 };
-      if (!pals[k]) pals[k] = { id: C6.powers[k].pal, x: P.x, z: P.z, hop: 1, a: 0 }; pals[k].hop = 1; hud.powers(); },
+      if (!pals[k]) pals[k] = { id: C6.powers[k].pal, x: P.x, z: P.z, hop: 1, a: 0 }; pals[k].hop = 1; pals[k].bye = 0; hud.powers(); },
     // กล่องหลอกล็อกพลังเพื่อนก่อน ถ้ายังไม่มีเพื่อนจึงล็อกดาวหมุน
     lockPal() { const l = Object.keys(pw).filter(k => C6.powers[k].pal), k = l.length ? pickOne(l) : pw.orbit ? 'orbit' : null;
       if (k) { pw[k].lock = true; hud.powers(); } return k; },
       unlock(k) { if (pw[k]) pw[k].lock = false; hud.powers(); },
     cheer() { for (const k in pals) pals[k].hop = 1; snd('fanfare'); fx.at(P.z).ring(P.x, .1, 11, '#ffd23f', .7, '#ffd23f');
       E.forEach(e => { if (Math.hypot(e.x - P.x, e.z - P.z) < view.w * 1.3 + 2) hitE(e, e.boss ? 20 : 9 * RULE.hp(st.t / 60), 0, 0, true); }); } });
-  const api = { RULE, wise, plan, KIND, scene, load, fit, camera, step, choose, finish, medalOf, art,
+  const api = { RULE, wise, plan, pals, draw, KIND, scene, load, fit, camera, step, choose, finish, medalOf, art,
     start() { load(); jobs = []; zones.length = 0; for (const k in pals) delete pals[k]; fresh(); fit(); hud.hp(); hud.powers(); $('sSay').hidden = true;
       keys.clear(); press.clear(); stick = null; ui.open(null); camera(1); draw(.016, 0); ground(.016); hud.tick(0); },
     tick(dt, t, hold) { if (ui.screen === 'spick') pickT -= dt; if (!ui.screen && !hold) step(dt, t); },
