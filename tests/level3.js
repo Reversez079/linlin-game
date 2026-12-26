@@ -201,7 +201,7 @@ module.exports = ({ ready, settle, endTop }) => {
       quiet(0); set(M, 0); b.t = 0; run(300, () => ui.talking); Bot.read(); run(110); const x0 = L.bubbles.map(c => c.g.position.x.toFixed(1)).join();
       run(1800);
       o.noClock = L.wave && !L.wave.lock && L.bubbles.every(c => c.on) && P.hp === 5 && x0 === L.bubbles.map(c => c.g.position.x.toFixed(1)).join();
-      P.hp = 3; Bot3.pickMail(true); run(80); o.heart = P.hp === 4; o.drops = b.hp === 0; run(300, () => ui.talking); Bot.read(); run(5);
+      P.hp = 3; Bot3.pickMail(true); run(150); o.heart = P.hp === 4; o.drops = b.hp === 0; run(300, () => ui.talking); Bot.read(); run(5);
       o.next = b.round === 1 && b.phase === 'dodge' && L.score[2] === 1;
       const volleys = r => { quiet(r); set(M, 0); b.t = 0; run(300, () => ui.talking); Bot.read(); run(110); Bot3.pickMail(true); let miss = P.hp;
         // รอบ 2 ปล่อยให้ตก จดหมายต้องลอยรอและไม่เสียหัวใจ
