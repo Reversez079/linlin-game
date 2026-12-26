@@ -6,11 +6,11 @@
 <meta property="og:url" content="https://reversez079.github.io/linlin-game/">
 <meta property="og:title" content="ลิ่นลิ่น ผู้พิทักษ์เมฆ">
 <meta property="og:description" content="เกมผจญภัย เรียนรู้ความปลอดภัยดิจิทัล เล่นได้บนคอม แท็บเล็ต และโทรศัพท์">
-<meta property="og:image" content="https://reversez079.github.io/linlin-game/cover.jpg">
+<meta property="og:image" content="https://reversez079.github.io/linlin-game/img/cover-wide.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="1200">
-<meta property="og:image:alt" content="ลิ่นลิ่นกับเพื่อนชาวเห็ดและราชาดอกลำโพง">
+<meta property="og:image:width" content="1672">
+<meta property="og:image:height" content="941">
+<meta property="og:image:alt" content="ลิ่นลิ่นกับเพื่อน ๆ บนเกาะลอยฟ้า">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Mitr;font-weight:500;src:url(fonts/mitr-thai-500-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
@@ -317,8 +317,23 @@ body.asking:not(.touch) #banner{top:12px;left:290px;right:112px;transform:none;w
 /* ห้ามซูมบนจอสัมผัส แต่หน้าที่ยาวยังเลื่อนได้ */
 body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{touch-action:pan-x pan-y}
 #fail,#zoomed{position:fixed;z-index:30;color:#4a2c6e}
-#boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:#9fe2ff;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
-#boot b{font-size:32px;font-weight:500;color:#5b2fb0}#boot p{font-size:20px;line-height:1.7;margin-top:12px;animation:boot 0s 3s both}
+/* ภาพปก: จอนอนใช้ภาพกว้าง จอตั้งใช้ภาพสูง (โหลดเฉพาะภาพที่ใช้); --w = กว้างพอเต็มจอ แต่ไม่ให้ชื่อเกมและลิ่นลิ่นหลุดขอบ ที่เหลือเติมด้วยสีของภาพ (.bg) */
+#boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:#2f8df5;overflow:hidden;text-align:center;--H:100vh;transition:opacity .4s}
+@supports(height:1dvh){#boot{--H:100dvh}}
+#boot i{position:absolute;display:block}#boot .bg{top:0;right:0;bottom:0;left:0;background-size:100% 100%;background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAGCAIAAACNcmNmAAAAIElEQVR42mOQafnEpCTDwaQlx8SkJ8bAxPBrHbOq730AOYQFa9BIYdIAAAAASUVORK5CYII=)}
+#boot .art{--w:min(max(100vw,var(--H)*1.777),100vw*1.267,var(--H)*2.12);--h:calc(var(--w)*.5628);width:var(--w);height:var(--h);
+left:min(50%,max(100% - var(--w)*.5,50% - var(--w)*.017));top:max(50%,min(var(--h)*.5,50% + var(--h)*.012));
+transform:translate(-50%,-50%);background-size:100% 100%;background-image:url(img/cover-wide.jpg)}
+@media(max-aspect-ratio:140/100){#boot .art{--f:linear-gradient(#0000,#000 7%,#000 93%,#0000);-webkit-mask-image:var(--f);mask-image:var(--f)}}
+@media(min-aspect-ratio:212/100){#boot .art{--f:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000);-webkit-mask-image:var(--f);mask-image:var(--f)}}
+@media(orientation:portrait){#boot .bg{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAIElEQVR42mMUqvzD8JdBkIPBlPs/EwMSQOGwBCrKwzkAuBwEd9RkPgIAAAAASUVORK5CYII=)}#boot .art{--w:min(max(100vw,var(--H)*.8856),100vw*1.475);--h:calc(var(--w)*1.1292);
+left:50%;top:75%;transform:translate(-50%,-75%);background-image:url(img/cover-tall.jpg);--f:linear-gradient(#0000,#000 3%,#000 95%,#0000);-webkit-mask-image:var(--f);mask-image:var(--f)}}
+#boot div{position:absolute;left:0;right:0;bottom:calc(max(12px,2.2vh) + env(safe-area-inset-bottom));padding:0 16px;
+display:flex;flex-direction:column-reverse;align-items:center;gap:12px}
+#boot b{font-size:min(28px,6vw,4.5vh);font-weight:500;color:#5b2fb0;background:#fff;border-radius:99px;padding:.22em 1.15em;box-shadow:0 5px 0 #b9a4e6}
+#boot p{font-size:18px;line-height:1.6;background:#fffffff2;border-radius:20px;padding:10px 24px;animation:boot 0s 3s both}
+#boot.go{cursor:pointer}#boot.go p,#boot:not(.go) .go1,#boot.go .go0{display:none}#boot.off{opacity:0;pointer-events:none}
+#boot.go b{animation:cue 1s infinite alternate ease-in-out}@keyframes cue{to{transform:scale(1.05)}}
 @keyframes boot{from{visibility:hidden}to{visibility:visible}}
 #fail{top:0;right:0;bottom:0;left:0;background:#9fe2ff;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
 #fail div{background:#fff;border-radius:26px;padding:24px 28px;max-width:520px;box-shadow:0 6px 0 #b9a4e6}
@@ -430,7 +445,8 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 <div id="turn"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="5"><rect x="30" y="10" width="40" height="80" rx="9"/><path d="M45 80h10" stroke="#ffd23f" stroke-linecap="round"/></svg><b>แนะนำให้เล่นแนวนอน</b><span>เห็นทางไกลกว่า และภาพใหญ่กว่า<br>หมุนเครื่องได้เลย</span><button class="tp fs">เปิดเต็มจอแนวนอน</button><button id="upBtn">เล่นแนวตั้งต่อ</button></div>
 <div id="bar"><div id="pose"></div><div id="who"></div></div>
 <!-- ขึ้นทันทีโดยไม่ต้องใช้โค้ด: ถ้าเปิดในหน้าพรีวิวที่ไม่รันเกม จะเห็นวิธีเปิดแทนจอว่าง; app.js ซ่อนเมื่อเกมพร้อม -->
-<div id="boot"><div><b>กำลังเปิดเกม...</b><p>ถ้าค้างอยู่หน้านี้ แปลว่าหน้าต่างนี้เล่นเกมไม่ได้<br>ให้ดาวน์โหลดไฟล์ลงเครื่อง แล้วเปิดด้วย Chrome<br>หรือเล่นผ่านลิงก์เว็บของเกม</p></div></div>
+<div id="boot"><i class="bg"></i><i class="art" role="img" aria-label="ลิ่นลิ่น ผู้พิทักษ์เมฆ เกมผจญภัย เรียนรู้ความปลอดภัยดิจิทัล"></i>
+<div><b><span class="go0">กำลังเปิดเกม...</span><span class="go1"><span class="kb">กดปุ่มใดก็ได้เพื่อเริ่ม</span><span class="tp">แตะจอเพื่อเริ่ม</span></span></b><p>ถ้าค้างอยู่หน้านี้ แปลว่าหน้าต่างนี้เล่นเกมไม่ได้<br>ให้ดาวน์โหลดไฟล์ลงเครื่อง แล้วเปิดด้วย Chrome<br>หรือเล่นผ่านลิงก์เว็บของเกม</p></div></div>
 <div id="fail" role="alert" hidden><div><b></b><span></span><button onclick="location.reload()">ลองอีกครั้ง</button></div></div><button id="zoomed" onclick="location.reload()" hidden>จอถูกซูม แตะเพื่อแก้</button>
 <script src="js/compat.js"></script>
 <script src="lib/three.min.js"></script>

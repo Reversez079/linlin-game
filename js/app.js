@@ -728,7 +728,17 @@
       if (+h[1] === LEVEL) { if (h[2]) { if (h[2] === 'new') Save.trained(true); travel(LEVEL, h[2]); } else Save.last(LEVEL); } } }
   /* #lv=2 เฉย ๆ (ลิงก์ของครู) = เปิดหน้าแรกของด่านนั้น ไม่ลบเกมที่ค้างไว้ */ applyPad(); size(); if (view.gfx === 'low') quality(2); syncOpts();
   fx.warm().concat(epic.warm()).forEach(m => R.compile(m, cam, scene));
-  window.STARTED = 1; $('boot').hidden = true; if (window.SHOT) document.fonts.load('500 30px Mitr', 'ขอ 0Aa').then(() => { W.refresh(); window.READY = 1; });
+  window.STARTED = 1;
+  /* ภาพปก: รอให้กดก่อนเข้าหน้าแรก (การแตะนี้ปลุกเสียงบนมือถือด้วย); สลับด่านหรือลิงก์ที่สั่งเริ่มเลยไม่ต้องกดซ้ำ; ชุดทดสอบเปิดดูด้วย window.COVER = 1 */
+  { const c = $('boot'), hide = () => { c.classList.add('off'); setTimeout(() => { c.hidden = true; }, 420); };
+    if (window.COVER === undefined ? window.SHOT : !window.COVER) c.hidden = true;
+    else if (Boot.hop || /&(new|go|hunt|train)/.test(Boot.to)) hide(); else {
+      const go = e => { if (e.type === 'keydown') {
+          if (e.ctrlKey || e.metaKey || e.altKey || /^(F\d+|Tab|Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return;
+          e.preventDefault(); e.stopImmediatePropagation(); }
+        removeEventListener('keydown', go, true); c.onclick = null; Sound.play('press'); hide(); };
+      c.classList.add('go'); c.onclick = go; addEventListener('keydown', go, true); } }
+  if (window.SHOT) document.fonts.load('500 30px Mitr', 'ขอ 0Aa').then(() => { W.refresh(); window.READY = 1; });
   if (!window.SHOT) document.fonts.load('500 30px Mitr', 'ขอ 0Aa').finally(() => { W.refresh(); setMode('play');
     fade(.9); R.compile(hero.root, cam, scene); fade(1); // เตรียมวัสดุแบบจางไว้ก่อน ไม่ให้กระตุกตอนโดนครั้งแรก
     requestAnimationFrame(n => { last = n; frame(n); }); }); else size();

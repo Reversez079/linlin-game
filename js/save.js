@@ -7,7 +7,7 @@ const Boot = (() => {
     dev = d.dev && d.dev.box ? d.dev : null, plain = works ? null : d.box || {}, box = dev ? dev.box : plain;
   const pack = more => { window.name = 'linlin:' + JSON.stringify({ dev: api.dev, box: plain, ...more }); },
     keep = () => { if (plain || api.dev) pack(); else if (/^linlin:/.test(window.name)) window.name = ''; };
-  const api = { dev, to: d.to || location.hash, keep, go(to) { pack({ to }); location.reload(); },
+  const api = { dev, to: d.to || location.hash, hop: !!d.to, keep, go(to) { pack({ to }); location.reload(); },
     get(k) { if (box) return k in box ? box[k] : null; try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { if (box) { box[k] = String(v); keep(); return; } try { localStorage.setItem(k, v); } catch (e) { } },
     del(k) { if (box) { delete box[k]; keep(); return; } try { localStorage.removeItem(k); } catch (e) { } } };
