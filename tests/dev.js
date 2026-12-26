@@ -111,6 +111,31 @@ module.exports = ({ ready }) => {
     // แผง: ใครเล่นและความเร็วเห็นได้ทันทีไม่ต้องเลื่อน ทั้งคอมและมือถือ; ซ่อนแผงแล้วมีแถบเล็กไว้พักและเล่นต่อเอง
     devPanelPc: panel, phoneDev: panel, uprightDev: panel,
     devAuto1: auto(1), devAuto2: auto(2), devAuto3: auto(3), devAuto4: auto(4), devAuto5: auto(5),
+    /* เดินแล้วตัวไม่สั่นบนจอ: เดินลูปจริงของเกมด้วยเวลาจำลองของจอ 60, 120, 144Hz ทั้งเกมเล่นเองและคนเล่น
+       วัดเฉพาะช่วงที่เดินความเร็วคงที่ครึ่งวินาทีแล้ว กล้องตามทัน ตัวจึงต้องอยู่ที่เดิมบนจอ; และจำนวนเฟรมตกในรายงานต้องตรงกับที่ทำตก */
+    async realtimeSmooth(p) { const o = {}; await p.addInitScript(() => { let q = [], now = 0; window.requestAnimationFrame = f => q.push(f);
+        window.turn = ms => { now += ms; const l = q; q = []; l.forEach(f => f(now)); }; });
+      await p.evaluate(() => { Boot.dev = { box: { 'linlin-trained': '1' }, opt: { hide: true }, auto: { i: 1 } };
+        setTimeout(() => Boot.go('lv=1&new'), 50); });
+      await p.waitForFunction(() => window.turn && typeof Dev !== 'undefined' && document.body && window.demo && demo.L && Dev.auto, null, { polling: 100 });
+      await p.waitForTimeout(500);
+      Object.assign(o, await p.evaluate(() => { const { P, R, cam, keys, ui } = demo, r = {}, v = new THREE.Vector3(); R.render = () => cam.updateMatrixWorld();
+        // ทางราบ 175-188 ของด่าน 1 เดินซ้ำ ๆ ไม่มีบทพูด; บอตของจริงถูกแทนด้วยการเดินขวาอย่างเดียว แต่ตัวขับและลูปเป็นของจริง
+        demo.L.q = 12; ui.open(null); demo.mons.forEach(m => { m.st = 'pure'; });
+        const back = () => { if (P.x > 188 || P.x < 175) { P.x = P.safe = 175; P.y = P.safeY = 0;
+          demo.L.snap = true; } P.hp = 5; if (ui.talking) ui.next(); };
+        for (const k in Bot.gen.parts) Bot.gen.parts[k] = function* () { for (;;) { keys.add('r'); yield; } };
+        const walk = (hz, self) => { let same = 0, last = 0, max = 0, n = 0; for (let i = 0; i < hz * 40 && n < hz; i++) {
+            back(); if (P.x === 175) same = 0; if (!self) keys.add('r');
+            const vx = P.vx; turn(1000 / hz + (i % 2 ? .1 : -.1)); const x = v.set(P.x, P.y + 1, 0).project(cam).x / 2 * innerWidth;
+            same = Math.abs(P.vx - vx) < .001 && Math.abs(vx) > 5 && P.ground && !ui.talking && !demo.L.cam() ? same + 1 / hz : 0;
+            if (same > .8) { max = Math.max(max, Math.abs(x - last)); n++; } last = x; } keys.clear(); return [n / hz, max / innerWidth * 1920]; };
+        const note = (k, [n, px]) => { r[k] = n > .4 && px < 1.2; if (!r[k]) console.error(`${k}: วัดได้ ${n.toFixed(2)} วิ สั่น ${px.toFixed(2)} พิกเซล`); };
+        for (const hz of [60, 120, 144]) note('self' + hz, walk(hz, true));
+        document.querySelector('[data-do=me]').click(); r.mine = !Dev.auto; for (const hz of [60, 120, 144]) note('mine' + hz, walk(hz, false));
+        for (let i = 0; i < 700; i++) turn(1000 / 120); for (let i = 0; i < 100; i++) turn(i % 20 ? 1000 / 120 : 1000 / 40);
+        document.querySelector('[data-do=report]').click(); const t = document.querySelector('#devBox pre').textContent; r.drops = t.includes('เฟรมตก 5 ครั้ง');
+        r.sharp = t.includes('ภาพคมสุด') && t.includes('คนเล่น'); if (!r.drops) console.error(t); return r; })); return o; },
     // จอจริงทีละเฟรม: เกมเล่นเองเดินหน้า และเปิดหน้าต่างแล้วโลกหยุด
     async realtimeDev(p) { const o = {}; await p.waitForFunction(() => window.STARTED);
       await Promise.all([p.waitForEvent('load'),

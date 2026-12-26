@@ -695,12 +695,12 @@
   function frame(now) { beat(); if (resized) { resized = false; size(); } const el = now - last, raw = Math.min(.04, el / 1000); last = now;
     if (el > 30 && el < 400) slowF++; else slowF = Math.max(0, slowF - 1); if (slowF > 50 && low < 2 && view.gfx === 'auto') { slowF = 0; quality(low + 1); }
     if (slow > 0) slow -= raw; $('slow').style.opacity = slow > 0 && mode === 'play' ? 1 : 0; const dt = slow > 0 && mode === 'play' ? raw * .35 : raw;
-    T0 += dt;
+    T0 += dt; let went; // เวลาที่เกมเล่นเองเดินไปจริงในเฟรมนี้ กล้องต้องเดินเท่ากัน ไม่งั้นตัวสั่นบนจอที่เร็วกว่า 60Hz
     if (mode === 'play') { Sound.music(D.song || (ui.atTitle ? 'title' : L.music())); Sound.duck(ui.paused && !D.song);
       if (ui.paused || asked() ||
-        D.hold) fx.update(0); else if (D.drive) D.drive(dt * D.tempo); else for (let n = Math.max(1, D.tempo),
+        D.hold) fx.update(0); else if (D.drive) went = D.drive(dt * D.tempo); else for (let n = Math.max(1, D.tempo),
           i = 0; i < n; i++) step(dt * Math.min(1, D.tempo), T0 += i ? dt : 0);
-      playCam(raw * Math.max(1, D.tempo));
+      playCam(went === undefined ? raw * Math.max(1, D.tempo) : went);
       R.render(scene, cam); } else if (mode === 'storm') { Sound.music(D.song || storm.music()); Sound.duck((ui.paused || ui.screen === 'spick') && !D.song);
       const stay = asked() || D.hold;
       for (let n = Math.max(1, D.tempo), i = 0; i < n; i++) { if (D.drive && !stay) D.drive(dt);
@@ -718,6 +718,7 @@
     if (h) { if (location.hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
       if (+h[1] === LEVEL) { if (h[2]) { if (h[2] === 'new') Save.trained(true); travel(LEVEL, h[2]); } else Save.last(LEVEL); } } }
   /* #lv=2 เฉย ๆ (ลิงก์ของครู) = เปิดหน้าแรกของด่านนั้น ไม่ลบเกมที่ค้างไว้ */ applyPad(); size(); if (view.gfx === 'low') quality(2); syncOpts();
+  fx.warm().forEach(m => R.compile(m, cam, scene));
   window.STARTED = 1; $('boot').hidden = true; if (window.SHOT) document.fonts.load('500 30px Mitr', 'ขอ 0Aa').then(() => { W.refresh(); window.READY = 1; });
   if (!window.SHOT) document.fonts.load('500 30px Mitr', 'ขอ 0Aa').finally(() => { W.refresh(); setMode('play');
     fade(.9); R.compile(hero.root, cam, scene); fade(1); // เตรียมวัสดุแบบจางไว้ก่อน ไม่ให้กระตุกตอนโดนครั้งแรก

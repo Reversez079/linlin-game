@@ -360,14 +360,16 @@ const Cast = (() => {
         puff(h, [[.08, .75], [-.3, .1], [-.04, .1], [-.16, -.4], [.34, .24], [.06, .24], [.26, .75]], .06, .05, mat('#ffd21c', { glow: .3 }), 0, .3, .25, 0,
           0, 0, false);
         return h; });
-      const orb = ['#ff5f7a', '#ff7fd0', '#2fd0c8', '#ffa62e', '#6fb8ff'].map(col => { const o = G(g); B(o, .17, mat(col, { glow: .35, rough: .1 }), 0, 0, 0);
+      const up = [0, 0],
+        orb = ['#ff5f7a', '#ff7fd0', '#2fd0c8', '#ffa62e', '#6fb8ff'].map(col => { const o = G(g); B(o, .17, mat(col, { glow: .35, rough: .1 }), 0, 0, 0);
         star(o, .09, '#ffffff', 0, 0, .15); glow(o, .85, col, 0, 0, -.05, .55); return o; });
       return { faces: [fc], bad: orb,
         tick(t, st) { m.color.set(st === 'pure' ? '#f4f0ff' : '#7360dc'); const q = cg.attributes.position;
           for (let i = 0; i < q.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2], k = (.75 - y) / 1.5, a = Math.atan2(z, x);
             const w = 1 + S(a * 8 + t * 3) * .07 * k; q.setXYZ(i, x * w, y + S(a * 8) * .1 * k, z * w); }
           q.needsUpdate = true; cg.computeVertexNormals();
-          hd.forEach((h, i) => { h.position.y = .05 + S(t * 2 + i * 2) * .1 + (st === 'warn' ? .7 : 0); h.rotation.x = st === 'attack' ? S(t * 14) * .5 : 0; });
+          hd.forEach((h, i) => { up[i] += ((st === 'warn' ? .7 : 0) - up[i]) * .2; h.position.y = .05 + S(t * 2 + i * 2) * .1 + up[i];
+            h.rotation.x = st === 'attack' ? S(t * 14) * .5 : 0; });
           orb.forEach((o, i) => { const a = t * .9 + i * 1.2566; o.position.set(C(a) * 2.0, .7 + S(a * 2) * .1, S(a) * 1.5); }); } }; }]
   };
   /* กล่องของขวัญ ใช้ทั้งกล่องจริงและกล่องปลอม; split = แยกฝาคืนมาเป็นกลุ่ม */
