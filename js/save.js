@@ -18,6 +18,7 @@ const Boot = (() => {
 const Save = (() => {
   const KEY = 'linlin-progress', MEDAL = ['bronze', 'silver', 'gold'], worlds = { 1: World1, 2: World2, 3: World3, 4: World4, 5: World5 },
     texts = { 1: Content, 2: Content2, 3: Content3, 4: Content4, 5: Content5 };
+  const STORM = 'linlin-storm', UNDO = 'linlin-undo', PLAY = [KEY, 'linlin-last', 'linlin-trained', STORM, ...Object.keys(worlds).map(k => 'linlin-level' + k)];
   const raw = k => { try { return JSON.parse(Boot.get(k)); } catch (e) { return null; } };
   const progress = () => { const d = raw(KEY), r = d && d.v === 1 && Array.isArray(d.passed) ? d : { v: 1, passed: [], medal: {} };
     for (const k of ['medal', 'stars']) if (!r[k] || typeof r[k] !== 'object') r[k] = {}; const s = raw('linlin-level1');
@@ -44,6 +45,17 @@ const Save = (() => {
     /* เคยฝึกปุ่มแล้วหรือยัง: ผ่านลานฝึก ผ่านด่านใดด่านหนึ่ง หรือบอกเองว่าเล่นเป็นแล้ว */
     trained(on) { if (on) { Boot.set('linlin-trained', 1); return true; } const v = Boot.get('linlin-trained'), s = raw('linlin-level1');
       return !!v || progress().passed.length > 0 || !!(s && s.q > 6) || Save.busy(2) || Save.busy(3) || Save.busy(4) || Save.busy(5); },
+    /* โหมดศึกพายุดาว: เวลาที่อยู่ได้นานที่สุด (วินาที) เปิดเมื่อผ่านด่านใดก็ได้ 1 ด่าน */
+    storm() { const s = raw(STORM) || {};
+      return { best: s.best > 0 ? s.best : 0, saved: s.saved > 0 ? s.saved : 0, badge: !!s.badge, seen: Array.isArray(s.seen) ? s.seen : [] }; },
+    stormPut(o) { Boot.set(STORM, JSON.stringify({ ...Save.storm(), ...o })); },
+    stormEnd(sec, n) { const s = Save.storm(), rec = sec > s.best; Save.stormPut({ best: Math.max(sec, s.best), saved: s.saved + n }); return rec; },
+    stormOpen: () => progress().passed.length > 0,
+    /* ล้างข้อมูลทั้งหมดให้นักเรียนคนใหม่ (ไม่แตะเสียงและการตั้งค่าภาพ); เก็บชุดเดิมไว้ให้เอากลับคืนได้จนกว่าจะเริ่มเล่นใหม่ */
+    used: () => PLAY.some(k => k !== 'linlin-last' && Boot.get(k) !== null),
+    wipe() { const o = {}; PLAY.forEach(k => { const v = Boot.get(k); if (v !== null) o[k] = v; Boot.del(k); }); Boot.set(UNDO, JSON.stringify(o)); },
+    canUndo: () => !!Boot.get(UNDO), forget() { Boot.del(UNDO); },
+    undo() { const o = raw(UNDO) || {}; PLAY.forEach(k => { if (typeof o[k] === 'string') Boot.set(k, o[k]); }); Boot.del(UNDO); },
     medalOf: (n, all = 6) => n >= all ? 'gold' : n >= all - 2 ? 'silver' : 'bronze'
   };
 })();

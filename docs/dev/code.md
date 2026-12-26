@@ -31,6 +31,7 @@
 | tests/level4.js | ชุดทดสอบด่าน 4 (`full4 levels4 floors4 foes4 rooms4 wrong4 boss4 puzzle4 help4 stars4 extras4 desktop4 phone4 upright4`) |
 | tests/level5.js | ชุดทดสอบด่าน 5 (`full5 levels5 floors5 foes5 tasks5 wrong5 boss5 final5 stars5 extras5 desktop5 phone5 upright5`); `final5` = ฉากจบและปุ่มข้าม |
 | tests/aid.js | ชุดทดสอบ `seen1-5` (เห็นท่าบอสก่อนโดน) `quizAid1-5` `clumsy1-5` `jumpAny` `jumpCue` `dummy` `partsFly` `stairCloud` |
+| js/storm.js, js/wise.js, js/herd.js, js/content6.js, js/bot6.js, tests/storm.js | โหมดพิเศษศึกพายุดาว ดู docs/dev/storm.md |
 | tests/level2.js | ชุดทดสอบด่าน 2 (`full2 levels2 floors2 foes2 wrong2 boss2 stars2 extras2 desktop2 phone2 upright2`); `starsClear` ใน play.js ตรวจว่าดาวของทุกด่านไม่ซ้อนแท่น |
 
 ผนังข้างเนินตรวจทุกเฟรมด้วย `cliff()` ใน app.js (เคยมีบัคเกยมุมแล้วทะลุตกแมพ; ชุดทดสอบ `corners`) และหักหัวใจเฉพาะตกในน้ำจริง (`World1.gaps`)

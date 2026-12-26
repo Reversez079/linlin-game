@@ -3,7 +3,7 @@
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '5.0';
+const VERSION = '7.0'; // 7.0 = เวอร์ชันเต็ม
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
@@ -97,7 +97,7 @@ const Dev = !window.demo ? null : (() => {
           Boot.go('lv=' + LEVEL); } else { tries({ n: n + 1, t: Date.now() }); f.value = '';
           say(n + 1 >= 5 ? 'ผิดครบ 5 ครั้ง รอ 1 นาที' : `รหัสไม่ถูก ลองได้อีก ${4 - n} ครั้ง`); f.focus(); } },
         30); }; };
-  let taps = 0, tapT = 0; $('ver').textContent = 'รุ่น ' + VERSION;
+  let taps = 0, tapT = 0; $('ver').textContent = 'รุ่นเต็ม ' + VERSION;
   $('ver').onclick = () => { const t = Date.now(); taps = t - tapT < 1500 ? taps + 1 : 1; tapT = t; if (taps >= 7) { taps = 0; if (!on()) ask(); } };
 
   // ── ไปที่ช่วงไหนก็ได้: สร้างเกมที่เล่นค้างไว้ตรงนั้น แล้วโหลดหน้าใหม่แบบเดียวกับ "เล่นต่อ" ──
@@ -157,6 +157,17 @@ const Dev = !window.demo ? null : (() => {
         D.step(1 / 60, 1000 + (auto.t += 1 / 60)); if (P.hp < auto.hp) auto.lost += auto.hp - P.hp; auto.hp = P.hp; } };
   }
 
+  // ── ศึกพายุดาว: เริ่มที่นาทีไหนก็ได้ ได้พลังราว ๆ ที่ควรมีตอนนั้น; ให้บอต (bot6.js) เล่นเองได้ ──
+  const MIN = [0, 1, 3, 5, 8], GAIN = ['horn', 'orbit', 'ray', 'tail', 'jet', 'bolt', 'goo', 'life', 'magnet', 'fast'];
+  function goStorm(m) { if (small()) opt().hide = true; stopAuto(); D.toStorm(); const S = D.storm, n = Math.min(30, m * 5); S.st.t = m * 60;
+    S.st.tip = m ? '' : S.st.tip;
+    S.st.chief = m < 1.5 ? 0 : m < 3.5 ? 1 : 2 + Math.max(0, Math.ceil((m - 5.5) / 2)); S.st.lv = 1 + n;
+    GAIN.forEach((k, i) => { const v = Math.floor(n / 10) + (i < n % 10 ? 1 : 0); if (v) S.give(k, v); });
+    msg = null; if (opt().self) { const think = Bot6.make(1); auto = { t: 0, lost: 0, storm: 1 }; msg = { text: `เกมกำลังเล่นศึกพายุดาวเองจากนาทีที่ ${m}` };
+      D.drive = dt => { if (S.st.done) { stopAuto(`จบรอบ อยู่ได้ถึง ${mmss(S.st.t)} นาที ช่วยแล้ว ${S.st.saved} ตัว`, 'good'); return; } auto.t += dt;
+        think(dt); }; }
+    draw(); }
+
   // ── กรอบชน: วาดบนผ้าใบที่ทับเกมไว้ ใช้ตัวเลขเดียวกับฟิสิกส์ใน app.js ──
   const LEGEND = [['#4dff9a', 'ลิ่นลิ่น'], ['#5fd8ff', 'พื้นและแท่น'], ['#ff5a72', 'ศัตรูและอันตราย'], ['#ffd23f', 'เป้าที่ฟาดได้'],
     ['#ff9cf0', 'ของที่เก็บได้']];
@@ -204,9 +215,10 @@ const Dev = !window.demo ? null : (() => {
   const ST = { idle: 'ยืน', run: 'กำลังเดิน', jump: 'กำลังกระโดด', fall: 'กำลังตก', glide: 'กำลังร่อน', dodge: 'กำลังกลิ้ง', hurt: 'โดนตี', shoot: 'กำลังยิง',
     charge: 'กำลังชาร์จ', win: 'ดีใจ' };
   let fps = 60, fault = ''; addEventListener('error', e => { fault = String(e.message || '').slice(0, 160); });
-  const where = () => { const z = World.zoneAt ? World.zoneAt(P.x, P.y) : Math.max(0, World.zones.findIndex((a, i) => P.x < World.zones[i + 1]));
+  const where = () => { if (D.mode === 'storm') return `ศึกพายุดาว ${mmss(D.storm.st.t)}`;
+    const z = World.zoneAt ? World.zoneAt(P.x, P.y) : Math.max(0, World.zones.findIndex((a, i) => P.x < World.zones[i + 1]));
     return `ด่าน ${LEVEL} ${Save.texts[LEVEL].zones[z] || ''}`; },
-    spot = () => `x ${P.x.toFixed(1)} y ${P.y.toFixed(1)}`;
+    spot = () => D.mode === 'storm' ? `ศัตรู ${D.storm.E.length}` : `x ${P.x.toFixed(1)} y ${P.y.toFixed(1)}`;
   const gear = () => {
     const u = navigator.userAgent, m = u.match(/(Edg|OPR|SamsungBrowser|CriOS|FxiOS|Firefox|Chrome|Version)\/(\d+)/) || [],
       name = { Edg: 'Edge', OPR: 'Opera', SamsungBrowser: 'Samsung', CriOS: 'Chrome', FxiOS: 'Firefox', Version: 'Safari' }[m[1]] || m[1] || 'เบราว์เซอร์อื่น',
@@ -217,7 +229,8 @@ const Dev = !window.demo ? null : (() => {
   function report() {
     const q = L.quests[L.q], o = opt(), used = [...CHEAT, ...SEE].filter(([k]) => o[k]).map(c => c[1]),
       info = [`${where()} · ${spot()}`,
-        `หัวใจ ${P.hp} · ${ST[P.st] || 'กำลังฟาด'}${P.st === 'run' ? P.face > 0 ? 'ขวา' : 'ซ้าย' : ''} · ภารกิจ ${q ? q.id : 'จบแล้ว'} · ${Math.round(fps)} เฟรมต่อวินาที`,
+        D.mode === 'storm' ? `หัวใจ ${D.storm.P.hp} · เลเวล ${D.storm.st.lv} · พลัง ${Object.entries(D.storm.pw).map(([k, v]) => k + v.lv).join(' ')}` :
+          `หัวใจ ${P.hp} · ${ST[P.st] || 'กำลังฟาด'}${P.st === 'run' ? P.face > 0 ? 'ขวา' : 'ซ้าย' : ''} · ภารกิจ ${q ? q.id : 'จบแล้ว'} · ${Math.round(fps)} เฟรมต่อวินาที`,
         `${gear()} · รุ่น ${VERSION}`, ...used.length ? ['ตัวช่วยที่เปิด: ' + used.join(', ')] : [],
         ...msg && msg.kind === 'bad' ? ['เกมเล่นเอง: ' + msg.text] : [], ...fault ? ['ข้อผิดพลาด: ' + fault] : []].join('\n');
     open('<h2>จดปัญหา</h2><p>เกมกรอกให้แล้ว พิมพ์อาการ แล้วคัดลอกไปวางในแชทกับ Claude</p><pre></pre><textarea rows="3" aria-label="อาการ" placeholder="อาการ เช่น กระโดดแล้วทะลุแท่น"></textarea><p class="e" role="status"></p><div class="r"><button class="go" data-do="copy">คัดลอก</button><button class="no" data-do="close">ปิด</button></div>');
@@ -293,8 +306,11 @@ const Dev = !window.demo ? null : (() => {
       line('ความเร็ว', PACE.map(([v, n]) => b(n, 'pace:' + v, (o.pace || 1) === v))) +
       `<div class="tb">${TABS.map(([k, n]) => b(n, 'tab:' + k, tab === k)).join('')}</div></div>` + (
         msg ? `<p${msg.kind ? ` class="${msg.kind}"` : ''}></p>` : '') +
-      (tab === 'go' ? row('ด่าน', Object.keys(SPOTS).map(k => b(`ด่าน ${k}`, 'lv:' + k, +k === lv))) +
-        row(o.self ? 'ให้เกมเล่นเองตั้งแต่ช่วง' : 'ไปเล่นที่ช่วง', SPOTS[lv].map((s, i) => b(s[0], `go:${lv}:${i}`))) :
+      (tab === 'go' ? row('ด่าน', [...Object.keys(SPOTS).map(k => b(`ด่าน ${k}`, 'lv:' + k, +k === lv)), b('ศึกพายุดาว', 'lv:s', lv === 's')]) +
+        (
+          lv === 's' ? row('เริ่มที่นาที', MIN.map(m => b(m ? `นาทีที่ ${m}` : 'ตั้งแต่ต้น', 'storm:' + m))) +
+          (D.mode === 'storm' ? row('เรียกเหตุการณ์', [...Content6.wise.topics.map((t, i) => b(t.n, 'event:' + i)), b('หัวหน้าฝูง', 'event:5')]) : '') :
+            row(o.self ? 'ให้เกมเล่นเองตั้งแต่ช่วง' : 'ไปเล่นที่ช่วง', SPOTS[lv].map((s, i) => b(s[0], `go:${lv}:${i}`)))) :
         tab === 'help' ? row('ตัวช่วย', CHEAT.map(([k, n]) => b(n, 'opt:' + k, o[k]))) +
           row('ทำเหมือนพลาดมาแล้ว (บอสและคำถาม)', [0, 1, 2, 3, 4].map(n => b(n ? n + ' ครั้ง' : 'ยังไม่พลาด', 'aid:' + n, L.aid.falls === n))) :
           row('ตรวจ', [...SEE.map(([k, n]) => b(n, 'opt:' + k, o[k])), b('โจทย์ทั้งหมด', 'texts'), b('เพลงและเสียง', 'music'), b('ลองเป็นเด็กใหม่', 'kid')]));
@@ -306,7 +322,9 @@ const Dev = !window.demo ? null : (() => {
     opt(k) { const o = opt(); o[k] = !o[k]; if (k === 'calm' && o.calm && !ui.atTitle) noFoes(); draw(); }, pace(v) { opt().pace = D.tempo = +v; draw(); },
     faster() { const k = PACE.findIndex(q => q[0] === (opt().pace || 1)); act.pace(PACE[(k + 1) % PACE.length][0]); },
     aid(n) { L.setAid(+n); draw(); },
-    self(v) { opt().self = !!+v; opt().tab = 'go'; draw(); }, tab(k) { opt().tab = k; panel.scrollTop = 0; draw(); }, lv(v) { opt().lv = +v; draw(); },
+    self(v) { opt().self = !!+v; opt().tab = 'go'; draw(); }, tab(k) { opt().tab = k; panel.scrollTop = 0; draw(); },
+      lv(v) { opt().lv = v === 's' ? v : +v; draw(); }, storm(m) { goStorm(+m); },
+        event(i) { const S = D.storm; if (S.st.over || S.wise.busy) return; if (+i > 4) { S.chief(S.st.chief++); return; } S.wise.start(+i); },
     pause() { D.hold = paused = !paused; draw(); }, me() { stopAuto('ตาคุณเล่นแล้ว'); },
     hide() { opt().hide = true; draw(); },
     kid() { Boot.dev.box = {}; Boot.dev.opt = { hide: true }; Boot.dev.at = null; Boot.go('lv=1'); }, exit() { Boot.dev = null; Boot.go('lv=' + LEVEL); } };
@@ -320,7 +338,11 @@ const Dev = !window.demo ? null : (() => {
 
   // ── ทุกเฟรม ──
   let shown = 0;
-  const tick = raw => { fps += (1 / Math.max(.004, raw) - fps) * .05; const o = opt(); if (o.god && P.hp < 5 && L.down <= 0) { P.hp = 5; ui.hp(5, P.arm); }
+  const tick = raw => { fps += (1 / Math.max(.004, raw) - fps) * .05; const o = opt();
+    if (D.mode === 'storm') { const S = D.storm; if (o.god && !S.st.over) S.P.hp = S.P.max; if (o.one) S.E.forEach(e => { e.hp = Math.min(e.hp, .1); });
+      view.hidden = true;
+      if ((shown += raw) > .25) { shown = 0; tag.textContent = `โหมดทดสอบ · ${Math.round(fps)} เฟรม · ศัตรู ${S.E.length} · เลเวล ${S.st.lv}`; } return; }
+        if (o.god && P.hp < 5 && L.down <= 0) { P.hp = 5; ui.hp(5, P.arm); }
     if (o.one) { mons.forEach(m => { if (m.st !== 'pure') m.hp = Math.min(m.hp, 1); }); if (L.boss.phase === 'stun') L.boss.hp = Math.min(L.boss.hp, 1); }
     if ((shown += raw) > .25) { shown = 0; tag.textContent = `โหมดทดสอบ · ${Math.round(fps)} เฟรม · ${spot()}`; } paint(); };
   if (on()) { Boot.dev.opt = Boot.dev.opt || {}; D.tempo = opt().pace || 1; tag.textContent = 'โหมดทดสอบ'; D.tick = tick; arrive();

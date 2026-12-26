@@ -2,13 +2,14 @@
 function makeUI() {
   const $ = i => document.getElementById(i), PAD = { A: '◀', D: '▶', Space: 'โดด', J: 'ตี', L: 'พุ่ง', E: 'คุย' },
     keyed = s => s.replace(/\[([^\]]+)\]/g,
-      (_, k) => PAD[k[0] === 'E' ? 'E' : k] ? `<kbd><span class="kb">${k.split(':')[0]}</span><span class="tp">${k.split(':')[1] || PAD[k]}</span></kbd>` :
+      (_, k) => PAD[k[0] === 'E' ? 'E' : k.split(':')[0]] ?
+        `<kbd><span class="kb">${k.split(':')[0]}</span><span class="tp">${k.split(':')[1] || PAD[k]}</span></kbd>` :
         `<kbd>${k}</kbd>`),
     tap = t => `<span class="kb">กด <kbd>E</kbd> ${t}</span><span class="tp">แตะเพื่อ${t}</span>`, snd = Sound.play;
   const heart = '<svg viewBox="0 0 44 40"><path d="M22 37C9 28 3 21 3 13 3 7 7.500 3 13 3c4 0 7 2 9 5.500C24 5 27 3 31 3c5.500 0 10 4 10 10 0 8-6 15-19 24Z"/><path class="g" d="M10 13c0-2.500 1.500-4 4-4"/></svg>',
     lock = '<svg class="lock" viewBox="0 0 24 26"><path d="M6 11V8a6 6 0 0 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3.200"/><rect x="2.500" y="10.500" width="19" height="14" rx="4" fill="currentColor"/></svg>';
   $('hp').innerHTML = heart.repeat(5) + heart.replace('<svg', '<svg class="arm"'); $('zones').innerHTML = '<li></li>'.repeat(Lv.zones.length);
-  const SUB = ['book', 'levels', 'settings', 'hunt', 'how', 'confirm', 'train'], SCREENS = ['title', 'pause', 'end', ...SUB],
+  const SUB = ['book', 'levels', 'settings', 'hunt', 'how', 'confirm', 'train', 'wipe'], SCREENS = ['title', 'pause', 'end', 'spick', 'spause', 'send', ...SUB],
     crown = '<svg class="crown" viewBox="0 0 40 30" aria-hidden="true"><path d="M4 26L2 7l10 8 8-13 8 13 10-8-2 19z" fill="#ffc21c" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>',
     bar = n => `<div class="pct"><i style="width:${n.pct}%"></i></div>`,
     MED = { gold: ['ทอง', '#ffc21c'], silver: ['เงิน', '#b9c4d6'], bronze: ['ทองแดง', '#d98a4e'] },
@@ -125,7 +126,9 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
   const ui = {
     got: [false, false, false], // ใบโหวตที่เก็บแล้ว ส้ม แตงโม มะม่วง
     screen: null, // ชื่อใน SCREENS; trail = ทางที่เปิดมา ใช้กับปุ่ม "กลับ"
-    get sub() { return SUB.includes(ui.screen); }, get paused() { return trail[0] === 'pause'; }, get atTitle() { return trail[0] === 'title'; },
+    openBook(i) { page = i; ui.open('book'); }, keyed, medal, // ใช้ในโหมดศึกพายุดาว
+    get sub() { return SUB.includes(ui.screen); }, get paused() { return trail[0] === 'pause' || trail[0] === 'spause'; },
+      get atTitle() { return trail[0] === 'title'; },
     tip(kind, id) { const m = seen[kind] || (seen[kind] = new Map()); if (!m.has(id)) m.set(id, m.size < 2); near = [m, id, 20]; return m.get(id); },
     hp(n, arm = 0) { const c = [...$('hp').children].slice(0, 5), a = $('hp').lastElementChild; a.classList.toggle('on', !!arm);
       if (arm && !arm0) again(a, 'gain'); arm0 = arm;
