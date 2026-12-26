@@ -147,7 +147,8 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
             o.text +
               `<div class="steps">${Content2.parts.map((p, i) => `<i class="${i < o.chat ? '' : i === o.chat ? 'e' : 'w'}">${i < o.chat ? p.text.split('|')[0] + '...' : i === o.chat ? 'ต่อด้วย?' : '?'}</i>`).join('›')}</div>`);
         $('banner').classList.toggle('low', !!o.low); $('banner').classList.toggle('wide', !!o.wide); $('banner').classList.toggle('say', !!o.say); }
-      if ($('banner').hidden === !!o) { show('banner', !!o); document.body.classList.toggle('asking', !!o); } },
+      if ($('banner').hidden === !!o) { show('banner', !!o); document.body.classList.toggle('asking', !!o); }
+      document.body.classList.toggle('qhint', !!(o && o.tip)); }, // tip = มือถือต้องเห็นคำใบ้ล่างด้วยระหว่างตอบคำถาม
     /* โทรศัพท์ของน้องมาร์ช (ด่าน 2): n = จำนวนข้อความที่ต่อแล้ว; จอกว้างอยู่ข้างขวาตลอด (side) จอเล็กเด้งขึ้นครู่หนึ่งเมื่อ pop */
     side: () => document.body.classList.contains('side'),
     chat(c) { const O = Content2.order, on = !!c, B = document.body.classList;

@@ -375,13 +375,18 @@
     if (P.dodge > 0) P.vx = P.face * 12; else if (P.atk > 0 || P.shoot > 0) P.vx *= Math.pow(.02, dt); else P.vx += cl(tv - P.vx, -ac * dt, ac * dt);
     if (dir && P.atk <= 0 && P.dodge <= 0 && P.shoot <= 0) P.face = dir;
     if (P.ground) { P.coy = .1; P.jumps = 0; P.ad = false; }
-    if (P.buf > 0 && (P.coy > 0 || P.jumps < 2)) { const first = P.coy > 0; P.vy = first ? 9.6 : 8.6; P.jumps = first ? 1 : 2; P.buf = P.coy = 0;
+    // กระโดดครั้งที่สอง: ชดเชยให้ถึงความสูงเดิมเสมอ แม้กดรีบ (jt = เวลาตั้งแต่กระโดดครั้งแรก, jy = พื้นที่กระโดดขึ้นมา)
+    P.jt = (P.jt || 0) + dt;
+    if (P.buf > 0 && (P.coy > 0 || P.jumps < 2)) { const first = P.coy > 0; if (first) { P.jt = 0; P.jy = P.y; }
+      P.vy = first ? 9.6 : P.jt < .5 && P.y >= P.jy ? Math.max(8.6, Math.sqrt(48 * Math.max(0, 3.35 - (P.y - P.jy)))) : 8.6; P.jumps = first ? 1 : 2;
+      P.buf = P.coy = 0;
       P.ground = false; if (P.dodge > 0) { P.dodge = 0; P.vx = cl(P.vx, -6.5, 6.5); } first ? fx.jump(P.x, P.y) : fx.djump(P.x, P.y); }
     // ลำลม: ลอยอยู่ในลำลมแล้วกด Space ค้าง ลมจะยกตัวขึ้น และร่อนต่อได้เต็มเวลา
     const wd = !P.ground && P.dodge <= 0 && P.hurt <= 0 && keys.has('j') && W.winds.find(w => Math.abs(P.x - w.x) < w.r + .15 && P.y > w.y0 && P.y < w.y1 + .3);
     if (wd) { P.jumps = 2; P.gt = 1.3; P.ad = false; P.vy += (cl((wd.y1 - P.y) * 3, 0, 6) - P.vy) * Math.min(1, dt * 7); Sound.play('wind'); }
     if (P.ground) P.gt = 1.3; P.gl = !!wd || keys.has('j') && P.vy < 0 && !P.ground && P.jumps >= 2 && P.gt > 0; if (P.gl && !wd) P.gt -= dt;
-    if (!keys.has('j') && P.vy > 4 && P.jumps && !P.bounced) P.vy = 4; if (P.vy < 0) P.bounced = false; if (P.dodge <= 0 && !wd) P.vy -= (P.gl ? 5 : 24) * dt;
+    if (!keys.has('j') && P.vy > 4 && P.jumps === 1 && !P.bounced) P.vy = 4; if (P.vy < 0) P.bounced = false;
+    if (P.dodge <= 0 && !wd) P.vy -= (P.gl ? 5 : 24) * dt;
     P.vy = Math.max(P.vy, P.gl ? -1.6 : -15);
     if (P.swim) swim(dt, dir); const ox = P.x; let oy = P.y; const was = P.ground, fv = P.vy; P.x = cl(P.x + P.vx * dt, World.minX, World.maxX); L.walls(ox);
     oy = cliff(ox, oy, dir);

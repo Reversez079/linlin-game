@@ -29,11 +29,11 @@ const World2 = (() => {
   const [SR, SL] = AT.stair,
     pads = [[12.4, .42, 1.3, '#ff7fb8', 15], [39, .42, 1.3, '#ff7fb8', 15], [42.3, 3.6, 1.5, '#b99cff'], [60.7, 2.7, 1.45, '#8fe0c0'],
       [64.2, 4.6, 1.5, '#ffb0d2'],
-    [SR, 2.7, 1.5, '#ff7fb8', 0, 'step'], [SL, 5.4, 1.4, '#ffd23f', 0, 'step'], [SR, 8.1, 1.5, '#7fd8ff', 0, 'step'], [SL, 10.8, 1.4, '#b99cff', 0, 'step'],
+    [SR, 2.65, 1.6, '#ff7fb8', 0, 'step'], [SL, 4.82, 1.6, '#ffd23f', 0, 'step'], [SR, 6.99, 1.6, '#7fd8ff', 0, 'step'], [SL, 9.16, 1.6, '#b99cff', 0, 'step'],
     [66, 13.6, 1.6, '', 0, 'move'], [61.2, 14.4, 1.4, '', 0, 'leaf'], [57.3, 13.6, 1.4, '', 0, 'leaf'], [AT.jump, H[1] + .46, 1.8, '#a98bff', 28.8],
-      [68.2, 5, 1.5, '#ffe08a']];
-  const STAIR = [5, 6, 7, 8], BONUS = 13, ease = { river: false }; pads[9].mv = [66, 1.2, .95, 0];
-  [...STAIR, BONUS].forEach(i => pads[i].off = true); // บันไดโผล่หลังเรียงแชท, มาการองลัดโผล่หลังช่วยคู่แรก
+      [68.2, 5, 1.5, '#ffe08a'], [SR, 11.33, 1.6, '#8fe0c0', 0, 'step'], [(SR + SL) / 2, 0, 4.5, '#ffffff', 0, 'cloud']];
+  const STAIR = [5, 6, 7, 8, 14], BONUS = 13, CLOUD = 15, ease = { river: false }; pads[9].mv = [66, 1.2, .95, 0];
+  [...STAIR, BONUS, CLOUD].forEach(i => pads[i].off = true); // บันไดโผล่หลังเรียงแชท, มาการองลัดโผล่หลังช่วยคู่แรก
   const gateX = { mom: [9, 0], masks: [AT.plaza + 10.2, H[2]] }, cps = [[0, 0], [22.6, 0], [82.1, H[1]], [35.4, H[1]], [AT.plaza + 13.2, H[2]]],
     npcX = { mom: 6.6 };
   /* ศัตรู 12 ตัว: [ชนิด, x, ขอบซ้าย, ขอบขวา, พื้นของชั้น]; แต่ละชนิดเจอตัวเดียวก่อน แล้วค่อยมาเป็นคู่; PAIR = คู่แรก ช่วยครบแล้วได้ทางลัด */
@@ -42,7 +42,7 @@ const World2 = (() => {
     ['jelly', 74.7, 72.7, 76.7, H[1]], ['candy', 49.4, 48, 50.9, H[1]], ['jelly', 43.4, 42, 44.6, H[1]], ['mask', 40.2, 39, 41.4, H[1]],
     ['candy', 39.4, 38, 40.8, H[2]], ['jelly', 44.2, 43, 45.4, H[2]], ['mask', 47, 45.8, 48.2, H[2]]], PAIR = [2, 3];
   const extras = [['jelly', AT.plaza - 6.5, AT.plaza - 8.2, AT.plaza - 5.2, H[2]], ['jelly', AT.plaza + 6.5, AT.plaza + 4.8, AT.plaza + 7.8, H[2]]];
-  const PARTS = [[31.1, 2.85], [42.3, 4.95], [64.2, 5.95]], heals = [[46, .95]], posts = [];
+  const PARTS = [[28.4, 1.25], [39, 3.1], [60.7, 3.75]], heals = [[46, .95]], posts = [];
   // กล่องขนมปริศนา: [x, พื้น, มีหัวใจไหม]
   const boxes = [[21.5, 0, 0], [53, H[1], 1], [AT.plaza + 8.3, H[2], 1]];
   // ดาว: ลำดับต้องคงเดิม เพราะบันทึกของผู้เล่นอ้างตามลำดับ; ห้ามวางซ้อนแท่น (ชุดทดสอบ starsClear)
@@ -50,9 +50,9 @@ const World2 = (() => {
     arc = (x0, y0, x1, y1, h, n) => {
       for (let i = 0; i < n; i++) { const k = i / (n - 1); stars.push([x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + S(k * PI) * h]); } },
     B2 = H[1], B3 = H[2];
-  arc(12.4, 2.6, 12.9, 4.6, 0, 2); arc(15.2, 4.8, 17.4, 4.8, 0, 3); arc(19.2, 2.8, 21.4, 1.6, .2, 2); arc(27.4, .9, 28.8, .9, 0, 2);
-  arc(33.2, .9, 35, .9, .3, 3); arc(39, 2.4, 40.2, 4.6, .2, 3); arc(48.9, 1.4, 51.3, 1.4, 1, 3); arc(60.7, 3.6, 62.4, 5.4, .4, 3);
-  stars.push([SR, 3.6], [SR - 1.3, 6.5], [SL, 6.4], [SR, 9], [SR - 1.3, 11.9], [SL, 11.8]); arc(69, B2 + 1.4, 63.4, B2 + 1.4, .9, 5);
+  arc(12.4, 2.6, 12.9, 4.6, 0, 2); arc(15.2, 4.8, 17.4, 4.8, 0, 3); arc(19.2, 2.8, 21.4, 1.6, .2, 2); arc(30.5, 2.1, 31.7, 2.1, 0, 2);
+  arc(33.2, .9, 35, .9, .3, 3); arc(41.2, 4.6, 43.4, 4.6, .2, 3); arc(48.9, 1.4, 51.3, 1.4, 1, 3); arc(63, 5.6, 65.4, 5.6, .3, 3);
+  stars.push([SR, 3.6], [SL, 5.75], [SR, 7.9], [SL, 10.1], [SR, 12.25], [SR - 2, 13.2]); arc(69, B2 + 1.4, 63.4, B2 + 1.4, .9, 5);
   arc(61.8, B2 + 2, 55.2, B2 + 1.4, .7, 4); arc(38, B2 + .9, 36.6, B2 + .9, .3, 2);
   for (const y of [4.5, 7, 9.5, 12]) stars.push([AT.jump, B2 + y]); arc(35.4, B3 + .9, 37.4, B3 + .9, .3, 3); arc(40.9, B3 + 1, 43, B3 + 1, .9, 3);
   arc(AT.peak - 1.4, B3 + 2, AT.peak + 1, PEAK + 1.2, .3, 2);
@@ -266,13 +266,15 @@ const World2 = (() => {
         for (const d of [-1,
           1]) puff(h, [[0, 0], [.34, .3], [.26, 0], [.34, -.3]].map(q => [q[0] * d, q[1]]), .08, .03, '#fff6fb', d * .98, -.16, 0, -PI / 2, 0, 0, false);
         Clay.bake(h); h.scale.set(w, 1, w * .85); return h; }
+      if (kind === 'cloud') { for (let i = -5; i < 6; i++) B(h, .56 - Math.abs(i) * .03, '#ffffff', i * .8, -.44 + (i & 1) * .06, i % 3 * .16, 1.1, .8, 1.2);
+        h.sy = 1; return h; }
       // มาการอง
       lathe(h, [[0, -.05], [.8, -.05], [.98, -.13], [.96, -.24], [0, -.26]], col);
       lathe(h, [[0, -.24], [.9, -.24], [.92, -.32], [.88, -.4], [0, -.4]], '#fff6fb');
       lathe(h, [[0, -.4], [.96, -.4], [.98, -.5], [.8, -.6], [0, -.62]], col); lathe(h, [[0, -.02], [.78, -.02], [.8, -.06], [0, -.06]], '#ffffff');
       Clay.bake(h); h.scale.set(w, 1, w * .85); return h; });
     // มาการองลัด: โผล่เมื่อช่วยคู่แรกครบ
-    let bk = -1; padM[BONUS].g.visible = false;
+    let bk = -1; padM[BONUS].g.visible = padM[CLOUD].g.visible = false;
     const openBonus = now => { if (bk >= 0) return; bk = now ? 1 : 0; pads[BONUS].off = false; padM[BONUS].g.visible = true; };
     // ── กล่องขนมปริศนา: ฟาดแล้วแตก ──
     const boxM = boxes.map(([x, y, heart], i) => { const g = G(p, x, y, -.85), k = G(g), c = ['#ff8fbd', '#8fd8ff', '#b99cff'][i];
@@ -351,6 +353,9 @@ const World2 = (() => {
         cpM.forEach(c => { c.c.rotation.y = t * (c.on && !c.used ? 2 : .5); c.c.scale.setScalar(c.c.scale.x + ((c.used ? .45 : 1) * c.s0 - c.c.scale.x) * .1);
           c.gl.material.opacity += ((c.used ? 0 : c.on ? .95 : .15) - c.gl.material.opacity) * .08; });
       },
+      // เมฆรองใต้บันไดลูกกวาด: คืน true เมื่อขยับไปที่ใหม่
+      cloud(y) { const q = pads[CLOUD]; if (!q.off && q[1] === y) return false; q[1] = padM[CLOUD].position.y = y; q.off = false;
+        return padM[CLOUD].g.visible = true; },
       squash(i) { padM[i].scale.y = pads[i][4] ? .5 : .6; },
       /* เวเฟอร์เลื่อนซ้ายขวา; บิสกิตสั่น .9 วิแล้วยุบ และกลับมาใน 3 วิ (พลาดครบ 2 ครั้ง: ช้าลงและอยู่ได้นานขึ้น) */
       movePads(dt) {

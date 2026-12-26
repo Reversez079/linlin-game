@@ -13,6 +13,7 @@
 | js/fly.js | `Fly.move` กติกาเดียวของทุกตัวที่ลอยหรือบินได้: แท่นและเนินคือกำแพง (ผู้ใช้กำหนด) ตัวบินใหม่ทุกด่านต้องใช้ |
 | js/save.js | `Boot` ที่เก็บข้อมูลและการส่งปลายทางข้ามการโหลดหน้า (ผ่าน `window.name`; อ่านเขียนความคืบหน้าผ่าน `Boot.get/set/del` เท่านั้น ห้ามเรียก localStorage ตรง); `Save` ด่านที่ผ่าน เหรียญ ดาวสะสม; ท้ายไฟล์เลือก `LEVEL` `World` `Lv` ของหน้านี้ (เปลี่ยนด่าน = `Boot.go('lv=2&new')` แล้วโหลดหน้าใหม่; `new` `go` `hunt=ช่วง` `train=ด่าน` ดู `travel()` ใน app.js; `#lv=2` เฉย ๆ คือลิงก์ที่ครูส่งให้เด็กเข้าด่าน 2) |
 | js/signs.js | `Signs()` ป้าย กระดาน และปุ่มแดง ใช้ร่วมทุกด่าน |
+| js/aid.js | `makeAid()` ตัวช่วยเมื่อไม่ผ่านของบอสและคำถามทุกด่าน ท่าที่ตกจากฟ้า ป้ายบอกกระโดดซ้ำ; `makeGhost()` เงาลิ่นลิ่นที่ทำให้ดู (รายละเอียดใน new-level.md) |
 | js/world3d.js | `World1` พื้น แท่น ฉาก ตำแหน่งศัตรู; `pads` ชนิด `move` (เลื่อน) `lift` (ขึ้นลง) `cloud` (เมฆนิ่ง) `leaf` (ยุบหลังเหยียบ), `beds` หนาม, `winds` ลำลม ขยับโดย `W.movePads(dt)` |
 | js/content.js | ข้อความทั้งหมดของด่าน 1 (ใบประกาศ บทพูด เป้าหมาย การ์ด สมุดความรู้) แก้ที่นี่ที่เดียว แล้วปรับ `docs/bubble-texts.md` ให้ตรงกัน |
 | js/world2.js, js/content2.js, js/level2.js | ฉาก (`World2`) ข้อความ (`Content2`) และภารกิจ (`makeLevel2`) ของด่าน 2; ด่านใหม่ทำ 3 ไฟล์แบบเดียวกัน แล้วเพิ่มใน `Save.worlds` `Save.texts` และรายการด่านใน app.js |
@@ -27,10 +28,12 @@
 | js/dev.js, tests/dev.js | โหมดทดสอบสำหรับผู้พัฒนา (ดูหัวข้อด้านล่าง) และชุดทดสอบ `devLock devSpots1-4 devSelf1 devSelf2 devSelf3 devSelf3b devSelf4 devSelf4b devPanelPc phoneDev uprightDev devTools devAuto1-3 realtimeDev phoneChat uprightChat` |
 | tests/level3.js | ชุดทดสอบด่าน 3 (`full3 levels3 floors3 foes3 swim3 wrong3 boss3 stars3 extras3 desktop3 phone3 upright3`); play.js ทยอยรันพร้อมกันไม่เกินจำนวนคอร์+1 หน้า |
 | tests/level4.js | ชุดทดสอบด่าน 4 (`full4 levels4 floors4 foes4 rooms4 wrong4 boss4 puzzle4 help4 stars4 extras4 desktop4 phone4 upright4`) |
+| tests/aid.js | ชุดทดสอบ `seen1-4` (เห็นท่าบอสก่อนโดน) `quizAid1-4` `clumsy1-4` `jumpAny` `jumpCue` `dummy` `partsFly` `stairCloud` |
 | tests/level2.js | ชุดทดสอบด่าน 2 (`full2 levels2 floors2 foes2 wrong2 boss2 stars2 extras2 desktop2 phone2 upright2`); `starsClear` ใน play.js ตรวจว่าดาวของทุกด่านไม่ซ้อนแท่น |
 
 ผนังข้างเนินตรวจทุกเฟรมด้วย `cliff()` ใน app.js (เคยมีบัคเกยมุมแล้วทะลุตกแมพ; ชุดทดสอบ `corners`) และหักหัวใจเฉพาะตกในน้ำจริง (`World1.gaps`)
 ระนาบเล่นคือ z=0, 1 หน่วยราวครึ่งตัวละคร, ตัวละครหันหน้าไป +z ของโมเดล
+กระโดดสองครั้งสูง 3.25-3.3 เท่ากันเสมอไม่ว่ากดเร็วหรือช้า (`P.jt` `P.jy` ใน app.js ชดเชยให้; เดิมกดรีบได้แค่ 1.5-2.2) กระโดดครั้งเดียว 1.84
 
 ## โหมดทดสอบสำหรับผู้พัฒนา (js/dev.js)
 - เข้าทาง: ตั้งค่า > แตะเลขรุ่นล่างสุด 7 ครั้ง > ใส่รหัส (ผิด 5 ครั้งรอ 1 นาที); **ห้ามเขียนรหัสจริงลง repo, ชุดทดสอบ, เอกสาร หรือ commit** เพราะ repo เป็นสาธารณะ ในโค้ดมีเฉพาะค่าแฮช เปลี่ยนด้วย `node tools/dev-code.js รหัสใหม่` แล้ว build ใหม่

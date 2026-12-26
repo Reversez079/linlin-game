@@ -8,7 +8,8 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
     later = (s, f) => timers.push({ s, f }),
       shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; },
     plain = s => s.replace(/\*/g, '').replace(/\|/g, ' ');
-  const targets = [], L = { targets, cp: 0, q: 0, score: Array(5).fill(null), down: 0, over: false, gems: [] };
+  const targets = [], L = { targets, cp: 0, q: 0, score: Array(5).fill(null), down: 0, over: false, gems: [] },
+    aid = makeAid({ scene, P, fx, ui, project }, TX.aidTips);
 
   // ── บันทึกเกม ──
   const read = () => { try { const s = JSON.parse(Boot.get(KEY)); return s && s.v === 1 ? s : null; } catch (e) { return null; } };
@@ -52,13 +53,14 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
       if (b.st === 'ok') { c.fillStyle = '#2fbf66'; c.beginPath(); c.arc(w - 66, h - 66, 42, 0, 7); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 12;
         c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(w - 85, h - 64); c.lineTo(w - 71, h - 48); c.lineTo(w - 46, h - 82); c.stroke(); }
       if (b.st === 'stamp') { c.save(); c.translate(w / 2, h / 2 + 34); c.rotate(-.14); c.fillStyle = '#ffffffd9'; c.strokeStyle = '#ff3b4e';
-        c.lineWidth = 12; c.beginPath(); c.roundRect(-278, -62, 556, 124, 24); c.fill(); c.stroke(); W.txt(c, TX.stamp, 0, 6, 82, '#ff3b4e'); c.restore(); } });
+        c.lineWidth = 12; c.beginPath(); c.roundRect(-278, -62, 556, 124, 24); c.fill(); c.stroke(); W.txt(c, TX.stamp, 0, 6, 82, '#ff3b4e'); c.restore(); }
+      if (b.cut) aid.cutDraw(c, w, h); });
     b.set = s => { if (b.st !== s) { b.st = s; b.m.draw(); } b.btn.set(s === 'near'); };
     targets.push(b.tg = { solo: true, r: 1.85, get x() { return g.position.x; }, get y() { return g.position.y + 1.2; }, ball: .8,
-      on: () => b.on && wave && !wave.lock && !(wave.hold > 0) && !ui.talking, hit: () => struck(b) });
+      on: () => b.on && !b.cut && wave && !wave.lock && !(wave.hold > 0) && !ui.talking, hit: () => struck(b) });
     return b; });
   const place = (b, o, x, y, part) => {
-    Object.assign(b, { why: '', bad: false, hint: false, to: undefined, fly: null, give: null }, o,
+    Object.assign(b, { why: '', bad: false, cut: false, hint: false, to: undefined, fly: null, give: null }, o,
       { on: true, st: '', pop: 0, shake: 0, gone: 0, dim: false });
     b.g.position.set(x, y, -.6); b.g.rotation.z = 0; b.g.visible = true;
     b.btn = b.btns[part]; b.btns.forEach(q => { q.g.visible = q === b.btn; q.set(false); }); b.m.draw(); };
@@ -68,7 +70,8 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
     const q = TX.asks[type][part][set], y = part ? 0 : DEEP;
     wave = { type, part, id, then, lock: true };
     shuffle([q.a, ...q.no]).forEach(([ch, by, text, why], i) => {
-      place(bubbles[i], { ch, by, text, why, bad: !why, hint: wrongN >= 3 }, xs[i] + (part ? 9 : 7), y, part); bubbles[i].to = xs[i]; });
+      place(bubbles[i], { ch, by, text, why, bad: !why, hint: wrongN >= 2 }, xs[i] + (part ? 9 : 7), y, part); bubbles[i].to = xs[i]; });
+    if (wrongN >= 3) aid.cut(bubbles.find(b => !b.bad));
     snd('page'); later(.9, () => { if (wave) Object.assign(wave, { lock: false, hold: .25 }); }); }
   let posed = -1; const pose = (type, part, n, then) => { const id = part * 3 + type; if (posed === id) return then(); posed = id; snd('page');
     ui.ask({ n: part ? `รอบ ${boss.round + 1} จาก ${ROUNDS}` : `โจทย์ข้อ ${n + 1} จาก ${SORT.length}`, text: TX.types[type].ask, how: part && TX.bossHow },
@@ -89,7 +92,7 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
   // เลือกผิด = ฟาดใบจริง
   function wrong(b) { const w = wave; w.lock = true; L.score[w.id] = 0; wrongN++;
     const heart = wrongN >= 2 && (P.arm || P.hp > 1), notes = [w.part ? XP.king : XP.spread]; if (heart) notes.push(XP.heart);
-    if (wrongN === 2) notes.push(XP.hint);
+    notes.push(...aid.notes(wrongN));
     later(.3, () => { b.set('ok'); b.shake = .5; });
     later(1,
       () => { snd('wrong');
@@ -198,7 +201,8 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
   const boss = { m: whale, phase: 'wait', round: 0, hp: 1, t: 0, st: 'idle', plan: [], shots: [], flash: 0, x: BX, y: 0, lift: 0, flood: null };
   /* wave = คลื่นน้ำไปตามพื้น, hook = เบ็ดตกในวงแดงตรงที่ยืน, geyser = น้ำพุพุ่งจากวงแดง 3 วง, flood = น้ำท่วมลาน ต้องขึ้นไปยืนบนฟอง */
   const PLAN = [['wave', 'hook', 'wave', 'hook'], ['geyser', 'wave', 'geyser'], ['flood', 'hook', 'flood']],
-    PACE = [{ warn: .8, gap: 1.1, v: 5.4 }, { warn: .75, gap: 1.2, v: 6 }, { warn: .7, gap: 1.1, v: 6.2 }], pace = () => PACE[Math.min(ROUNDS - 1, boss.round)];
+    PACE = [{ warn: .8, gap: 1.1, v: 5.4 }, { warn: .75, gap: 1.2, v: 6 }, { warn: .7, gap: 1.1, v: 6.2 }],
+      pace = () => aid.pace(PACE[Math.min(ROUNDS - 1, boss.round)]);
   const ring = (r, col = '#ff3f6a') => { const g = G(scene); tor(g, r, .07, mat(col, { glow: .6 }), 0, .05, 0, PI / 2);
     g.fillr = Clay.put(g, new T.CircleGeometry(r, 32), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: .35, depthWrite: false }), 0, .04, 0,
       -PI / 2);
@@ -210,9 +214,11 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
     hit() { fx.djump(BX - 1.8, 1.4); snd('block'); ui.toast(say.guard); } });
   const calmDown = () => { boss.shots.forEach(s => scene.remove(s.g)); boss.shots = []; Object.assign(boss, { next: null, flood: null }); sea.visible = false;
     W.raft(false); };
-  function startRound() { calmDown(); clearWave(); wrongN = 0;
-    Object.assign(boss, { phase: 'dodge', hp: 1, t: 1.2, plan: [...PLAN[boss.round]], st: 'idle' }); if (boss.round) berry.set(BX - 13 + Math.random() * 3); }
-  function angry() { Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: [...PLAN[boss.round]] }); snd('laugh'); fx.warn(BX - 4, 0); }
+  function startRound() { calmDown(); clearWave();
+    Object.assign(boss, { phase: 'dodge', hp: 1, t: 1.2, plan: aid.plan(PLAN[boss.round]), st: 'idle' });
+    if (boss.round || aid.falls > 2) berry.set(BX - 13 + Math.random() * 3); }
+  function angry() { Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: aid.plan(PLAN[boss.round]) }); snd('laugh');
+    fx.warn(BX - 4, 0); }
   function whaleHit() { boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; fx.hit(BX - 1, 1.4, 1, true); fx.slam(BX - 2.6, 0); fx.splash(BX, -1); snd('king');
     snd('thud'); }
   function nextRound() { boss.round++;
@@ -248,17 +254,20 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
     if (kind === 'wave') { const g = G(scene, AT.brim - .8, 0, 0);
       [['#2f8fe0', .75], ['#5fc0f2', .52], ['#e2f8ff', .3]].forEach(([c, r]) => tor(g, r, .1, mat(c, { glow: .3 }), 0, 0, 0, 0, 0, 0, PI));
       boss.shots.push({ kind, g, x: g.position.x, v: pace().v }); snd('wave'); }
-    if (kind === 'hook') { const x = lim(P.x), g = ring(1.25); g.position.x = x; const h = fishhook(G(g, 0, 11, 0));
-      boss.shots.push({ kind, g, h, x, t: 0 }); snd('drop'); }
+    if (kind === 'hook') { const x = lim(P.x), g = ring(1.25); g.position.x = x; const h = fishhook(G(g, 0, 11, 0)), sky = aid.sky(x, 0, 2.6);
+      boss.shots.push({ kind, g, h, x, t: 0, w: 1.05 * aid.slow(), sky, au: aid.aura(g, sky + .9, 1.05, '#9fe4ff') }); snd('drop'); }
     if (kind === 'geyser') { const a = lim(P.x), xs = [a, lim(a - 3.5), lim(a + 3.5)].filter((x, i, l) => l.findIndex(q => Math.abs(q - x) < 2) === i);
       xs.forEach(x => { const g = ring(1); g.position.x = x; const c = G(g);
         lathe(c, [[.62, 0], [.5, 1], [.55, 2.4], [.95, 3.1], [.6, 3.4], [0, 3.3]], mat('#7fd6ff', { op: .8, rough: .1 }));
       for (let i = 0; i < 6; i++) B(c, .2, '#ffffff', S(i * 2) * .7, 2.9 + i % 3 * .3, S(i) * .5); c.visible = false;
-      boss.shots.push({ kind, g, c, x, t: 0 }); });
+      // ฟองผุดในวงแดงก่อนน้ำพุ่ง
+      const bub = Array.from({ length: 7 },
+        (_, i) => B(g, .13 + i % 3 * .05, mat('#9fe0ff', { op: .85, rough: .1 }), S(i * 2.4) * .62, .1, Math.cos(i * 2.4) * .4));
+      boss.shots.push({ kind, g, c, x, bub, t: 0, w: 1.15 * aid.slow() }); });
         snd('warn'); }
     if (kind === 'flood') { boss.flood = { t: 0, first: !floods++, rise: riseOf() }; W.raft(true); RAFTX.forEach(x => fx.spawn(x, 1.6)); snd('spread'); } }
   /* น้ำท่วม: ฟองและลูกศรโผล่ก่อนน้ำ ครั้งแรกเตือน 5 วินาทีและเป็นการซ้อม (ขึ้นไม่ทัน น้ำพาขึ้นฟองให้ ไม่เสียหัวใจ) ครั้งต่อไปเตือน 3.2 วินาที */
-  let floods = 0; const RAFTX = World3.RX, RAFTY = World3.pads[World3.RAFT[0]][1], HOLD = 3.2, riseOf = () => floods > 1 ? 3.2 : 5,
+  let floods = 0; const RAFTX = World3.RX, RAFTY = World3.pads[World3.RAFT[0]][1], HOLD = 3.2, riseOf = () => floods > 1 ? 3.2 * aid.slow() : 5,
     nearRaft = () => RAFTX.reduce((a, x) => Math.abs(x - P.x) < Math.abs(a - P.x) ? x : a), onRaft = () => P.ground && World3.RAFT.includes(P.on),
     arrows = RAFTX.map(x => { const g = G(scene, x, 0, .4);
       Clay.puff(g, [[-.2, .75], [-.2, 0], [-.6, 0], [0, -.75], [.6, 0], [.2, 0], [.2, .75]], .2, .08, mat('#ff8a00', { glow: .35 }), 0, 0, 0, 0, 0, 0, false);
@@ -266,21 +275,25 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
   function bossStep(dt, t, hurt) { const b = boss, rel = P.y; b.flash = Math.max(0, b.flash - dt);
     for (let i = b.shots.length - 1; i >= 0; i--) { const s = b.shots[i]; let dead = false; s.t += dt;
       if (s.kind === 'wave') { s.x -= s.v * dt; s.g.position.x = s.x; s.g.scale.setScalar(1 + S(t * 18) * .07);
-        if (Math.abs(s.x - P.x) < .62 && rel < .75) hurt(s.x); dead = s.x < LX - 1.4; }
-      if (s.kind === 'hook') { const w = s.t - 1.05, was = w - dt; s.g.fillr.scale.setScalar(Math.max(.05, Math.min(1, s.t / 1.05)));
-        s.h.position.y = w < 0 ? 11 - Math.min(1, s.t) * 2.5 : w < .16 ? 8.5 * (1 - w / .16) : w < .6 ? 0 : (w - .6) * 16;
-        if (w > .1 && w < .5 && Math.abs(s.x - P.x) < 1.2 && rel < 1.9) hurt(s.x); if (w >= .16 && was < .16) { fx.land(s.x, 0, true); snd('thud'); }
+        if (Math.abs(s.x - P.x) < .62 && rel < .75) hurt(s.x, 'wave'); dead = s.x < LX - 1.4; }
+      if (s.kind === 'hook') { const w = s.t - s.w, was = w - dt; s.g.fillr.scale.setScalar(Math.max(.05, Math.min(1, s.t / s.w))); s.au.visible = w < 0;
+        if (w < 0) { aid.grow(s.h, s.au, s.t, 1); s.h.rotation.z = S(s.t * 7) * .16; } else { s.h.rotation.z = 0;
+          s.h.scale.setScalar(1); } // แกว่งรออยู่บนจอก่อนหย่อนลง
+        s.h.position.y = w < 0 ? s.sky : w < .16 ? s.sky * (1 - w / .16) : w < .6 ? 0 : (w - .6) * 16;
+        if (w > .1 && w < .5 && Math.abs(s.x - P.x) < 1.2 && rel < 1.9) hurt(s.x, 'hook'); if (w >= .16 && was < .16) { fx.land(s.x, 0, true); snd('thud'); }
         dead = w > 1.2; }
-      if (s.kind === 'geyser') { const w = s.t - 1.15; s.g.fillr.scale.setScalar(Math.max(.05, Math.min(1, s.t / 1.15)));
+      if (s.kind === 'geyser') { const w = s.t - s.w; s.g.fillr.scale.setScalar(Math.max(.05, Math.min(1, s.t / s.w)));
+        s.bub.forEach((q, j) => { const k = (s.t * (1.3 + j % 3 * .3) + j * .37) % 1; q.visible = w < 0; q.position.y = .1 + k * (.5 + 1.1 * Math.min(1, s.t));
+          q.scale.setScalar((.13 + j % 3 * .05) * Math.min(1, s.t * 2) * (1 - k * .4)); });
         if (w > 0 && !s.c.visible) { s.c.visible = true; snd('geyser'); fx.splash(s.x, .2); }
         if (w > 0) s.c.scale.set(1 + S(t * 30 + i) * .08, Math.max(.02, Math.min(1, w * 8) * Math.min(1, (1 - w) * 6)), 1);
-        if (w > .04 && w < .85 && Math.abs(s.x - P.x) < .95 && rel < 2.9) hurt(s.x); dead = w > 1; }
+        if (w > .04 && w < .85 && Math.abs(s.x - P.x) < .95 && rel < 2.9) hurt(s.x, 'geyser'); dead = w > 1; }
       if (dead) { scene.remove(s.g); b.shots.splice(i, 1); } }
     if (b.flood) {
       const f = b.flood, w = f.w = (f.t += dt) - f.rise,
         lv = w < 0 ? .38 * Math.max(0, f.t - .8) / (f.rise - .8) : w < .5 ? .38 + w * 1.54 : w < HOLD ? 1.15 : 1.15 - (w - HOLD) * 2.4;
       sea.visible = lv > .02; sea.scale.y = Math.max(.02, lv); sea.position.y = lv / 2 + S(t * 3) * .03;
-      if (w > .2 && w < HOLD && rel < .95 && !f.lift) { if (!f.first) hurt(P.x + P.face * .2);
+      if (w > .2 && w < HOLD && rel < .95 && !f.lift) { if (!f.first) hurt(P.x + P.face * .2, 'flood');
         else { f.lift = { t: 0, x: P.x, y: P.y, to: nearRaft() }; ui.toast(TX.flood.lift, 4.5); snd('spawn'); } }
       if (f.lift && f.lift.t < 1) { const q = f.lift, k = q.t = Math.min(1, q.t + dt / .8);
         Object.assign(P, { x: q.x + (q.to - q.x) * k, y: q.y + (RAFTY + .05 - q.y) * k + S(k * PI) * .7, vx: 0, vy: 0, jumps: 2, inv: .4, hurt: .1 }); }
@@ -293,7 +306,8 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
         if (b.plan.length) { b.next = b.plan.shift(); b.st = 'warn'; snd('warn'); b.t = pace().warn; } else { b.st = 'idle';
           if (!b.shots.length && !b.flood && !timers.length) { b.phase = 'mail'; const type = TX.bossOrder[b.round];
         pose(type, 1, 0, () => { b.st = 'attack'; later(.5, () => b.st = 'idle'); ask(type, XS, 1, SORT.length + b.round, nextRound); }); } } } }
-    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; berry.g.visible = false; pong.root.position.set(BX - 8, 0, -1.1); mom.root.visible = true;
+    if (b.phase === 'end' && (b.t -= dt) <= 0) { b.phase = 'done'; aid.win(); berry.g.visible = false; pong.root.position.set(BX - 8, 0, -1.1);
+      mom.root.visible = true;
       fx.spawn(BX - 8, 0);
       ui.talk(say.bossEnd,
         () => { L.over = true; complete(); L.erase();
@@ -335,12 +349,14 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
   L.respawn = () => { const [x, y] = World3.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = 1.5; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(Content.say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y);
     snd('spawn');
-    if (boss.phase !== 'done' && at('boss')) { calmDown(); clearWave(); timers.length = 0; wrongN = 0; berry.g.visible = false;
+    if (boss.phase !== 'done' && at('boss')) { calmDown(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back();
       Object.assign(boss, { phase: 'wait', hp: 1, st: 'idle' }); } };
   L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm(); };
   // โดนเบ็ดหรือเม่นครบ 2 ครั้ง: เบ็ดพักนานขึ้น
   L.miss = k => { if (k === 'hook' && ++slips === 2) { W.ease.hook = true; later(1.6, () => { ui.toast(say.ease, 4); snd('unlock'); }); } };
-  L.faint = () => { if (fell.cp !== L.cp) Object.assign(fell, { cp: L.cp, n: 0 }); fell.n++; L.down = 1.3; snd('faint'); ui.toast(Content.say.down, 3); };
+  L.faint = () => { if (fell.cp !== L.cp) Object.assign(fell, { cp: L.cp, n: 0 }); fell.n++;
+    if (at('boss') && !['wait', 'done'].includes(boss.phase)) aid.fall();
+    L.down = 1.3; snd('faint'); ui.toast(Content.say.down, 3); };
   const zoneNow = () => zoneAt(P.x, P.y);
   L.star = i => { Save.star(3, i); hud(); const zs = Save.zones(3), here = zs.find(z => z.z === zoneNow()), left = zs.filter(z => z.left.length);
     if (!left.length) { P.cheer = 3; fx.win(P.x, P.y); snd('fanfare'); ui.toast(say.starAll, 4);
@@ -386,10 +402,13 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
     const h = W.hooks.find(h => Math.abs(h.x - P.x) < .95 && P.y + 1.75 > h.tip + .15), u = W.urchins.find(u => Math.abs(u.x - P.x) < 1.2 && P.y + .2 < u.y);
     if (h || u) { hurt((h || u).x + (P.x === (h || u).x ? .1 : 0)); P.sv = h ? -3 : 3.4; wob = 1; L.miss('hook'); } }
 
+  L.aid = aid; L.setAid = n => { aid.falls = wrongN = n; aid.cd = 0; }; // โหมดทดสอบและชุดทดสอบ
   L.step = (dt, t, busy, hurt) => {
+    aid.step(dt, t, at('boss') && boss.phase === 'dodge');
     const q = quests[L.q]; if (!busy) for (let i = timers.length - 1; i >= 0; i--) if ((timers[i].s -= dt) <= 0) timers.splice(i, 1)[0].f();
     if (L.down > 0 && (L.down -= dt) <= 0) L.respawn();
-    if (!busy) { if (q) { if (q.tick) q.tick(); if (q.done()) complete(); } if (at('boss') || boss.phase !== 'wait') bossStep(dt, t, hurt); spreadStep(dt, t);
+    if (!busy) { if (q) { if (q.tick) q.tick(); if (q.done()) complete(); } if (at('boss') || boss.phase !== 'wait') bossStep(dt, t, aid.wrap(hurt));
+      spreadStep(dt, t);
       towerStep(dt); swimStep(hurt);
       for (const h of W.heals) if (h.visible && P.hp < 5 && Math.hypot(h.position.x - P.x, h.position.y - P.y - .8) < 1) { h.visible = false;
         fx.gem(h.position.x, h.position.y, '#ff5f7a'); ui.flyHeart(project(h.position.x, h.position.y, 0), P.hp); heal(1); snd('heal'); }
@@ -446,7 +465,7 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
     let g = null, hint = '', gx = 0; if (q) { g = GL[q.id]; gx = q.gx; hint = g && g[1];
       if (q.id === 'boss') { const ph = boss.phase; g = ph === 'dodge' ? GL.dodge : ph === 'wait' ? GL.enter : ph === 'mail' || ph === 'demo' ? [''] : null;
         if (boss.flood && ph === 'dodge') g = [''];
-        hint = ph === 'dodge' ? boss.flood ? TX.flood.hint : TX.bossTips[boss.round] :
+        hint = ph === 'dodge' ? boss.flood ? TX.flood.hint : aid.tip(boss) || TX.bossTips[boss.round] :
           ph === 'demo' ? GL.demo : ph === 'mail' && wave ? wave.rally ? wave.rally.need > 1 ? TX.rally.hint : '' : GL.mailHint : ''; }
       else if (q.id === 'sort' && spread) { g = GL.spread;
         hint = g[1]; } else if (wave) { g = [''];
@@ -465,10 +484,13 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
     const fl = boss.flood, rl = wave && wave.rally, up = fl && fl.w < .4;
     arrows.forEach((g, i) => { g.visible = !!up; g.position.y = RAFTY + 2.15 + S(t * 7) * .18; g.scale.setScalar(RAFTX[i] === nearRaft() ? 1.25 : .8); });
     L.guide = tower.demo || guide() || (up && !onRaft() ? [nearRaft() + .5, RAFTY + .8] : null);
+    { const b = wave && !wave.demo && !wave.lock && !ui.talking && wrongN >= 4 && bubbles.find(b => b.bad);
+      if (b) { L.guide = [b.g.position.x + 1.5, b.g.position.y + 2]; hint = aid.point(TX.types[wave.type].why); } }
     const asking = !!wave && !wave.demo && !wave.lock && !ui.talking, pl = tower.on && !ui.talking && tower.near;
     ui.pick(sel ? { by: quoteOf(sel).by, text: sel.text, hint: sel.hint } : pl ? { by: TW.side[pl.k], text: pl.text, hint: tower.miss >= 2 } : null);
     ui.banner(asking ?
-      { n: wave.part ? `รอบ ${boss.round + 1}/${ROUNDS}` : `ข้อ ${wave.id + 1}/${SORT.length}`, text: TX.types[wave.type].ask, low: wave.part } :
+      { n: wave.part ? `รอบ ${boss.round + 1}/${ROUNDS}` : `ข้อ ${wave.id + 1}/${SORT.length}`, text: TX.types[wave.type].ask, low: wave.part,
+        tip: wrongN >= 4 } :
       tower.on && !ui.talking && tower.f < TOP && !tower.demo ? { n: `ชั้น ${tower.f + 1}/${TOP}`, text: TW.ask, low: false } :
         rl && !ui.talking ?
           { n: `${TX.rally.n} ${Math.min(rl.need, rl.n + 1)}/${rl.need}`,
@@ -489,5 +511,5 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
   };
   L.music = () => L.over ? 'win' : at('boss') && !['wait', 'done'].includes(boss.phase) ? 'boss' : tower.on || wave && !wave.part ? 'news' : 'lake';
   Object.defineProperties(L, { wrongN: { get: () => wrongN }, spread: { get: () => spread }, wave: { get: () => wave } });
-  return Object.assign(L, { crowd, boss, bubbles, quests, fire, tower, plates, XS, LX });
+  return Object.assign(L, { crowd, boss, bubbles, quests, fire, tower, plates, XS, LX, PLAN, lane: XS });
 }
