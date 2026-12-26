@@ -417,24 +417,6 @@ const suites = {
     await q.screenshot({ path: process.env.BOOT || undefined });
     o.noScript = await q.locator('#boot').isVisible() && (await q.locator('#boot').innerText()).includes('Chrome'); await c.close(); return o;
   },
-  // ภาพปก: จอนอน/จอตั้งใช้คนละภาพ เต็มจอหรือเติมขอบ ชื่อเกมและลิ่นลิ่นไม่หลุดจอ; กดปุ่มหรือแตะแล้วหาย และสลับด่านไม่ต้องกดซ้ำ
-  async cover(p) {
-    const o = {}, up = () => p.waitForFunction("window.READY && document.getElementById('boot').className === 'go'"), boot = p.locator('#boot');
-    await p.addInitScript(() => window.COVER = 1); await p.reload(); await up();
-    for (const [w, h] of [[1920, 1080], [1366, 640], [1280, 1024], [1024, 768], [844, 390], [844, 330], [768, 1024], [390, 844], [375, 560]]) {
-      await p.setViewportSize({ width: w, height: h });
-      o[w + 'x' + h] = await p.evaluate(() => { const a = document.querySelector('#boot .art'), r = a.getBoundingClientRect(), tall = innerHeight > innerWidth,
-        [l, t, x, y] = tall ? [205, 28, 1050, 1275] : [215, 80, 1510, 820], [W, H] = tall ? [1254, 1416] : [1672, 941], q = r.width / W,
-        b = document.querySelector('#boot b').getBoundingClientRect(), ok = r.left + l * q >= 0 && r.left + x * q <= innerWidth && r.top + t * q >= 0 &&
-          r.top + y * q <= innerHeight && Math.abs(r.height - H * q) < 1 && getComputedStyle(a).backgroundImage.includes(tall ? 'tall' : 'wide') !==
-          getComputedStyle(a).backgroundImage.startsWith('url("data') && b.bottom <= innerHeight && b.width > 60;
-        if (!ok) console.error(innerWidth, innerHeight, JSON.stringify(r)); return ok; }); }
-    await p.setViewportSize({ width: 960, height: 540 }); await p.keyboard.press('Control'); o.stays = await boot.evaluate(e => e.className === 'go');
-    await p.keyboard.press('Space'); await p.waitForTimeout(500); o.key = await boot.isHidden() && await p.locator('#title').isVisible();
-    await p.reload(); await up(); await boot.click(); await p.waitForTimeout(500); o.click = await boot.isHidden() && await p.locator('#title').isVisible();
-    await Promise.all([p.waitForEvent('load'), p.evaluate(() => Boot.go('lv=2'))]); await p.waitForFunction('window.READY'); await p.waitForTimeout(500);
-    o.hop = await boot.isHidden() && await p.evaluate(() => LEVEL === 2); return o;
-  },
   // ตั้งค่าในหน้าหยุดพัก: ปุ่มบนจอและภาพ จำไว้หลังโหลดใหม่ และค่าเริ่มต้นบนคอมไม่มีปุ่ม
   async settings(p) {
     const o = {}, pad = () => p.evaluate(() => document.body.classList.contains('touch')); await load(p, { cp: 1, q: 8 }); o.autoOff = !await pad();
@@ -758,8 +740,7 @@ Object.assign(suites, require('./level2.js')({ ready, settle, endTop }), require
     p.setDefaultTimeout(15000); p.on('pageerror', e => errs.push(e.message));
     p.on('console', m => m.type() === 'error' ? errs.push(m.text()) : process.env.LOG && !/three|GL Driver/.test(m.text()) && console.log(name, m.text()));
     let r = {};
-    try { if (!/^realtime/.test(name)) await p.addInitScript(() => window.SHOT = 1); else await p.addInitScript(() => window.COVER = 0); await p.goto(url);
-      if (!/^realtime/.test(name)) await ready(p);
+    try { if (!/^realtime/.test(name)) await p.addInitScript(() => window.SHOT = 1); await p.goto(url); if (!/^realtime/.test(name)) await ready(p);
       r = await fn(p); } catch (e) { errs.push(e.message.split('\n').slice(0, 9).join(' ')); }
     if (p.expected) for (let i = errs.length; i--;) if (p.expected.test(errs[i])) errs.splice(i, 1);
     const ok = !errs.length && Object.values(r).every(Boolean); if (!ok) bad++; // ชุดที่ผ่านพิมพ์แค่ชื่อ ชุดที่ไม่ผ่านพิมพ์เฉพาะข้อที่ผิด; FULL=1 พิมพ์ทั้งหมด
