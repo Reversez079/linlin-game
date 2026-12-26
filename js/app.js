@@ -631,7 +631,7 @@
     const C6 = Content6, on = Save.stormOpen() || !!Boot.dev, b = Save.storm().best, W6 = C6.wipe,
       mm = s => `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     $('stormT').textContent = C6.name; $('stormS').textContent = on ? b ? C6.best.replace('{t}', mm(b)) : C6.first : C6.lock;
-    $('storm').classList.toggle('shut', !on);
+    $('storm').classList.toggle('shut', !on); $('stormB').toggleAttribute('hidden', !Save.storm().badge);
     $('storm').onclick = $('endStorm').onclick = toStorm;
     // ล้างข้อมูลให้นักเรียนคนใหม่: ปุ่มขึ้นเมื่อเครื่องนี้มีข้อมูลเก่า ล้างแล้วเปลี่ยนเป็นปุ่มเอากลับคืนจนกว่าจะเริ่มเล่น
     const un = Save.canUndo(); $('wipeBtn').hidden = un || !Save.used(); $('wiped').hidden = !un; $('wipeBtn').onclick = () => {

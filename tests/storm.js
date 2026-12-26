@@ -9,14 +9,17 @@ module.exports = ({ ready, url }) => {
     window.go = (n, f) => { for (let i = 0; i < n; i++) { demo.storm.tick(1 / 60, T += 1 / 60); if (f && f()) return true; } return false; };
     window.play = (sk, f, n = 40000) => { const th = Bot6.make(sk);
       for (let i = 0; i < n; i++) { if (f()) return true; th(1 / 60); demo.storm.tick(1 / 60, T += 1 / 60); } return false; };
-    window.quiet = () => { const S = demo.storm; S.start(); S.st.spawn = S.st.rush = S.st.heart = 1e9; S.st.t = 10; S.st.chief = 0; S.P.inv = 0; }; });
-  const enter = async (p, x) => { await seed(p, x); if (await p.locator('#upBtn').isVisible()) await p.click('#upBtn'); await p.click('#storm');
+    window.quiet = () => { const S = demo.storm; S.start(); S.st.spawn = S.st.rush = S.st.heart = 1e9; S.st.t = 10; S.st.chief = 0; S.P.inv = 0;
+      S.st.next = 1e9; }; });
+  const all = { v: 1, passed: [1, 2, 3, 4, 5], medal: { 1: 'gold' }, stars: {} };
+  const enter = async (p, x, prog) => { await seed(p, x, prog); if (await p.locator('#upBtn').isVisible()) await p.click('#upBtn'); await p.click('#storm');
     await tools(p); };
   // ทุกชิ้นบนจออยู่ในจอและไม่ทับกัน
   const layout = async (p, touch) => { const o = {}; await enter(p, { 'linlin-storm': JSON.stringify({ best: 200, saved: 3 }) });
     o.hud = await p.evaluate(() => { const S = demo.storm; for (const k in Content6.powers) S.give(k, 3); S.chief(0); go(2);
       document.getElementById('sSaved').textContent = 'ช่วยแล้ว 2045 ตัว';
-      const l = ['#sHp', '#sPow', '#sTime', '#sBoss', '#sSay', '#sSaved', '#sPause', '#sTip', '#sGauge', '#stick', '#pad [data-k=a]', '#pad [data-k=d]',
+      const l = ['#sHp', '#sPow', '#sTime', '#sBoss', '#sSay', '#sAsk', '#sSaved', '#sPause', '#sTip', '#sGauge', '#stick', '#pad [data-k=a]',
+        '#pad [data-k=d]',
         '#pad [data-k=j]']
         .map(s => [s, document.querySelector(s).getBoundingClientRect()]).filter(q => q[1].width), bad = [];
       l.forEach(([a, r], i) => { if (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push(a + ' ล้นจอ');
@@ -163,6 +166,72 @@ module.exports = ({ ready, url }) => {
       await p.click('#wipeBtn'); await Promise.all([p.waitForEvent('load'), hold(2300)]); await p.mouse.up(); await ready(p); await p.click('#new');
       if (await vis('#train')) await p.click('#trNo');
       o.gone = await p.evaluate(() => !Save.canUndo()); await p.evaluate(() => 1); return o; },
+    // เหตุการณ์ความรู้ 5 เรื่อง: ทำถูก ทำพลาด และไม่ทำอะไรเลย
+    async wiseEvents(p) { await enter(p, {}, all); return p.evaluate(() => { const o = {}, S = demo.storm, w = S.wise, { keys } = demo, id = f => w.its.find(f);
+      const ev = k => { quiet(); S.st.xp = -9999; w.start(k); }, put = q => { S.P.x = q.x; S.P.z = q.z; }, by = () => S.st.by.map(b => b.join('')).join();
+      const stand = (q, n = 130) => { put(q); go(n, () => S.st.total || q.gone); },
+        hit = q => { S.P.x = q.x; S.P.z = q.z + 1.7; keys.add('a'); go(150, () => S.st.total); keys.clear(); };
+      const good = q => q.good, bad = q => q.good === false, hp = () => S.P.hp === S.P.max, live = i => S.E.filter(e => e.id === i).length;
+      ev(0); go(200); o.calls = live('mushroom') > 0; w.swing(9); o.twice = S.st.total === 0; ev(0); hit(id(good));
+      o.sign = by() === '10,00,00,00,00' && S.gems.length > 3;
+      let n = S.E.length; go(100); o.stops = S.E.length <= n; ev(0); hit(id(bad)); o.signNo = by() === '01,00,00,00,00' && hp();
+      ev(1); stand(id(good)); o.lure = by() === '00,10,00,00,00' && S.P.guard === 1; S.P.inv = 0; S.hurt(S.P.x + 1, S.P.z); o.shield = hp() && !S.P.guard;
+      S.P.inv = 0;
+      S.hurt(S.P.x + 1, S.P.z); o.onlyOnce = !hp(); ev(1); stand(id(bad)); o.lureNo = by() === '00,01,00,00,00' && live('mask') >= 8;
+      ev(2); S.give('horn', 1); stand(id(good)); o.box = by() === '00,00,10,00,00' && !S.pw.horn.lock; ev(2); hit(id(bad));
+      o.boxHit = by() === '00,00,10,00,00';
+      ev(2); hit(id(good)); o.boxNo = by() === '00,00,01,00,00'; ev(2); S.give('horn', 1); stand(id(bad));
+      o.locked = S.pw.horn.lock === true && S.st.by[2][1] === 1;
+      S.P.inv = 1e9; go(230); o.fix = !!w.ev.fix; put(id(good)); go(60); put(id(q => q.look === 'lock')); go(80); o.unlock = !S.pw.horn.lock && !w.ev;
+      ev(2); S.give('horn', 1); stand(id(bad)); S.P.inv = 1e9; go(230); S.P.x += 60; go(36 * 60); o.selfUnlock = !S.pw.horn.lock && !w.ev;
+      ev(3); stand(id(good)); o.ask = by() === '00,00,00,10,00' && S.gems.length > 9; ev(3); stand(id(bad));
+      o.askNo = by() === '00,00,00,01,00' && live('mole') === 5;
+      const news = k => { do ev(4); while (w.ev.ok !== k); return id(q => q.news); }, lens = () => { for (let q; q = id(q => q.lens);) { put(q); go(12); } };
+      for (const k of [0, 1]) { let q = news(k); hit(q); o['early' + k] = !S.st.total; q = news(k); stand(q);
+        o['rash' + k] = by() === '00,00,00,00,01' && (live('cloud') > 6) === !k;
+        q = news(k); lens(); if (k) stand(q); else hit(q); o['news' + k] = by() === '00,00,00,00,10'; q = news(k); lens(); if (k) hit(q); else stand(q);
+        o['newsNo' + k] = by() === '00,00,00,00,01'; }
+      o.skip = [0, 1, 2, 3, 4].every(k => { ev(k); S.P.x += 60; S.P.inv = 1e9; go(31 * 60); return !w.ev && !w.its.length && !S.st.total && hp(); });
+      if (Object.values(o).includes(false)) console.error(by()); return o; }); },
+    // ผลต่อเนื่อง: ท่าใหญ่เต็ม เพื่อนแรงขึ้น ภูตแสงชี้ เลือกเรื่องเฉพาะด่านที่ผ่าน และกราฟฝูงต่อไปตรงกับฝูงจริง
+    async wiseFlow(p) { await enter(p); const o = await p.evaluate(() => { const o = {}, S = demo.storm, w = S.wise, seen = new Set();
+      const win = k => { w.start(k); const q = w.its.find(q => q.good); S.P.x = q.x; S.P.z = q.z; q.on(false); go(230); };
+      quiet(); S.st.xp = -9999; S.P.big = 0; win(1); const a = S.P.big < .5; win(1); win(1); o.three = a && S.P.big === 1 && S.st.right === 3;
+      o.guest = document.querySelectorAll('#sPow li.up').length === 1; S.P.inv = 1e9; go(21 * 60); o.leaves = !document.querySelector('#sPow li.up');
+      quiet(); S.st.xp = -9999; const lose = () => { w.start(1); w.its.find(q => q.good === false).on(); S.P.inv = 1e9; go(230); };
+      const tip = () => { w.start(1); w.draw(0, () => 0, () => 0); return w.its.some(q => q.tip); };
+      w.miss[1] = 0; o.noTip = !tip(); w.clear(); quiet(); S.st.xp = -9999; lose(); lose(); o.tip = tip(); w.miss.fill(0);
+      quiet(); S.st.xp = -9999; S.P.inv = 1e9; S.st.next = 0; S.st.chief = 99;
+      for (let i = 0; i < 6; i++) { go(4000, () => w.ev && !w.ev.fix); seen.add(w.ev.k); go(4000, () => !w.ev); }
+      o.onlyPassed = [...seen].sort().join() === '0,1'; quiet(); S.st.spawn = 0; S.st.xp = 99; go(40);
+      const bars = [...document.querySelectorAll('#sNext div b')].map(e => e.textContent);
+      const plan = S.st.plan.slice(), F = Content6.foes, cnt = {}; plan.forEach(i => { cnt[F[i][0]] = (cnt[F[i][0]] || 0) + 1; });
+      o.chart = bars.length > 1 && bars.every(b => { const [n, c] = b.split(' '); return cnt[n] === +c; }); S.choose(0); S.st.xp = -9999;
+      const add = [], n0 = new Set(S.E); S.P.inv = 1e9; S.st.t = 10;
+      go(1500, () => { S.E.forEach(e => { if (!n0.has(e)) { n0.add(e); add.push(e.id); } }); return add.length > 9; });
+      o.honest = add.length > 4 && add.slice(0, 5).join() === plan.slice(0, 5).join(); if (!o.honest) console.error(add.join(), '|', plan.join()); return o; });
+        return o; },
+    // โล่ของหัวหน้าฝูง: ตีไม่ค่อยเข้า เหยียบผิดโดนกระแทก เหยียบถูกโล่แตกและมึน
+    async wiseGuard(p) { await enter(p, {}, all); return p.evaluate(() => { const o = {}, S = demo.storm, w = S.wise; let e;
+      const boss = () => { quiet(); S.st.xp = -9999; S.chief(0); e = S.E[S.E.length - 1]; S.P.inv = 1e9; S.P.x = e.x + 5; S.P.z = e.z; go(10); },
+        step = f => { const q = w.its.find(f); S.P.x = q.x; S.P.z = q.z; go(60, () => q.gone || !e.guard); };
+      boss(); o.pads = !!e.guard && w.its.length === 3 && w.its.filter(q => q.good).length === 1; let h = e.hp; S.hitE(e, 10, 0, 0, true);
+      o.weak = h - e.hp < 2;
+      step(q => !q.good); o.wrong = w.its.length === 2 && S.zones.length > 0 && !!e.guard && S.st.total === 1 && !S.st.right; step(q => q.good);
+      o.broke = !e.guard && e.stun > 1 && !w.its.length && S.st.total === 1; h = e.hp; S.hitE(e, 5, 0, 0, true); o.full = h - e.hp > 4.9;
+      boss(); step(q => q.good); o.counts = S.st.right === 1; boss(); S.hitE(e, 1e6, 0, 0, true); go(5); o.dead = !w.its.length && !w.foe; return o; }); },
+    // หน้าจบรอบ: นับรู้ทัน กดรูปไปหน้าของเรื่องนั้นในสมุด และตรารู้ทันบนหน้าแรก
+    async wiseEnd(p) { const o = {}; await enter(p, {}, all);
+      await p.evaluate(() => { quiet(); const s = demo.storm.st; s.by = [[1, 0], [2, 1], [1, 0], [1, 0], [1, 0]]; s.total = 7; s.right = 6;
+        demo.storm.finish(); });
+      o.count = (await p.locator('#seWise p').innerText()).includes('6 จาก 7');
+      o.badge = await p.locator('#seWise em').isVisible() && await p.evaluate(() => Save.storm().badge);
+      o.five = await p.locator('#seWise .y').count() === 4 && await p.locator('#seWise .n').count() === 1; await p.click('#seWise button:nth-child(4)');
+      o.book = await p.evaluate(() => demo.ui.screen === 'book') && (await p.locator('#book').innerText()).includes('มาตรา 5');
+      await p.keyboard.press('Escape'); o.back = await p.locator('#send').isVisible();
+      await p.reload(); await ready(p); o.title = await p.locator('#stormB').isVisible(); await enter(p);
+      await p.evaluate(() => { quiet(); demo.storm.finish(); });
+      o.locked = await p.locator('#seWise .off').count() === 3 && !await p.locator('#seWise em').isVisible(); return o; },
     // โหมดทดสอบ: เริ่มนาทีไหนก็ได้ และให้เกมเล่นเอง
     async devStorm(p) { const o = {}; await p.evaluate(() => { Boot.dev = { box: { 'linlin-trained': '1' }, opt: {} }; });
       await Promise.all([p.waitForEvent('load'), p.evaluate(() => Boot.go('lv=1'))]); await ready(p);
@@ -173,6 +242,8 @@ module.exports = ({ ready, url }) => {
         return S.st.saved > n + 5; });
       o.oneHit = await p.evaluate(() => { Boot.dev.opt.one = Boot.dev.opt.god = 1; demo.storm.P.hp = 1; demo.tick(.3);
         return demo.storm.E.every(e => e.hp <= .1) && demo.storm.P.hp === demo.storm.P.max; });
+      await p.evaluate(() => { demo.storm.st.over = 0; demo.storm.st.chief = 99; demo.storm.E.length = 0; });
+      await p.click('[data-do="event:4"]'); o.event = await p.evaluate(() => demo.storm.wise.ev && demo.storm.wise.ev.k === 4);
       await p.click('[data-do=me]'); o.mine = await p.evaluate(() => !demo.drive && !Dev.auto);
       o.apart = await p.evaluate(() => !localStorage.getItem('linlin-storm')); return o; },
     // จอจริงทีละเฟรม: ภาพเดินเอง หยุดแล้วเวลาไม่เดิน

@@ -126,7 +126,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
   const ui = {
     got: [false, false, false], // ใบโหวตที่เก็บแล้ว ส้ม แตงโม มะม่วง
     screen: null, // ชื่อใน SCREENS; trail = ทางที่เปิดมา ใช้กับปุ่ม "กลับ"
-    keyed, medal, // ใช้ในโหมดศึกพายุดาว
+    openBook(i) { page = i; ui.open('book'); }, keyed, medal, // ใช้ในโหมดศึกพายุดาว
     get sub() { return SUB.includes(ui.screen); }, get paused() { return trail[0] === 'pause' || trail[0] === 'spause'; },
       get atTitle() { return trail[0] === 'title'; },
     tip(kind, id) { const m = seen[kind] || (seen[kind] = new Map()); if (!m.has(id)) m.set(id, m.size < 2); near = [m, id, 20]; return m.get(id); },

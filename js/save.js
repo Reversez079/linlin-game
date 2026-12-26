@@ -46,9 +46,10 @@ const Save = (() => {
     trained(on) { if (on) { Boot.set('linlin-trained', 1); return true; } const v = Boot.get('linlin-trained'), s = raw('linlin-level1');
       return !!v || progress().passed.length > 0 || !!(s && s.q > 6) || Save.busy(2) || Save.busy(3) || Save.busy(4) || Save.busy(5); },
     /* โหมดศึกพายุดาว: เวลาที่อยู่ได้นานที่สุด (วินาที) เปิดเมื่อผ่านด่านใดก็ได้ 1 ด่าน */
-    storm() { const s = raw(STORM); return { best: s && s.best > 0 ? s.best : 0, saved: s && s.saved > 0 ? s.saved : 0 }; },
-    stormEnd(sec, n) { const s = Save.storm(), rec = sec > s.best; Boot.set(STORM, JSON.stringify({ best: Math.max(sec, s.best), saved: s.saved + n }));
-      return rec; },
+    storm() { const s = raw(STORM) || {};
+      return { best: s.best > 0 ? s.best : 0, saved: s.saved > 0 ? s.saved : 0, badge: !!s.badge, seen: Array.isArray(s.seen) ? s.seen : [] }; },
+    stormPut(o) { Boot.set(STORM, JSON.stringify({ ...Save.storm(), ...o })); },
+    stormEnd(sec, n) { const s = Save.storm(), rec = sec > s.best; Save.stormPut({ best: Math.max(sec, s.best), saved: s.saved + n }); return rec; },
     stormOpen: () => progress().passed.length > 0,
     /* ล้างข้อมูลทั้งหมดให้นักเรียนคนใหม่ (ไม่แตะเสียงและการตั้งค่าภาพ); เก็บชุดเดิมไว้ให้เอากลับคืนได้จนกว่าจะเริ่มเล่นใหม่ */
     used: () => PLAY.some(k => k !== 'linlin-last' && Boot.get(k) !== null),

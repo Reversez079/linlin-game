@@ -3,7 +3,7 @@
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '6.0';
+const VERSION = '7.0'; // 7.0 = เวอร์ชันเต็ม
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
@@ -97,7 +97,7 @@ const Dev = !window.demo ? null : (() => {
           Boot.go('lv=' + LEVEL); } else { tries({ n: n + 1, t: Date.now() }); f.value = '';
           say(n + 1 >= 5 ? 'ผิดครบ 5 ครั้ง รอ 1 นาที' : `รหัสไม่ถูก ลองได้อีก ${4 - n} ครั้ง`); f.focus(); } },
         30); }; };
-  let taps = 0, tapT = 0; $('ver').textContent = 'รุ่น ' + VERSION;
+  let taps = 0, tapT = 0; $('ver').textContent = 'รุ่นเต็ม ' + VERSION;
   $('ver').onclick = () => { const t = Date.now(); taps = t - tapT < 1500 ? taps + 1 : 1; tapT = t; if (taps >= 7) { taps = 0; if (!on()) ask(); } };
 
   // ── ไปที่ช่วงไหนก็ได้: สร้างเกมที่เล่นค้างไว้ตรงนั้น แล้วโหลดหน้าใหม่แบบเดียวกับ "เล่นต่อ" ──
@@ -308,7 +308,8 @@ const Dev = !window.demo ? null : (() => {
         msg ? `<p${msg.kind ? ` class="${msg.kind}"` : ''}></p>` : '') +
       (tab === 'go' ? row('ด่าน', [...Object.keys(SPOTS).map(k => b(`ด่าน ${k}`, 'lv:' + k, +k === lv)), b('ศึกพายุดาว', 'lv:s', lv === 's')]) +
         (
-          lv === 's' ? row('เริ่มที่นาที', MIN.map(m => b(m ? `นาทีที่ ${m}` : 'ตั้งแต่ต้น', 'storm:' + m))) :
+          lv === 's' ? row('เริ่มที่นาที', MIN.map(m => b(m ? `นาทีที่ ${m}` : 'ตั้งแต่ต้น', 'storm:' + m))) +
+          (D.mode === 'storm' ? row('เรียกเหตุการณ์', [...Content6.wise.topics.map((t, i) => b(t.n, 'event:' + i)), b('หัวหน้าฝูง', 'event:5')]) : '') :
             row(o.self ? 'ให้เกมเล่นเองตั้งแต่ช่วง' : 'ไปเล่นที่ช่วง', SPOTS[lv].map((s, i) => b(s[0], `go:${lv}:${i}`)))) :
         tab === 'help' ? row('ตัวช่วย', CHEAT.map(([k, n]) => b(n, 'opt:' + k, o[k]))) +
           row('ทำเหมือนพลาดมาแล้ว (บอสและคำถาม)', [0, 1, 2, 3, 4].map(n => b(n ? n + ' ครั้ง' : 'ยังไม่พลาด', 'aid:' + n, L.aid.falls === n))) :
@@ -323,6 +324,7 @@ const Dev = !window.demo ? null : (() => {
     aid(n) { L.setAid(+n); draw(); },
     self(v) { opt().self = !!+v; opt().tab = 'go'; draw(); }, tab(k) { opt().tab = k; panel.scrollTop = 0; draw(); },
       lv(v) { opt().lv = v === 's' ? v : +v; draw(); }, storm(m) { goStorm(+m); },
+        event(i) { const S = D.storm; if (S.st.over || S.wise.busy) return; if (+i > 4) { S.chief(S.st.chief++); return; } S.wise.start(+i); },
     pause() { D.hold = paused = !paused; draw(); }, me() { stopAuto('ตาคุณเล่นแล้ว'); },
     hide() { opt().hide = true; draw(); },
     kid() { Boot.dev.box = {}; Boot.dev.opt = { hide: true }; Boot.dev.at = null; Boot.go('lv=1'); }, exit() { Boot.dev = null; Boot.go('lv=' + LEVEL); } };

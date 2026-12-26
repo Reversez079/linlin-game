@@ -75,7 +75,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
   const flatGeo = new T.PlaneGeometry(1, 1).rotateX(-PI / 2),
     shade = many(flatGeo, new T.MeshBasicMaterial({ map: Clay.shadowTex(), transparent: true, depthWrite: false }), 124, -1),
     gemM = many(new T.OctahedronGeometry(.2).scale(1, 1.35, 1), new T.MeshStandardMaterial({ roughness: .2, emissive: '#ffffff', emissiveIntensity: .18 }),
-      150),
+      170),
     shotM = many(new T.SphereGeometry(.24, 14, 10), new T.MeshLambertMaterial({ emissive: '#ff3f6a', emissiveIntensity: .55 }), 60),
     starM = many(Clay.star(new T.Group(), .42, '#ffd23f', 0, 0, 0).geometry.clone().rotateX(-PI / 2),
       new T.MeshStandardMaterial({ color: '#ffd23f', roughness: .3, emissive: '#ffb400', emissiveIntensity: .5 }), 4);
@@ -109,14 +109,16 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     dx: 0, dz: 1 };
   let E = [], gems = [], shots = [], goos = [], drops = [], pw = {}, st = null, stick = null, zone = 0, mix = 1, view = { w: 11, n: 9, s: 6, k: 1 }, cx = 0,
     cz = 0, card = [], pickT = 0, loaded = false, wantLow = 0;
+  /* ผลจากเหตุการณ์ความรู้ (wise.js): boost = พลังแรงขึ้นกี่วินาที, guest = เพื่อนที่ยังไม่มีแต่มาช่วยชั่วคราว, pw[k].lock = โดนล็อก */
+  let boost = {}, guest = {}; const strong = k => boost[k] > 0 ? 1.5 : 1;
   const lv = k => pw[k] ? pw[k].lv : 0, cap = () => wantLow ? RULE.capLow : RULE.cap, reach = () => 2.05 * (1 + lv('tail') * .22),
     dmg = () => 2 + lv('tail') * .8;
-  const fresh = () => { E = []; gems = []; shots = []; goos = []; drops = []; pw = {};
+  const fresh = () => { E = []; gems = []; shots = []; goos = []; drops = []; pw = {}; boost = {}; guest = {};
     Object.assign(P, { x: 0, z: 0, vx: 0, vz: 0, a: .4, hp: 5, max: 5, inv: 0, fade: 0, dodge: 0, dcd: 0, atk: 0, n: 0,
     next: 0, hurt: 0, big: 0, bigT: 0, dx: 0, dz: 1 }); fx.clear();
       [...zoneA, ...zoneB, ...lane, ...gooM, ...rays, ...jets, ...bolts, ...crowns, ...hearts].forEach(m => m.visible = false);
     st = { t: 0, lv: 1, xp: 0, saved: 0, spawn: .5, rush: RULE.rushEvery, chief: 0, over: 0, stop: 0, calm: 0, heart: 30, tip: 'move', moved: 0, rolled: 0,
-      won: null, best: Save.storm().best, zone: 0, hits: 0 };
+      won: null, best: Save.storm().best, zone: 0, hits: 0, plan: [] }; wise.reset(st); plan();
     card = []; cx = cz = 0; paintZone(0, true); };
 
   // ── ฉากเปลี่ยนทุก 1 นาที: พื้นใหม่ค่อย ๆ ทับพื้นเดิม ของตกแต่งเดิมหดลงแล้วของใหม่ผุดขึ้น ──
@@ -138,20 +140,26 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
   function add(id, x, z, o = {}) { const k = KIND[id] || KIND.mushroom, m = st.t / 60, hp = (o.hp || k.hp * RULE.hp(m));
     const e = { id, k, x, z, vx: 0, vz: 0, kx: 0, kz: 0, hp, max: hp, sp: k.sp * rnd(.88, 1.12) * RULE.speed(m), s: .92, r: .5, a: 0,
     t: rnd(0, 6), cd: rnd(1.4, 3), st: '', lit: 0, pure: 0, slow: 0, xp: k.xp, fly: k.fly || 0, way: k.way || 'walk', ...o }; E.push(e); return e; }
+  // แผนฝูงต่อไป: ศัตรูจะออกมาตามนี้จริง กราฟในหน้าเลือกพลังจึงเชื่อได้; ตัวแรกในแผนคือชนิดที่มากที่สุด
+  const pack = () => { const m = st.t / 60; return WAVES[m < 5 ? m | 0 : (st.wave || 0)]; };
+  function plan() { if (st.t >= 300) st.wave = Math.random() * 5 | 0;
+    const l = [...new Set(pack())].filter(i => i !== 'candy').sort(() => Math.random() - .5), n = [11 + (Math.random() * 3 | 0), 5, 3], out = [];
+    l.slice(0, 3).forEach((id, i) => { for (let j = 0; j < n[i]; j++) out.push(id); }); st.most = l[0]; st.plan = out.sort(() => Math.random() - .5); }
   const live = () => E.reduce((n, e) => n + (e.pure ? 0 : 1), 0);
-  function spawn(dt) { const m = st.t / 60, list = WAVES[m < 5 ? m | 0 : (st.wave || 0)]; st.spawn -= dt; if (st.calm > 0) return;
-    if (st.spawn <= 0) { st.spawn = RULE.every(m); if (m >= 5 && Math.random() < .12) st.wave = Math.random() * 5 | 0;
-      if (live() < Math.min(cap(), RULE.alive(m))) { const id = pickOne(list), [x, z] = rim();
+  function spawn(dt) { const m = st.t / 60, list = pack(); st.spawn -= dt; if (st.calm > 0) return;
+    if (st.spawn <= 0) { st.spawn = RULE.every(m); 
+      if (live() < Math.min(cap(), RULE.alive(m))) { if (!st.plan.length) plan();
+        const [x, z] = rim(), id = list.includes('candy') && !wise.busy && Math.random() < .2 ? 'candy' : st.plan.shift();
         if (id === 'candy') candies(Math.min(5, 2 + (m | 0))); else add(id, P.x + x, P.z + z); } }
     // ฝูงล้อมเป็นวง เว้นช่องให้หนีหรือกลิ้งฝ่าออกไปได้
-    if ((st.rush -= dt) <= 0) { st.rush = Math.max(24, RULE.rushEvery - m * 3);
-      const n = Math.min(cap() + 6 - live(), 10 + (m * 2 | 0)), id = pickOne(list.filter(i => i !== 'candy')), a0 = rnd(0, 6.3),
+    if ((st.rush -= dt) <= 0 && wise.busy) st.rush = 6; else if (st.rush <= 0) { st.rush = Math.max(24, RULE.rushEvery - m * 3);
+      const n = Math.min(cap() + 6 - live(), 10 + (m * 2 | 0)), id = st.most, a0 = rnd(0, 6.3),
         r = Math.min(9.5, view.w * 1.1 + 1.5);
       if (n > 5) { say(C6.rush, 'bad'); snd('horn');
         for (let i = 0; i < n; i++) { const a = a0 + i / n * PI * 1.65;
           add(id, P.x + C(a) * r * 1.1, P.z + S(a) * r, { sp: KIND[id].sp * .8, way: 'walk', pop: 0 }); } } }
     const due = st.chief < RULE.chiefs.length ? RULE.chiefs[st.chief] : 330 + (st.chief - RULE.chiefs.length) * RULE.chiefEvery;
-    if (st.t >= due) { chief(st.chief++); } }
+    if (st.t >= due && !wise.busy && !bossE()) { chief(st.chief++); } }
   // ลูกอมกลิ้งเรียงแถวผ่านตัวเรา มีแถบแดงบอกแนวก่อน 1 วินาที
   function candies(n) { const a = rnd(0, 6.3), dx = C(a), dz = S(a), far = Math.max(view.w, view.n) + 3;
     if (lane.some(l => l.t > 0) || bossE() && st.t < 300) return; say(C6.roll, 'bad'); snd('warn');
@@ -160,10 +168,12 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       l.position.z = P.z + dx * o; l.rotation.y = Math.atan2(dx, dz); l.scale.set(.9, 1, far * 2); } }
   function chief(n) { const id = CHIEF[n % CHIEF.length], m = st.t / 60, hp = [46, 110][n] || 170 * Math.pow(1.45, n - 2); say(C6.chief, 'bad'); snd('curse');
     const [x, z] = rim();
-    add(id, P.x + x, P.z + z, { boss: 1, hp, sp: 1.7 + m * .06, s: id === 'chief' ? 1.55 : 2.1, r: 1.25, xp: 0, way: 'chief', cd: 2.4, n, fly: 0 }); }
+    add(id, P.x + x, P.z + z, { boss: 1, hp, sp: 1.7 + m * .06, s: id === 'chief' ? 1.55 : 2.1, r: 1.25, xp: 0, way: 'chief', cd: 2.4, n, fly: 0 });
+    wise.guard(E[E.length - 1]); }
   const bossE = () => E.find(e => e.boss && !e.pure);
   /* ศัตรูโดนตี: n = แรง, (kx, kz) = ทิศที่กระเด็น */
-  function hitE(e, n, kx = 0, kz = 0, soft) { if (e.pure) return; e.hp -= n; e.lit = 1; const w = e.boss ? .14 : 1; e.kx += kx * w; e.kz += kz * w;
+  function hitE(e, n, kx = 0, kz = 0, soft) { if (e.pure) return; if (e.guard) n *= .15; e.hp -= n; e.lit = 1; const w = e.boss ? .14 : 1; e.kx += kx * w;
+    e.kz += kz * w;
     if (e.st === 'warn' && !e.boss) { e.st = ''; e.cd = 1.6; }
     if (!soft && fxn < 6) { fxn++; fx.at(e.z).hit(e.x, .8 + e.fly, kx < 0 ? -1 : 1, !!e.boss); } if (e.hp <= 0) cure(e); }
   let fxn = 0, sing = 0;
@@ -176,7 +186,9 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
   const gem = (x, z, v) => { if (gems.length > 140) { gems[gems.length - 1].v += v; return; } gems.push({ x, z, v, t: rnd(0, 6), y: .9, go: 0 }); },
     drop = (x, z) => { if (drops.length < hearts.length) drops.push({ x, z, t: 0 }); };
   function shoot(e, a, sp = 4.2) { if (shots.length < 60) shots.push({ x: e.x, z: e.z, vx: S(a) * sp, vz: C(a) * sp, life: 4 }); }
-  function hurt(x, z) { if (P.inv > 0 || P.dodge > 0 || P.bigT > 0 || st.over) return; P.hp--; st.hits++; P.inv = P.fade = RULE.inv(st.t / 60); P.hurt = .3;
+  function hurt(x, z) { if (P.inv > 0 || P.dodge > 0 || P.bigT > 0 || st.over) return;
+    if (P.guard) { P.guard = 0; P.inv = 1.2; snd('shatter'); fx.at(P.z).ring(P.x, .2, 2, '#7fe3ff', .4); say(C6.wise.block, 'good'); return; } P.hp--;
+    st.hits++; P.inv = P.fade = RULE.inv(st.t / 60); P.hurt = .3;
     const d = Math.hypot(P.x - x, P.z - z) || 1;
     P.vx = (P.x - x) / d * 9; P.vz = (P.z - z) / d * 9; fx.at(P.z).hurt(P.x, 0); snd('hurt'); hud.hp();
     E.forEach(e => { const q = Math.hypot(e.x - P.x, e.z - P.z);
@@ -191,7 +203,8 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       if (e.pure) { e.pure -= dt; e.x += e.dx * dt * 5; e.z += e.dz * dt * 5; e.a = Math.atan2(e.dx, e.dz); continue; }
       const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || .01; e.x += e.kx * dt; e.z += e.kz * dt; const f = Math.exp(-7 * dt); e.kx *= f;
       e.kz *= f; e.slow = Math.max(0, e.slow - dt);
-      if (st.calm > 0 || st.over) continue; const sp = e.sp * (e.slow > 0 ? .42 : 1); let ux = dx / d, uz = dz / d, go = sp; e.cd -= dt;
+      if (st.calm > 0 || st.over) continue; const sp = e.sp * (e.slow > 0 ? .42 : 1) * (st.ease > 0 ? .4 : 1); let ux = dx / d, uz = dz / d, go = sp;
+      e.cd -= dt;
       if (e.way === 'roll') { if (e.wait > 0) { e.wait -= dt; e.a = Math.atan2(e.dx, e.dz); continue; } ux = e.dx; uz = e.dz;
         if ((e.gone += dt) > 6) { e.dead = true; continue; } }
       if (e.way === 'weave') { const w = S(e.t * 3) * .9; [ux, uz] = [ux * C(w) - uz * S(w), ux * S(w) + uz * C(w)]; }
@@ -206,6 +219,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
         if (e.st === 'warn') { go = 0;
           if ((e.tm -= dt) <= 0) { e.st = ''; e.cd = rnd(2.4, 3.8); shoot(e, Math.atan2(dx, dz)); snd('swing'); } } else if (e.cd <= 0 && d < 7.5) {
             e.st = 'warn'; e.tm = .7; } }
+      if (e.stun > 0) { e.stun -= dt; e.a += dt * 5; continue; }
       if (e.way === 'chief') {
         if (e.st === 'slam') go = 0; else if (e.st === 'dash') { ux = e.dx; uz = e.dz; go = 9.5;
           if ((e.tm -= dt) <= 0) e.st = ''; } else if (e.cd <= 0 && d < 8) {
@@ -262,7 +276,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       if (!e.pure && d < r + e.r * .8) { hitE(e, n, dx / d * (slam ? 11 : 6.5), dz / d * (slam ? 11 : 6.5)); c++; } }
     // ฟาดลูกพลังของศัตรูให้แตกได้
     for (const q of shots) if (Math.hypot(q.x - P.x, q.z - P.z) < r + .3) { q.life = 0; fx.at(q.z).pop(q.x, .6, 4); }
-    if (c) { snd('hit'); st.stop = slam ? .06 : .03; } }
+    wise.swing(r); if (c) { snd('hit'); st.stop = slam ? .06 : .03; } }
   // ท่าใหญ่: คลื่นดาวกวาดทั้งจอ
   function burst() { P.big = 0; P.bigT = .9; snd('perfect'); snd('slam');
     for (let i = 0; i < 3; i++) { const c = ['#ffb400', '#ff5fa0', '#2fa8f0'][i]; fx.at(P.z).ring(P.x, .06 + i * .02, 5 + i * 3.2, c, .45 + i * .14, c); }
@@ -278,40 +292,45 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
   const line = (x, z, a, len, w, f) => { const ux = S(a), uz = C(a);
     for (const e of E) { if (e.pure) continue; const dx = e.x - x, dz = e.z - z, u = dx * ux + dz * uz;
       if (u > -.4 && u < len && Math.abs(dx * uz - dz * ux) < w + e.r) f(e, ux, uz); } };
-  function powers(dt, t) { const tick = (k, s) => { const p = pw[k]; if (!p || (p.t -= dt) > 0) return 0; p.t = s; return p.lv; }; let n;
+  function powers(dt, t) {
+    const tick = (k, s) => { const p = pw[k] || guest[k]; if (!p || p.lock || (p.t -= dt * (boost[k] > 0 ? 1.4 : 1)) > 0) return 0; p.t = s; return p.lv; };
+    let n;
     const any = E.some(e => !e.pure && Math.hypot(e.x - P.x, e.z - P.z) < view.w * 1.1);
     if (!any) { for (const k in pw) if (pw[k].t !== undefined) pw[k].t = Math.max(pw[k].t, .15); }
     if (n = tick('horn', lv('horn') > 2 ? 2.1 : 3.1)) { const r = [0, 3.2, 4.1, 4.5][n]; snd('horn'); friend('horn');
       fx.at(P.z).ring(P.x, .08, r, '#ff7fd0', .5); later(.12, () => fx.at(P.z).ring(P.x, .1, r * .75, '#ffd23f', .45));
       for (const e of E) { const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz) || .01;
-        if (!e.pure && d < r + e.r) hitE(e, [0, 1.6, 3, 3.6][n] * pace(), dx / d * 13, dz / d * 13, true); } }
+        if (!e.pure && d < r + e.r) hitE(e, [0, 1.6, 3, 3.6][n] * pace() * strong('horn'), dx / d * 13, dz / d * 13, true); } }
     if (n = tick('goo', 5)) { friend('goo'); snd('splash');
       for (let i = 0; i < (n > 2 ? 2 : 1); i++) { const e = pickOne(E.filter(q => !q.pure && Math.hypot(q.x - P.x, q.z - P.z) < 6)) || P;
         goos.push({ x: e.x, z: e.z, r: n > 1 ? 2.5 : 1.9, t: 4.6 }); } }
     if (n = tick('jet', 2.9)) { friend('jet'); snd('geyser'); const e = near(E); const a = e ? Math.atan2(e.x - P.x, e.z - P.z) : P.a;
       for (let i = 0; i < (n > 2 ? 2 : 1); i++) { const w = a + i * PI, len = n > 1 ? 9 : 6.8, j = jets[i];
-        Object.assign(j, { t: .55, visible: true, len, n: 2.6 * n }); j.position.set(P.x, .55, P.z); j.rotation.y = w; j.hit = new Set(); j.a = w; } }
+        Object.assign(j, { t: .55, visible: true, len, n: 2.6 * n * strong('jet') }); j.position.set(P.x, .55, P.z); j.rotation.y = w; j.hit = new Set();
+        j.a = w; } }
     if (n = tick('ray', 2)) { friend('ray'); snd('zap'); let e = near(E, true);
       for (let i = 0; i < (n > 2 ? 2 : 1); i++) { const w = i ? near(E) : e; if (!w) break;
         const a = Math.atan2(w.x - P.x, w.z - P.z), g = rays[i], len = view.w * 1.5; Object.assign(g, { t: .3, visible: true, len });
         g.position.set(P.x, .7, P.z); g.rotation.y = a;
       line(P.x, P.z, a, len, .3,
-        (q, ux, uz) => { hitE(q, (n > 1 ? 6.5 : 4) * pace(), ux * 4, uz * 4, true); fx.at(q.z).pop(q.x, .8, 2, ['#ffffff', '#ff7ad0']); }); } }
+        (q, ux, uz) => { hitE(q, (n > 1 ? 6.5 : 4) * pace() * strong('ray'), ux * 4, uz * 4, true); fx.at(q.z).pop(q.x, .8, 2, ['#ffffff', '#ff7ad0']); }); } }
     if (n = tick('bolt', 2.5)) { friend('bolt'); snd('zap'); const l = E.filter(e => !e.pure && Math.hypot(e.x - P.x, e.z - P.z) < view.w * 1.1);
       for (let i = 0; i < n && l.length; i++) { const e = l.splice(Math.random() * l.length | 0, 1)[0], b = bolts[i]; b.t = .3; b.visible = true;
         b.position.set(e.x, 0, e.z); b.scale.x = Math.random() < .5 ? 1 : -1;
       fx.at(e.z).ring(e.x, .06, 1.6, '#fff3a0', .4);
-      for (const q of E) { const d = Math.hypot(q.x - e.x, q.z - e.z); if (!q.pure && d < 1.4 + q.r) hitE(q, 5 * pace(), 0, 0, true); } } }
+      for (const q of E) { const d = Math.hypot(q.x - e.x, q.z - e.z); if (!q.pure && d < 1.4 + q.r) hitE(q, 5 * pace() * strong('bolt'), 0, 0, true); } } }
     // ดาวหมุน
-    n = lv('orbit');
+    n = pw.orbit && pw.orbit.lock ? 0 : lv('orbit');
     for (let i = 0; i < n + 1 && n; i++) { const a = t * 2.7 + i / (n + 1) * PI * 2, x = P.x + C(a) * 2.35, z = P.z + S(a) * 2.35;
       lay(starM, i, x, .65, z, 1, -a * 2);
       for (const e of E) if (!e.pure && (e.star || 0) < st.t && Math.hypot(e.x - x, e.z - z) < e.r + .45) { e.star = st.t + .5;
         hitE(e, (1.3 + n * .5) * pace(), (e.x - P.x) * 2, (e.z - P.z) * 2, true); fx.at(z).pop(x, .7, 2, ['#ffd23f', '#ffffff']); } }
         done(starM, n ? n + 1 : 0);
+    for (const k in boost) if ((boost[k] -= dt) <= 0) { delete boost[k];
+      if (guest[k]) { delete guest[k]; if (!pw[k]) { if (pals[k]) fx.at(pals[k].z).pop(pals[k].x, .6, 6); delete pals[k]; } } hud.powers(); }
     goos = goos.filter(g => { g.t -= dt;
       for (const e of E) if (!e.pure && Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * .5) { e.slow = .3;
-        if ((e.goo || 0) < st.t) { e.goo = st.t + .8; hitE(e, 1.1 * pace(), 0, 0, true); } }
+        if ((e.goo || 0) < st.t) { e.goo = st.t + .8; hitE(e, 1.1 * pace() * strong('goo'), 0, 0, true); } }
       return g.t > 0; });
     jets.forEach(j => { if (!(j.t > 0)) return; j.t -= dt; j.position.set(P.x, .55, P.z); const k = 1 - j.t / .55, len = j.len * Math.min(1, k * 2.4);
       line(P.x, P.z, j.a, len, .65,
@@ -345,7 +364,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     if (st.lv < 4 && !out.some(k => C6.powers[k] && C6.powers[k].pal)) { const p = all.filter(k => C6.powers[k].pal && !lv(k));
       if (p.length) out[0] = pickOne(p); }
     const ex = Object.keys(C6.extras); while (out.length < 3) { const k = ex.splice(Math.random() * ex.length | 0, 1)[0]; out.push('+' + k); }
-    card = out; pickT = .45; snd('right'); keys.clear(); hud.cards(); ui.open('spick'); if (document.activeElement) document.activeElement.blur(); }
+    card = out; pickT = .45; plan(); snd('right'); keys.clear(); hud.cards(); ui.open('spick'); if (document.activeElement) document.activeElement.blur(); }
   function choose(i) { if (ui.screen !== 'spick' || pickT > 0 || !card[i]) return; const k = card[i]; card = []; snd('unlock');
     if (k === '+heal') P.hp = Math.min(P.max, P.hp + 2); else if (k === '+full') P.big = 1; else if (k === '+calm') st.calm = 4; else {
       const p = pw[k] || (pw[k] = { lv: 0, t: .4 }); p.lv++; if (k === 'life') { P.max++; P.hp = Math.min(P.max, P.hp + 1); } const f = C6.powers[k].pal;
@@ -372,10 +391,11 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       if (d > .25) f.a = Math.atan2(dx, dz); else f.a = P.a;
       f.hop = Math.max(0, f.hop - dt * 2); herd.put(f.id, true, f.x, S(f.hop * PI) * 1.1 + Math.abs(S(t * 7 + i)) * .08, f.z, f.a, .27 + f.hop * .08);
       sh(f.x, f.z, .85); }
-    herd.end(); sh(P.x, P.z, 1.35); done(shade, n);
+    wise.draw(t, (id, pure, x, y, z, a, s) => herd.put(id, pure, x, y, z, a, s), sh); herd.end(); sh(P.x, P.z, 1.35); done(shade, n);
     gems.forEach((g, j) => lay(gemM, j, g.x, g.y + S(g.t * 3) * .05, g.z, g.v > 6 ? 1.6 : g.v > 1 ? 1.2 : 1, g.t * 2,
       g.v > 6 ? '#ffd23f' : g.v > 1 ? '#ff7fc8' : '#35c8ff'));
-    done(gemM, gems.length);
+    wise.bait.forEach((g, j) => lay(gemM, gems.length + j, g.x, .45 + S(t * 3 + j) * .06, g.z, 1.5, t * 2 + j, '#ffd23f'));
+    done(gemM, gems.length + wise.bait.length);
     shots.forEach((q, j) => lay(shotM, j, q.x, .6, q.z, 1 + S(t * 20 + j) * .12, 0, '#ff5f8a')); done(shotM, shots.length);
     hearts.forEach((h, j) => { const d = drops[j]; h.visible = !!d && (d.t < 34 || S(d.t * 12) > 0);
       if (d) { h.position.set(d.x, .75 + S(t * 3) * .1, d.z); h.rotation.set(-.6, S(t * 2) * .5, 0); } });
@@ -414,12 +434,20 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     full: '<path d="M22 2L7 23h10l-3 15 17-22H20z" fill="#ffc21c" stroke="#c98a00" stroke-width="1.500"/>',
       calm: '<path d="M4 14h20a5 5 0 1 0-5-5M4 22h28a5 5 0 1 1-5 5M4 30h13" stroke="#1fa2e8" stroke-width="4" fill="none" stroke-linecap="round"/>' },
     pic = k => art[k] ? `<img src="${art[k]}" alt="">` : `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[k]}</svg>`;
+  // หน้าเลือกพลัง: กราฟแท่งบอกฝูงต่อไป (นับจากแผนจริง)
+  const chart = () => { const n = {}; st.plan.forEach(i => { n[i] = (n[i] || 0) + 1; }); const l = Object.entries(n).sort((a, b) => b[1] - a[1]);
+    return `<h4>${C6.next1}<small>${C6.nextHow}</small></h4>` +
+      l.map(([id, c]) => `<div><img src="${art[id]}" alt=""><span><b>${C6.foes[id][0]} ${c}</b><small>${C6.foes[id][1]}</small><i style="width:${c / l[0][1] * 100}%"></i></span></div>`).join(''); };
   const hud = {
     hp() { put('sHp', Array.from({ length: P.max }, (_, i) => i < P.hp ? heart : heart.replace('<svg', '<svg class="off"')).join(''));
       $('sHp').classList.toggle('low', P.hp === 1); $('sHp').classList.toggle('many', P.max > 6);
       $('sHp').setAttribute('aria-label', `หัวใจ ${P.hp} จาก ${P.max} ดวง`); },
-    powers() { put('sPow', Object.keys(pw).map(k => `<li style="--c:${C6.powers[k].c}">${pic(k)}<i>${'<b></b>'.repeat(pw[k].lv)}</i></li>`).join('')); },
-    cards() { put('sCards', card.map((k, i) => { const x = k[0] === '+', id = x ? k.slice(1) : k, d = x ? C6.extras[id] : C6.powers[id], n = x ? 0 : lv(id);
+    powers() {
+      put('sPow',
+        [...Object.keys(pw),
+          ...Object.keys(guest).filter(k => !pw[k])].map(k => `<li class="${pw[k] && pw[k].lock ? 'lock' : boost[k] > 0 ? 'up' : ''}" style="--c:${C6.powers[k].c}">${pic(k)}<i>${'<b></b>'.repeat(lv(k))}</i></li>`).join('')); },
+    cards() { put('sNext', chart());
+      put('sCards', card.map((k, i) => { const x = k[0] === '+', id = x ? k.slice(1) : k, d = x ? C6.extras[id] : C6.powers[id], n = x ? 0 : lv(id);
       return `<button data-i="${i}" style="--c:${d.c}"><em>${x ? C6.more : n ? C6.up.replace('{a}', n).replace('{b}', n + 1) : C6.isNew}</em>${pic(id)}<h3>${d.n}</h3><p>${x ? d.t : d.t[n]}</p>${!x && d.q && !n ? `<q>${d.q}</q>` : ''}<kbd class="kb">${i + 1}</kbd></button>`; }).join('')); },
     tick(dt) { put('sTime', mmss(st.t)); put('sBest', st.best ? C6.bestNow.replace('{t}', mmss(st.best)) : '');
       put('sSaved', C6.saved.replace('{n}', st.saved)); $('sXp').style.width = Math.min(100, st.xp / RULE.xp(st.lv) * 100) + '%';
@@ -434,19 +462,27 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       $('sTip').hidden = !tip; if (tip) put('sTip', ui.keyed(tip)); } };
   const MEDN = { gold: 'ทอง', silver: 'เงิน', bronze: 'ทองแดง' };
   function finish() {
-    const sec = Math.floor(st.t), old = Save.storm().best, rec = Save.stormEnd(sec, st.saved), m = medalOf(sec), best = Save.storm().best,
+    const sec = Math.floor(st.t), old = Save.storm().best, rec = Save.stormEnd(sec, st.saved), all5 = st.by.every(b => b[0] > 0),
+      badge = all5 && !Save.storm().badge, m = medalOf(sec), best = Save.storm().best,
       up = MED.slice().reverse().find(q => q[1] > best);
     st.done = true; st.best = best; put('seH', C6.over);
     put('seSum',
       `${m ? ui.medal(m) + `<h3>เหรียญ${MEDN[m]}</h3>` : ''}<p>${C6.time}</p><strong>${mmss(sec)}</strong>${rec && old ? `<b class="rec">${C6.record}</b>` : best > sec ? `<p>${C6.bestNow.replace('{t}', mmss(best))}</p>` : ''}<p>${C6.saved.replace('{n}', st.saved)}</p>`);
-    put('seNext', up ? C6.next.replace('{t}', mmss(up[1] - best)).replace('{m}', MEDN[up[0]]) : C6.top); if (rec) snd('fanfare'); keys.clear();
+    put('seNext', up ? C6.next.replace('{t}', mmss(up[1] - best)).replace('{m}', MEDN[up[0]]) : C6.top); if (badge) Save.stormPut({ badge: true });
+    // รู้ทันกี่ครั้ง และ 5 เรื่อง: กดรูปไปอ่านเรื่องนั้นในสมุดความรู้
+    { const W = C6.wise, open = wise.open();
+      put('seWise',
+        `<p>${st.total ? W.end.replace('{a}', `<b>${st.right}</b>`).replace('{b}', st.total) : W.none}</p>${badge ? `<em>${W.badge}</em>` : ''}<div>${W.topics.map((q, i) => { const [y, n] = st.by[i], on = open.includes(i);
+      return `<button data-i="${i}" class="${!on ? 'off' : n ? 'n' : y ? 'y' : ''}"${on ? '' : ' disabled'}><img src="${art[q.pal]}" alt=""><i>${!on ? '' : n ? '✗' : y ? '✓' : ''}</i><small>${on ? q.n.replace('เหมาะสม', 'เหมาะ\u2060สม') : W.need.replace('{n}', i + 1)}</small></button>`; }).join('')}</div>`); }
+    if (rec || badge) snd('fanfare'); keys.clear();
     ui.open('send'); }
 
   // ── ทีละเฟรม ──
   function step(dt, t) { if (st.done) return; fxn = 0; sing -= dt; if (st.stop > 0) { st.stop -= dt; draw(dt * .15, t); press.clear(); return; }
     if (st.over) { st.over += dt; dt *= .4; if (st.over > 1.5) { finish(); return; } } else { st.t += dt; st.calm = Math.max(0, st.calm - dt); spawn(dt); }
     for (const j of jobs.slice()) if ((j.s -= dt) <= 0) { jobs.splice(jobs.indexOf(j), 1); j.f(); }
-    move(dt); foes(dt, t); for (const z of zones.slice()) if ((z.t += dt) >= z.d) { zones.splice(zones.indexOf(z), 1); z.fn(z); } if (!st.over) powers(dt, t);
+    move(dt); foes(dt, t); for (const z of zones.slice()) if ((z.t += dt) >= z.d) { zones.splice(zones.indexOf(z), 1); z.fn(z); }
+    if (!st.over) { powers(dt, t); wise.tick(dt); }
     loot(dt);
     const z = Math.floor(st.t / 60); if (z !== st.zone) { st.zone = z; paintZone(z % 5); say(z < 5 ? C6.zones[z] : C6.storm); snd('checkpoint'); }
     const m = medalOf(st.t); if (m && m !== st.won) { st.won = m; say(C6.medal[m], 'good'); snd('fanfare'); }
@@ -457,8 +493,11 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     const s = new T.Scene(), c = new T.PerspectiveCamera(26, 1, .1, 40), h = Herd.make(s, 1); s.add(new T.HemisphereLight('#ffffff', '#f0c8e6', 2.2));
     const d = new T.DirectionalLight('#fff1d6', 2.2); d.position.set(-3, 5, 6); s.add(d);
     const old = R.getClearColor(new T.Color()), al = R.getClearAlpha(), sh = R.shadowMap.enabled; R.setPixelRatio(1); R.setSize(180, 180, false);
-    for (const [k, p] of Object.entries(C6.powers)) if (p.pal) { herd.load(p.pal, true); h.begin(); h.put(p.pal, true, 0, 0, 0, .25, 1); h.end();
-      const b = new T.Box3(); h.pool[p.pal + '+'].list.forEach(m => { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); });
+    for (const [k, id, pure] of [...Object.entries(C6.powers).filter(q => q[1].pal).map(([k, p]) => [k, p.pal, true]),
+      ...Object.keys(C6.foes).map(k => [k, k, false])]) { herd.load(id, pure);
+      h.begin(); h.put(id, pure, 0, 0, 0, .25, 1); h.end(); const b = new T.Box3();
+      h.pool[id + (pure ? '+' : '')].list.forEach(m => { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); });
+      b.max.y = Math.min(b.max.y, pure ? 9 : 2.1); b.max.x = Math.min(b.max.x, 1.1); b.min.x = Math.max(b.min.x, -1.1);
       const y = (b.min.y + b.max.y) / 2, r = Math.max(b.max.y - b.min.y, (b.max.x - b.min.x) * .86) / 2; s.background = new T.Color('#eef4ff');
       c.position.set(0, y + r * .5, r / Math.tan(13 * PI / 180) * 1.12 + 1); c.lookAt(0, y, 0); R.render(s, c);
       const v = document.createElement('canvas'); v.width = v.height = 180; v.getContext('2d').drawImage(R.domElement, 0, 0, 180, 180);
@@ -466,20 +505,31 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     R.setClearColor(old, al); R.shadowMap.enabled = sh; resize();
     fade(.9); R.compile(scene, cam); fade(1); // เตรียมวัสดุแบบจางไว้ก่อน ไม่ให้กระตุกตอนโดนครั้งแรก
   }
-  const api = { RULE, KIND, scene, load, fit, camera, step, choose, finish, medalOf, art,
+  const wise = makeWise({ scene, P, fx, snd, ui, cam, view, rnd, pickOne, add, gem, live, cap, mark, hurt, say, later: (s, f) => later(s, f),
+    boss: () => bossE(), card: () => card.length, palName: k => C6.powers[k].n,
+    boost(k, s) { boost[k] = s; if (!pw[k]) guest[k] = guest[k] || { lv: 1, t: .4 };
+      if (!pals[k]) pals[k] = { id: C6.powers[k].pal, x: P.x, z: P.z, hop: 1, a: 0 }; pals[k].hop = 1; hud.powers(); },
+    // กล่องหลอกล็อกพลังเพื่อนก่อน ถ้ายังไม่มีเพื่อนจึงล็อกดาวหมุน
+    lockPal() { const l = Object.keys(pw).filter(k => C6.powers[k].pal), k = l.length ? pickOne(l) : pw.orbit ? 'orbit' : null;
+      if (k) { pw[k].lock = true; hud.powers(); } return k; },
+      unlock(k) { if (pw[k]) pw[k].lock = false; hud.powers(); },
+    cheer() { for (const k in pals) pals[k].hop = 1; snd('fanfare'); fx.at(P.z).ring(P.x, .1, 11, '#ffd23f', .7, '#ffd23f');
+      E.forEach(e => { if (Math.hypot(e.x - P.x, e.z - P.z) < view.w * 1.3 + 2) hitE(e, e.boss ? 20 : 9 * RULE.hp(st.t / 60), 0, 0, true); }); } });
+  const api = { RULE, wise, plan, KIND, scene, load, fit, camera, step, choose, finish, medalOf, art,
     start() { load(); jobs = []; zones.length = 0; for (const k in pals) delete pals[k]; fresh(); fit(); hud.hp(); hud.powers(); $('sSay').hidden = true;
       keys.clear(); press.clear(); stick = null; ui.open(null); camera(1); draw(.016, 0); ground(.016); hud.tick(0); },
     tick(dt, t, hold) { if (ui.screen === 'spick') pickT -= dt; if (!ui.screen && !hold) step(dt, t); },
-    show(dt) { camera(dt); R.render(scene, cam); },
+    show(dt) { camera(dt); wise.labels(dt); R.render(scene, cam); },
     key(e) { if (ui.screen === 'spick') { const n = /^(?:Digit|Numpad)([123])$/.exec(e.code); if (n && !e.repeat) choose(n[1] - 1); return true; }
       return false; },
     pause(on) { if (st.done || st.over) return; snd('click'); ui.open(on ? 'spause' : null); keys.clear(); press.clear(); },
     quit() { st.over = 2; finish(); }, music: () => ui.screen === 'send' ? 'win' : st.t >= 300 ? 'boss' : ['field', 'candy', 'lake', 'cave', 'sky'][zone],
     low(n) { wantLow = n; }, set stick(v) { stick = v; }, get stick() { return stick; }, P, get st() { return st; }, get E() { return E; },
       get gems() { return gems; }, get shots() { return shots; }, get drops() { return drops; }, get zones() { return zones; }, get lanes() { return lane; },
-    get card() { return card; }, get pw() { return pw; }, get zone() { return zone; }, view, add, chief, candies, hurt,
+    get card() { return card; }, get pw() { return pw; }, get zone() { return zone; }, view, add, hitE, chief, candies, hurt,
       give(k, n = 1) { const p = pw[k] || (pw[k] = { lv: 0, t: .4 }); p.lv = n; if (k === 'life') { P.max = P.hp = 5 + n; hud.hp(); }
         const f = C6.powers[k].pal; if (f) pals[k] = { id: f, x: P.x, z: P.z, hop: 1, a: 0 }; hud.powers(); } };
+  $('seWise').onclick = e => { const b = e.target.closest('button'); if (b) { snd('page'); ui.openBook(+b.dataset.i + 1); } };
   $('sCards').onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); };
   $('spOn').onclick = () => api.pause(false); $('spQuit').onclick = () => api.quit(); $('seAgain').onclick = () => api.start();
   $('spHome').onclick = $('seHome').onclick = () => location.reload();

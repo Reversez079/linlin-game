@@ -334,9 +334,27 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 #sTip{background:#fffffff2;color:#3d2360;border-radius:18px;padding:9px 22px;font-size:22px;box-shadow:0 4px 0 #b9a4e6;text-align:center}
 #sGauge{background:#fff;color:#33285c;border-radius:99px;padding:6px 18px;display:flex;align-items:center;gap:12px;font-size:18px;box-shadow:0 4px 0 #b9a4e6}#sGauge.on{background:#ffd23f;box-shadow:0 4px 0 #d69a00}
 #sBig{width:130px;height:13px;border-radius:99px;background:#e6def5;overflow:hidden}#sBig i{display:block;height:100%;width:0;background:#e8337a}
+@media(max-height:640px){body:not(.touch) :is(#sCards button){min-height:290px;padding-top:9px;gap:4px}body:not(.touch) #sCards :is(img,svg){width:80px;height:80px}body:not(.touch) #spick h2{font-size:30px;margin-bottom:8px}body:not(.touch) #sNext{margin-bottom:11px;padding:5px 18px}body:not(.touch) #spick .key{margin-top:9px}}
+/* เหตุการณ์ความรู้ (wise.js): ป้ายลอย แถบโจทย์ กราฟฝูงต่อไป และผลรู้ทันท้ายรอบ */
+#sTags{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none;overflow:hidden}[data-mode=storm] #sTags{display:block}
+.sTag{position:absolute;left:0;top:0;background:#fff;color:#33285c;border:4px solid #5b2fb0;border-radius:16px;padding:3px 14px 5px;font-size:calc(19px*var(--k));line-height:1.3;text-align:center;white-space:nowrap;box-shadow:0 4px 0 #0002}
+.sTag b{display:block;font-weight:500;color:#5b2fb0}.sTag span{display:block}.sTag s{text-decoration:none;font-size:.86em}.sTag s.y{color:#13703f}.sTag s.n{color:#b3134c}.sTag.tip{border-color:#ffb400;background:#fff8dc}.sTag.foe{background:#5b2fb0;color:#fff;border-color:#fff}
+.sTag.yes{border-color:#1b8a4c;background:#e2f8ea}.sTag.no{border-color:#d11f5f;background:#ffe6ee}.sTag.yes b{color:#13703f}.sTag.no b{color:#b3134c}
+.sTag u{display:block;height:0;border-radius:9px;background:#2fbf66}.sTag u.pr{height:7px;margin:2px 0 3px}.sTag u.ar{position:absolute;left:50%;top:50%;width:0;height:0;background:none}
+.sTag u.ar:after{content:"";position:absolute;left:calc(var(--k)*88px);top:-13px;border:13px solid transparent;border-left:20px solid #e8337a;border-right:0}
+#sAsk{position:relative;overflow:hidden;margin:9px auto 0;width:max-content;max-width:min(760px,74vw);background:#33285c;color:#fff;text-shadow:none;border:3px solid #ffd23f;border-radius:18px;padding:7px 22px 10px;font-size:21px;line-height:1.35;animation:drop2 .3s}
+#sAsk b{font-weight:500;color:#ffd23f}#sAsk.good{background:#13703f}#sAsk.bad{background:#a3163f;border-color:#ffb3c9}#sAsk i{position:absolute;left:0;bottom:0;height:5px;background:#ffd23f}
+#sStreak{display:flex;align-items:center;gap:5px;border-left:2px solid #d9ccff;padding-left:12px}#sStreak i{width:13px;height:13px;border-radius:50%;background:#d9d0ea}#sStreak i.on{background:#1b8a4c}
+#sPow li.up{box-shadow:0 0 0 4px #ffd23f;animation:low .5s infinite alternate}#sPow li.lock:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:11px;background:#33285cc4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='%23fff' stroke-width='2.500'/%3E%3Crect x='5' y='10.500' width='14' height='10' rx='2' fill='%23ffd23f'/%3E%3C/svg%3E") center/72% no-repeat}
+#sNext{display:flex;gap:16px;align-items:center;justify-content:center;background:#ffffff1f;border-radius:20px;padding:8px 18px;margin:0 auto 16px;width:max-content;max-width:100%}#sNext h4{font-size:21px;font-weight:500;line-height:1.25;text-align:left;margin:0}#sNext h4 small{display:block;font-size:15px;color:#e6dcff;max-width:150px}
+#sNext div{display:flex;gap:9px;align-items:center;width:178px;text-align:left}#sNext img{width:54px;height:54px;border-radius:14px}#sNext span{flex:1;line-height:1.2}#sNext b{font-weight:500;font-size:18px;white-space:nowrap}#sNext span small{display:block;font-size:14px;color:#e6dcff}#sNext i{display:block;height:9px;border-radius:9px;background:#ffd23f;margin-top:3px}
+#seWise{border-top:2px solid #e6def5;margin-top:10px;padding-top:8px}#seWise p{margin:0 0 6px;font-size:20px}#seWise p b{font-weight:500;color:#13703f;font-size:1.25em}#seWise em{display:inline-block;font-style:normal;background:#ffd23f;border-radius:99px;padding:2px 18px;margin-bottom:7px}
+#seWise div{display:flex;gap:7px;justify-content:center}#seWise button{position:relative;flex:1;max-width:100px;background:#f3edff;color:#33285c;border-radius:14px;padding:6px 3px 5px;box-shadow:none;white-space:normal;border:3px solid #dccff5}#seWise img{width:48px;height:48px;border-radius:12px;display:block;margin:auto}
+#seWise small{display:block;font-size:13px;line-height:1.2;margin-top:3px}#seWise button i{position:absolute;right:4px;top:2px;font-style:normal;font-size:16px;line-height:22px;width:22px;border-radius:50%;color:#fff}#seWise .y{border-color:#1b8a4c}#seWise .y i{background:#1b8a4c}#seWise .n{border-color:#d11f5f}#seWise .n i{background:#d11f5f}#seWise .off{opacity:.5}#seWise .off img{filter:grayscale(1)}
+#title #stormB{width:1.5em;height:1.5em;margin-left:2px}
 #title #storm{grid-column:1/-1;justify-content:center;background:#33285c;color:#fff;box-shadow:0 4px 0 #17103a}#storm span{white-space:nowrap}#storm b{font-weight:500;font-size:1.1em}#storm small{font-size:.8em;margin-left:10px;color:#d9ccff}#title #storm.shut{flex-direction:row;background:#6f6690;box-shadow:0 4px 0 #4a4368}
 #storm.shut svg{opacity:.55}#storm.shut small{color:#fff}#title .home>.lk{padding:0 8px;font-size:17px;margin-top:-4px;color:#3d2a78}#wiped{margin:0;background:#fff;border-radius:99px;padding:3px 8px 3px 22px;font-size:17px;color:#1b6f40}#wiped .lk{padding:5px 12px}
-:is(#wipe,#spick,#spause,#send){background:#3a2368c4;justify-content:flex-start}:is(#wipe,#spause,#send) .box{width:min(560px,100%)}#spick>div{margin:auto;color:#fff;zoom:var(--k)}#spick h2{font-size:36px;font-weight:500;margin-bottom:18px;color:#fff}#spick p{margin-top:16px;font-size:18px}
+:is(#wipe,#spick,#spause,#send){background:#3a2368c4;justify-content:flex-start}#spick{background:#33285cf0}:is(#wipe,#spause,#send) .box{width:min(560px,100%)}#spick>div{margin:auto;color:#fff;zoom:var(--k)}#spick h2{font-size:36px;font-weight:500;margin-bottom:18px;color:#fff}#spick p{margin-top:16px;font-size:18px}
 #sCards{display:flex;gap:20px;justify-content:center}#sCards button{width:262px;min-height:372px;background:#fff;color:#33285c;border:6px solid var(--c);border-radius:28px;padding:14px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:7px;box-shadow:0 7px 0 #0003;white-space:normal}
 #sCards button:hover{transform:translateY(-5px)}#sCards em{font-style:normal;background:var(--c);color:#fff;border-radius:99px;padding:1px 16px;font-size:16px}#sCards :is(img,svg){width:112px;height:112px;border-radius:24px;object-fit:cover}
 #sCards h3{font-size:25px;font-weight:500;line-height:1.2}#sCards p{margin:0;font-size:18px;line-height:1.45;color:#33285c}#sCards q{quotes:none;font-size:16px;line-height:1.4;background:#efeaf6;border-radius:12px;padding:6px 11px}#sCards kbd{margin-top:auto}
@@ -345,6 +363,7 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 #wpYes i{position:absolute;left:0;top:0;bottom:0;width:0;background:#8f1244}#wpYes.on i{width:100%;transition:width 2s linear}
 #spOn,#seAgain{background:#e8337a;color:#fff;box-shadow:0 5px 0 #9c1b4d}#spause .big{width:100%;margin-top:12px}#spause .lk{margin-top:12px}
 #seSum .medal{width:92px;height:106px}#seSum h3{font-size:22px;font-weight:500}#seSum p{font-size:20px;margin:3px 0}#seSum strong{display:block;font-size:66px;font-weight:500;line-height:1.1;color:#e8337a}#seSum .rec{display:inline-block;background:#ffd23f;border-radius:99px;padding:2px 20px;font-weight:500;font-size:20px;margin:3px 0 6px}
+@media(orientation:landscape){#seSum{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;justify-content:center}#seSum .medal{width:56px;height:64px}#seSum>p:first-of-type{display:none}#seSum .rec{margin:0}#seSum strong{font-size:54px}}
 #seNext{background:#efeaf6;border-radius:16px;padding:9px 16px;margin:12px 0 16px;font-size:19px}#send .lk{display:block;margin:10px auto 0}
 .touch[data-mode=storm] #pad :is(.mv,[data-k=e]){display:none}.touch[data-mode=storm] #stick{display:block;position:fixed;z-index:3;left:var(--l);bottom:var(--b);width:calc(148px*var(--pk));height:calc(148px*var(--pk));border-radius:50%;background:#33285c5c;border:3px solid #ffffffd0;touch-action:none}
 #stick i{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:#fffffff0;box-shadow:0 3px 0 #b9a4e6}
@@ -354,14 +373,16 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 .touch #sGauge{padding:4px 13px;font-size:14px}.touch #sBig{width:84px;height:10px}.touch #sTip{font-size:16px;padding:5px 15px}
 @media(max-height:560px),(orientation:portrait) and (max-width:600px){.touch #sBar{height:9px}.touch :is(#sLeft,#sRight){top:15px}.touch #sHp{padding:4px 9px 2px;gap:3px;border-width:2px}.touch #sHp svg,.touch #sHp.many svg{width:22px;height:21px}.touch #sPow{gap:5px;margin-top:7px}
 .touch #sPow li{width:32px;height:32px;border-width:2px;border-radius:10px}.touch #sPow b{width:7px;height:7px;border-width:1px}.touch #sMid{top:11px}.touch #sTime{font-size:30px}.touch #sBest{font-size:12px}.touch #sSay{font-size:16px;padding:4px 16px;margin-top:6px}
-.touch #sBoss{width:180px;height:10px;border-width:2px;margin-top:4px}.touch #sRight{gap:7px}.touch #sRight>*{font-size:14px;padding:5px 12px}.touch #spick h2{font-size:22px;margin-bottom:9px}.touch #spick p{font-size:14px;margin-top:8px}
+.touch #sAsk{font-size:14px;padding:3px 13px 7px;margin-top:4px;max-width:52vw;border-width:2px}.touch .sTag{font-size:13px;border-width:3px;padding:1px 9px 3px;border-radius:12px}.touch .sTag u.ar:after{left:74px}.touch #sNext{padding:4px 12px;margin-bottom:8px;gap:10px}.touch #sNext h4{font-size:15px}.touch #sNext h4 small{font-size:11px}
+.touch #sNext img{width:34px;height:34px;border-radius:9px}.touch #sNext div{width:118px;gap:6px}.touch #sNext b{font-size:13px}.touch #sNext span small{font-size:11px}.touch #sNext i{height:6px}.touch #seWise p{font-size:15px;margin:0 0 3px}.touch #seWise{margin-top:4px;padding-top:4px}
+.touch #seWise img{width:30px;height:30px}.touch #seWise small{font-size:11px}.touch #seWise em{font-size:14px;margin-bottom:3px}.touch #sBoss{width:180px;height:10px;border-width:2px;margin-top:4px}.touch #sRight{gap:7px}.touch #sRight>*{font-size:14px;padding:5px 12px}.touch #spick h2{font-size:22px;margin-bottom:9px}.touch #spick p{font-size:14px;margin-top:8px}
 .touch #sCards{gap:10px}.touch #sCards button{width:200px;min-height:0;padding:8px 10px 10px;border-width:4px;border-radius:20px;gap:3px}.touch #sCards :is(img,svg){width:62px;height:62px;border-radius:16px}.touch #sCards h3{font-size:18px}.touch #sCards :is(p){font-size:14px;margin:0}.touch #sCards q{font-size:13px;padding:3px 8px}.touch #sCards em{font-size:12px}
 .touch #title .home>.lk,.touch #wiped{font-size:14px}.touch #title #storm small{margin-left:8px}.touch :is(#seSum p,#seNext){font-size:15px;margin:2px 0}.touch #seNext{margin:7px 0 9px;padding:5px 12px}.touch #seSum strong{font-size:42px}.touch #seSum .medal{width:54px;height:62px}.touch #seSum h3{font-size:17px}}
 @media(max-height:440px) and (orientation:landscape){.touch #title .home{gap:7px}.touch #title h1{font-size:30px;line-height:1.12}.touch #title .big{font-size:21px;padding:4px 40px 6px}.touch #title .tiles{gap:7px}.touch #title .tiles button{padding:6px 14px}
-.touch #title{padding-top:4px;padding-bottom:4px}.touch #title .home>.lk{margin-top:-5px;padding:4px 8px}.touch #seSum{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;justify-content:center}.touch #seSum .medal{width:40px;height:46px}.touch #seSum>p:first-of-type{display:none}
+.touch #title{padding-top:4px;padding-bottom:4px}.touch #spick p{display:none}.touch #sNext h4 small{max-width:190px}.touch #title .home>.lk{margin-top:-5px;padding:4px 8px}.touch #seSum{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;justify-content:center}.touch #seSum .medal{width:40px;height:46px}.touch #seSum>p:first-of-type{display:none}
 .touch #seSum .rec{font-size:16px;margin:0}.touch #send .lk{margin-top:2px}}
 @media(orientation:portrait) and (max-width:600px){.touch #sSaved{position:absolute;right:0;top:44px;white-space:nowrap;font-size:12px;padding:4px 10px}.touch #sMid{top:58px}.touch #sTime{font-size:34px}.touch #sPow{position:absolute;top:44px;grid-template-columns:repeat(1,auto)}.touch #sLow{bottom:calc(var(--b) + 206px*var(--pk))}
-.touch #sCards{flex-direction:column}.touch #sCards button{width:min(340px,86vw);display:grid;grid-template-columns:70px 1fr;text-align:left;gap:2px 12px;align-items:center}.touch #sCards em{grid-column:2;justify-self:start}.touch #sCards :is(img,svg){grid-column:1;grid-row:1/5;width:70px;height:70px}.touch #sCards :is(h3,p,q){grid-column:2}}
+.touch #sAsk{max-width:68vw}.touch #sNext{flex-wrap:wrap;gap:5px 8px;width:min(340px,86vw)}.touch #sNext h4{width:100%}.touch #sNext h4 small{display:inline;margin-left:8px}.touch #sNext div{width:98px}.touch #sNext img{width:28px;height:28px}.touch #sCards{flex-direction:column}.touch #sCards button{width:min(340px,86vw);display:grid;grid-template-columns:70px 1fr;text-align:left;gap:2px 12px;align-items:center}.touch #sCards em{grid-column:2;justify-self:start}.touch #sCards :is(img,svg){grid-column:1;grid-row:1/5;width:70px;height:70px}.touch #sCards :is(h3,p,q){grid-column:2}}
 #opts{display:grid;grid-template-columns:auto 1fr;gap:13px 20px;align-items:center;text-align:left;font-size:20px}#opts>div{display:flex;gap:7px}
 #opts input{accent-color:#7a4fd0;height:28px;width:100%;min-width:0;margin:0}
 #opts button{padding:6px 17px;font-size:.88em;background:#f1eaff;box-shadow:0 3px 0 #cbbaf0}
@@ -375,19 +396,19 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 <div id="right" class="ui play"><span id="stars" class="pill"></span><button id="pauseBtn">หยุด</button></div>
 <div id="fade" aria-hidden="true"></div><div id="toast" class="ui pill play" role="status" hidden></div><div id="prompt" class="ui pill play" hidden></div>
 <div id="low" class="ui play"><div id="pick" hidden></div><div id="hint" hidden></div><div id="talk" aria-live="polite" hidden><div id="who2"></div><div id="line"></div><div id="more"><span class="kb">กด <kbd>E</kbd> ไปต่อ</span><span class="tp">แตะเพื่อไปต่อ</span></div></div><div id="zonebar"><span id="zoneN"></span><ol id="zones" aria-hidden="true"></ol></div></div>
-<div id="sHud"><div id="sBar"><i id="sXp"></i></div><div id="sLeft"><div id="sHp" role="img"></div><ul id="sPow"></ul></div><div id="sMid"><div id="sTime"></div><div id="sBest"></div><div id="sBoss" hidden><i></i></div><div id="sSay" role="status" hidden></div></div>
-<div id="sRight"><span id="sSaved"></span><button id="sPause">หยุด</button></div><div id="sLow"><div id="sTip" hidden></div><div id="sGauge"><span id="sBigT"></span><div id="sBig"><i></i></div></div></div></div>
+<div id="sTags"></div><div id="sHud"><div id="sBar"><i id="sXp"></i></div><div id="sLeft"><div id="sHp" role="img"></div><ul id="sPow"></ul></div><div id="sMid"><div id="sTime"></div><div id="sBest"></div><div id="sBoss" hidden><i></i></div><div id="sAsk" role="status" hidden><span id="sAskT"></span><i id="sAskB"></i></div><div id="sSay" role="status" hidden></div></div>
+<div id="sRight"><span id="sSaved"></span><button id="sPause">หยุด</button></div><div id="sLow"><div id="sTip" hidden></div><div id="sGauge"><span id="sBigT"></span><div id="sBig"><i></i></div><span id="sStreak" hidden></span></div></div></div>
 <button id="home" class="ui">กลับหน้าแรก</button>
 <button id="skip" class="ui play" hidden>ข้ามไปหน้าสุดท้าย</button>
-<div id="title" class="screen" hidden><div class="home"><h1><small>ลิ่นลิ่น<i id="crest" hidden></i></small>ผู้พิทักษ์เมฆ</h1><button id="cont" class="big">เล่นต่อ<small class="where"></small></button><button id="new" class="big"><span id="newT">เริ่มเล่น</span><small class="where"></small></button><div class="tiles"><button id="storm"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="9" fill="#ffd23f"/><path d="M9.500 .8h5v3.200h-5zM11 8h2v5.300l3.600 2.100-1 1.700L11 14.500z" fill="#fff"/><path d="M11 8h2v5.300l3.600 2.100-1 1.700L11 14.500z" fill="#33285c"/></svg><span><b id="stormT"></b><small id="stormS"></small></span></button><button data-open="levels"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.200 5.800 20.600l1.400-6.800L2.100 9.100 9 8.300z" fill="#ffb400"/></svg>เลือกด่าน</button><button data-open="book"><svg viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h7z" fill="#1fa2e8"/></svg>สมุดความรู้</button><button data-m="show"><svg viewBox="0 0 24 24"><path d="M3 22a9 8 0 0 1 18 0z" fill="#1f9d57"/><circle cx="12" cy="8" r="5" fill="#1f9d57"/></svg>ตัวละคร</button><button data-open="settings"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18" stroke="#7a4fd0" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="7" r="3.600" fill="#7a4fd0"/><circle cx="16" cy="17" r="3.600" fill="#7a4fd0"/></svg>ตั้งค่า</button></div><button id="wipeBtn" class="lk" hidden>นักเรียนคนใหม่? ล้างแล้วเริ่มใหม่</button><p id="wiped" hidden>ล้างแล้ว เริ่มเล่นได้เลย <button id="undo" class="lk">เอากลับคืน</button></p></div></div>
+<div id="title" class="screen" hidden><div class="home"><h1><small>ลิ่นลิ่น<i id="crest" hidden></i></small>ผู้พิทักษ์เมฆ</h1><button id="cont" class="big">เล่นต่อ<small class="where"></small></button><button id="new" class="big"><span id="newT">เริ่มเล่น</span><small class="where"></small></button><div class="tiles"><button id="storm"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="9" fill="#ffd23f"/><path d="M9.500 .8h5v3.200h-5zM11 8h2v5.300l3.600 2.100-1 1.700L11 14.500z" fill="#fff"/><path d="M11 8h2v5.300l3.600 2.100-1 1.700L11 14.500z" fill="#33285c"/></svg><span><b id="stormT"></b><small id="stormS"></small></span><svg id="stormB" viewBox="0 0 40 40" role="img" aria-label="ตรารู้ทันครบ 5 เรื่อง" hidden><path d="M20 2l14 5v12c0 10-7 16-14 19C13 35 6 29 6 19V7z" fill="#ffd23f" stroke="#fff" stroke-width="2.500"/><path d="M13 19l5 5 9-10" fill="none" stroke="#33285c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-open="levels"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.200 5.800 20.600l1.400-6.800L2.100 9.100 9 8.300z" fill="#ffb400"/></svg>เลือกด่าน</button><button data-open="book"><svg viewBox="0 0 24 24"><path d="M3 4h7a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H3zM21 4h-7a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h7z" fill="#1fa2e8"/></svg>สมุดความรู้</button><button data-m="show"><svg viewBox="0 0 24 24"><path d="M3 22a9 8 0 0 1 18 0z" fill="#1f9d57"/><circle cx="12" cy="8" r="5" fill="#1f9d57"/></svg>ตัวละคร</button><button data-open="settings"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18" stroke="#7a4fd0" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="7" r="3.600" fill="#7a4fd0"/><circle cx="16" cy="17" r="3.600" fill="#7a4fd0"/></svg>ตั้งค่า</button></div><button id="wipeBtn" class="lk" hidden>นักเรียนคนใหม่? ล้างแล้วเริ่มใหม่</button><p id="wiped" hidden>ล้างแล้ว เริ่มเล่นได้เลย <button id="undo" class="lk">เอากลับคืน</button></p></div></div>
 <div id="pause" class="screen" hidden><div class="box"><h2>หยุดพัก</h2><button id="resume" class="big">เล่นต่อ</button><div class="two"><button id="toHome">กลับหน้าแรก</button><button data-open="settings">ตั้งค่า</button><button id="back">กลับจุดพัก</button><button id="restart">เริ่มด่านใหม่</button></div><p class="note">กลับหน้าแรกได้เลย เกมจำจุดพักล่าสุดไว้ให้</p></div></div>
 <div id="settings" class="screen" hidden><div class="box"><div class="head"><h2>ตั้งค่า</h2><button class="backBtn">กลับ</button></div><div id="opts"><label for="musicV">เพลง</label><input id="musicV" type="range" min="0" max="100"><label for="sfxV">เสียงเอฟเฟกต์</label><input id="sfxV" type="range" min="0" max="100"><span>ปุ่มบนจอ</span><div><button data-set="pad" data-v="auto">อัตโนมัติ</button><button data-set="pad" data-v="on">เปิด</button><button data-set="pad" data-v="off">ปิด</button></div><span>ภาพ</span><div><button data-set="gfx" data-v="auto">อัตโนมัติ</button><button data-set="gfx" data-v="high">สวย</button><button data-set="gfx" data-v="low">ลื่น</button></div></div><div class="two"><button id="mute"></button><button id="sndTest">ทดสอบเสียง</button><button data-open="how">วิธีกดปุ่ม</button><button class="tp fs">เต็มจอ</button></div><p id="sndMsg" role="status"></p><button id="ver" tabindex="-1"></button></div></div>
 <div id="how" class="screen" hidden><div class="box"><div class="head"><h2>วิธีกดปุ่ม</h2><button class="backBtn">กลับ</button></div><div id="keys"><span><kbd>A</kbd><kbd>D</kbd></span><span>เดิน</span><span><kbd>Space</kbd></span><span>กระโดด กดซ้ำแล้วค้างเพื่อร่อน</span><span><kbd>J</kbd></span><span>ฟาดหาง กดค้างแล้วปล่อยเพื่อยิงดาว</span><span><kbd>L</kbd></span><span>กลิ้งหลบ</span><span><kbd>E</kbd></span><span>คุยหรือไปต่อ</span><span class="kb"><kbd>Esc</kbd></span><span class="kb">หยุดเกม</span><span class="kb"><kbd>M</kbd></span><span class="kb">ปิดหรือเปิดเสียง</span></div></div></div>
 <div id="confirm" class="screen" hidden><div class="box"><h2 id="cfH"></h2><p>เกมที่เล่นค้างไว้ในด่านนี้จะหายไป<br>แต่ดาวที่เก็บแล้วยังอยู่</p><button class="big backBtn">ไม่ใช่ตอนนี้</button><button id="cfYes" class="lk">เริ่มใหม่ตั้งแต่ต้น</button></div></div>
 <div id="wipe" class="screen" hidden><div class="box"><h2>ล้างข้อมูลในเครื่องนี้?</h2><p>สิ่งที่จะหายไป</p><ul id="wpList"></ul><p class="note">เสียงและภาพที่ตั้งไว้ยังอยู่เหมือนเดิม</p><div class="row"><button class="big backBtn">ไม่ล้าง</button><button id="wpYes" class="big"><i></i><span>กดค้าง 2 วินาทีเพื่อล้าง</span></button></div></div></div>
-<div id="spick" class="screen" hidden><div><h2>เลือกพลัง 1 อย่าง</h2><div id="sCards"></div><p><span class="kb">กดเลข <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> หรือคลิกที่การ์ด</span><span class="tp">แตะการ์ดที่อยากได้</span></p></div></div>
+<div id="spick" class="screen" hidden><div><h2>เลือกพลัง 1 อย่าง</h2><div id="sNext"></div><div id="sCards"></div><p><span class="kb">กดเลข <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> หรือคลิกที่การ์ด</span><span class="tp">แตะการ์ดที่อยากได้</span></p></div></div>
 <div id="spause" class="screen" hidden><div class="box"><h2>หยุดพัก</h2><button id="spOn" class="big">เล่นต่อ</button><div class="two"><button id="spQuit">จบรอบนี้</button><button data-open="settings">ตั้งค่า</button></div><button id="spHome" class="lk">กลับหน้าแรก (ไม่บันทึกเวลารอบนี้)</button></div></div>
-<div id="send" class="screen" hidden><div class="box"><h2 id="seH"></h2><div id="seSum"></div><p id="seNext"></p><button id="seAgain" class="big">เล่นอีกครั้ง</button><button id="seHome" class="lk">หน้าแรก</button></div></div>
+<div id="send" class="screen" hidden><div class="box"><h2 id="seH"></h2><div id="seSum"></div><div id="seWise"></div><p id="seNext"></p><button id="seAgain" class="big">เล่นอีกครั้ง</button><button id="seHome" class="lk">หน้าแรก</button></div></div>
 <div id="train" class="screen" hidden><div class="box"><h2>เพิ่งเล่นครั้งแรกใช่ไหม?</h2><p>ฝึกเดิน กระโดด <span class="nb">ฟาดหาง</span> และกลิ้งหลบก่อนสักครู่<br>ฝึกเสร็จแล้วไปด่าน <span id="trN"></span> ให้เอง</p><button id="trYes" class="big">ฝึกปุ่มก่อน</button><button id="trNo" class="lk"></button></div></div>
 <div id="end" class="screen" hidden><div id="rain" aria-hidden="true"></div><div class="box"><section id="endA"><h2 id="endH"></h2><p id="party" hidden><span id="partyT"></span></p><div id="sum"></div><button id="endGo" class="big">ไปต่อ</button></section><section id="endB"><h2>สิ่งที่ได้เรียนรู้</h2><div id="cards"></div></section><div id="endAct"><button id="nextLv" class="big"></button><div class="row"><button id="endHunt" class="lk">เก็บดาวที่เหลือ</button><button id="endStorm" class="lk">เล่นศึกพายุดาว</button><button data-open="book" class="lk">อ่านต่อในสมุดความรู้</button><button id="again" class="lk">หน้าแรก</button></div></div></div></div>
 <div id="chat" class="play" hidden></div><div id="info" class="play" hidden></div><div id="explain" role="alertdialog" hidden><div id="exBox"></div></div>
@@ -4161,9 +4182,10 @@ const Save = (() => {
     trained(on) { if (on) { Boot.set('linlin-trained', 1); return true; } const v = Boot.get('linlin-trained'), s = raw('linlin-level1');
       return !!v || progress().passed.length > 0 || !!(s && s.q > 6) || Save.busy(2) || Save.busy(3) || Save.busy(4) || Save.busy(5); },
     /* โหมดศึกพายุดาว: เวลาที่อยู่ได้นานที่สุด (วินาที) เปิดเมื่อผ่านด่านใดก็ได้ 1 ด่าน */
-    storm() { const s = raw(STORM); return { best: s && s.best > 0 ? s.best : 0, saved: s && s.saved > 0 ? s.saved : 0 }; },
-    stormEnd(sec, n) { const s = Save.storm(), rec = sec > s.best; Boot.set(STORM, JSON.stringify({ best: Math.max(sec, s.best), saved: s.saved + n }));
-      return rec; },
+    storm() { const s = raw(STORM) || {};
+      return { best: s.best > 0 ? s.best : 0, saved: s.saved > 0 ? s.saved : 0, badge: !!s.badge, seen: Array.isArray(s.seen) ? s.seen : [] }; },
+    stormPut(o) { Boot.set(STORM, JSON.stringify({ ...Save.storm(), ...o })); },
+    stormEnd(sec, n) { const s = Save.storm(), rec = sec > s.best; Save.stormPut({ best: Math.max(sec, s.best), saved: s.saved + n }); return rec; },
     stormOpen: () => progress().passed.length > 0,
     /* ล้างข้อมูลทั้งหมดให้นักเรียนคนใหม่ (ไม่แตะเสียงและการตั้งค่าภาพ); เก็บชุดเดิมไว้ให้เอากลับคืนได้จนกว่าจะเริ่มเล่นใหม่ */
     used: () => PLAY.some(k => k !== 'linlin-last' && Boot.get(k) !== null),
@@ -4309,7 +4331,7 @@ info: () => `<div class="st"><small>ข้อมูล</small>${Content.votes.ma
   const ui = {
     got: [false, false, false], // ใบโหวตที่เก็บแล้ว ส้ม แตงโม มะม่วง
     screen: null, // ชื่อใน SCREENS; trail = ทางที่เปิดมา ใช้กับปุ่ม "กลับ"
-    keyed, medal, // ใช้ในโหมดศึกพายุดาว
+    openBook(i) { page = i; ui.open('book'); }, keyed, medal, // ใช้ในโหมดศึกพายุดาว
     get sub() { return SUB.includes(ui.screen); }, get paused() { return trail[0] === 'pause' || trail[0] === 'spause'; },
       get atTitle() { return trail[0] === 'title'; },
     tip(kind, id) { const m = seen[kind] || (seen[kind] = new Map()); if (!m.has(id)) m.set(id, m.size < 2); near = [m, id, 20]; return m.get(id); },
@@ -7538,6 +7560,51 @@ const Content6 = {
   },
   extras: { heal: { n: 'พักเหนื่อย', c: '#e8337a', t: 'เติมหัวใจ 2 ดวง' }, full: { n: 'พลังเต็ม', c: '#7a4fd0', t: 'เกจท่าใหญ่เต็มทันที' },
     calm: { n: 'ลมสงบ', c: '#1fa2e8', t: 'ศัตรูทุกตัวหยุดนิ่ง 4 วินาที' } },
+  // ชื่อและนิสัยของศัตรูบนกราฟ "ฝูงต่อไป" (ใช้สารสนเทศเลือกพลัง)
+  next1: 'ฝูงต่อไป', nextHow: 'ดูกราฟก่อน แล้วเลือกพลังที่เหมาะ',
+  foes: { mushroom: ['เห็ด', 'เดินช้า'], bee: ['ผึ้ง', 'บินส่าย'], jelly: ['ขนมเค้ก', 'อึด'], mask: ['หน้ากาก', 'บินส่าย'], angler: ['ปลาตกเบ็ด', 'พุ่งเร็ว'],
+    crab: ['ปูจดหมาย', 'อึดมาก'], mole: ['ตุ่น', 'อึดมาก'], bat: ['ค้างคาว', 'บินเร็ว'], spider: ['แมงมุม', 'ยิงไกล'], cloud: ['เมฆ', 'ยิงไกล'],
+      owl: ['นกฮูก', 'พุ่งเร็ว'] },
+  /* เหตุการณ์กลางสนามที่ใช้ความรู้ (js/wise.js) เรียงตามด่าน 1 ถึง 5
+     tell = ครั้งแรกบอกวิธีตรง ๆ, ask = ครั้งต่อไปให้คิดเอง, why = เหตุผลหลังทำ, shield/reply = โล่ของหัวหน้าฝูงกับวิธีรับมือที่ตรงกัน */
+  wise: { yes: 'รู้ทัน!', no: 'พลาดแล้ว', boost: '{n}แรงขึ้น 20 วินาที', three: 'รู้ทัน 3 ครั้งติดกัน! ท่าใหญ่เต็มแล้ว', chip: 'รู้ทัน',
+    hint: 'ภูตแสงช่วยชี้ให้',
+    guard: 'โล่จะแตก ถ้าเหยียบวิธีรับมือที่ตรงกัน', broke: 'โล่แตกแล้ว ฟาดได้เลย!', block: 'โล่กันไว้ให้แล้ว!',
+    adult: ['ลุงเห็ด', 'มีอะไรเล่าให้ลุงฟังได้'], lock: 'เปลี่ยนรหัสผ่าน',
+    end: 'รู้ทัน {a} จาก {b} ครั้ง', none: 'รอบหน้าลองทำเหตุการณ์กลางสนามดูนะ', read: 'กดที่รูปเพื่ออ่านในสมุดความรู้', need: 'ด่าน {n}',
+      badge: 'ได้ตรารู้ทันครบ 5 เรื่อง!',
+    topics: [
+      { n: 'ข้อมูลไม่เหมาะสม', pal: 'horn', tell: 'ใบไม่เหมาะสมเรียกศัตรูออกมา! หาให้เจอ แล้วกด [J:ฟาด] 2 ครั้ง',
+        ask: 'ใบไหนไม่เหมาะสม? เข้าไปกด [J:ฟาด] เอาออก',
+        reply: 'ไม่ดู ไม่แชร์', shield: ['มาดูคลิปล้อเลียนเพื่อนกัน', 'รวมรูปน่าอายของเพื่อน มาดูสิ'] },
+      { n: 'การล่อลวง', pal: 'goo', tell: 'รู้จักกันแค่ในแชท อย่าตามไป วิ่งไปบอกผู้ใหญ่!', ask: 'มีคนชวนไปหา ทำอย่างไรดี?',
+        yes: 'ไม่ไปพบ และบอกผู้ใหญ่ที่ไว้ใจ ได้โล่ 1 ชั้น',
+        no: 'คนที่รู้จักแค่ในแชท คือคนแปลกหน้า อย่าไปพบ', reply: 'ไม่ไปพบ บอกผู้ใหญ่',
+          shield: ['มาเจอกันคนเดียวนะ อย่าบอกใคร', 'เราเป็นเด็กเหมือนเธอ มาเจอกันเถอะ'],
+        list: [['เพื่อนใหม่ในแชท', 'มาหาเราคนเดียวนะ|มีของให้'], ['เพื่อนใหม่ในเกม', 'มาเจอกันตรงนี้|อย่าบอกใครนะ'],
+          ['คนในแชท', 'เราเป็นเด็กเหมือนเธอ|มาหาหน่อย']] },
+      { n: 'ฟิชชิง', pal: 'jet', tell: 'มีกล่องหลอก 1 กล่อง! เหยียบเพื่อเปิดกล่องที่ไว้ใจได้', ask: 'กล่องไหนไว้ใจได้? เหยียบเพื่อเปิด ส่วนกล่องหลอกกด [J:ฟาด]',
+        reply: 'ไม่กดลิงก์ ไม่บอกรหัส', shield: ['ขอรหัสผ่านหน่อย เราเป็นเพื่อนเธอไง', 'กดลิงก์ด่วน! รับเพชรฟรี'],
+        fake: [['รางวัลใหญ่ใจดี', 'กดลิงก์ด่วน!|รับเพชรฟรี', 'เร่งให้รีบ และให้กดลิงก์'], ['เว็บแจกของ', 'ใส่รหัสผ่าน|แล้วรับเลย', 'ขอรหัสผ่าน'],
+          ['คนไม่รู้จัก', 'เหลือชิ้นเดียว|รีบบอกเบอร์โทร', 'เร่งให้รีบ และขอเบอร์โทร']],
+        real: [['คุณครู', 'รางวัล|ห้องเรียนสะอาด'], ['คุณยาย', 'ขนมฝีมือยาย|กินด้วยกันนะ'], ['เพื่อนร่วมห้อง', 'ของขวัญวันเกิด|ที่ทำให้เธอ']],
+        yes: 'กล่องหลอก{w}', no: 'กล่องนั้นของจริง ส่วนกล่องหลอก{w}', lost: 'กล่องหลอก{w} {p}โดนล็อก!',
+          fix: ['{p}โดนล็อก! รีบไปบอกผู้ใหญ่', 'ช่วยกันเปลี่ยนรหัสผ่าน'], back: 'ปลดล็อกแล้ว เผลอกดเมื่อไร บอกผู้ใหญ่ทันที' },
+      { n: 'อาชญากรรม', pal: 'ray', tell: 'ของมีเจ้าของ ยืนข้างเจ้าของเพื่อขออนุญาตก่อน', ask: 'อยากได้ผลึกกองนี้ ทำอย่างไรดี?',
+        yes: 'ขออนุญาตก่อน เจ้าของเลยแบ่งให้', no: 'หยิบของคนอื่นโดยไม่ขออนุญาต ยามมาแล้ว!',
+        reply: 'ขออนุญาตก่อน', shield: ['แอบเปิดเครื่องเพื่อนดูกันเถอะ', 'เอารูปวาดของเพื่อนไปใช้เลย'],
+        list: [['owl', 'นกฮูก', 'ผลึกของนกฮูก'], ['mole', 'ตุ่น', 'รูปวาดของตุ่น'], ['bat', 'ค้างคาว', 'เพลงของค้างคาว']], say: 'เจ้าของอยู่นี่' },
+      { n: 'แชร์โดยไม่เช็ก', pal: 'bolt', tell: 'เก็บแว่น 3 อัน เช็กข่าวให้ครบก่อน', ask: 'ข่าวนี้แชร์ได้ไหม?',
+        then: 'ข่าวจริงเหยียบเพื่อแชร์ ข่าวปลอมกด [J:ฟาด] เอาออก', wait: 'เก็บแว่นเช็กให้ครบก่อน',
+        reply: 'เช็กก่อนแชร์', shield: ['เขาว่าพรุ่งนี้หยุดเรียน รีบแชร์เลย', 'ข่าวด่วน! ไม่รู้ใครบอก แชร์ก่อนเลย'],
+        list: [[0, 'พรุ่งนี้หยุดเรียน 1 สัปดาห์!', ['ไม่รู้ว่าใครบอก', 'ไม่บอกวัน', 'โรงเรียนไม่ได้ประกาศ']],
+          [1, 'วันศุกร์นี้มีกีฬาสี', ['ครูประกาศเอง', 'บอกวันชัดเจน', 'ป้ายโรงเรียนบอกตรงกัน']],
+          [0, 'สวนสัตว์แจกลูกช้างฟรี!', ['บัญชีที่ไม่รู้จัก', 'เป็นภาพเก่า', 'สวนสัตว์ไม่ได้ประกาศ']],
+            [1, 'ห้องสมุดเปิดวันเสาร์นี้', ['ครูห้องสมุดบอก', 'ประกาศวันนี้', 'หน้าห้องสมุดบอกตรงกัน']]],
+        yes: ['เช็กแล้วไม่จริง ไม่แชร์ต่อ', 'เช็กแล้วจริง เพื่อนทุกคนมาช่วย!'],
+          rash: ['แชร์ก่อนเช็ก เป็นข่าวปลอม ศัตรูเพิ่มขึ้น!', 'ข่าวจริงก็จริง แต่ต้องเช็กก่อนแชร์ทุกครั้ง'],
+        no: ['เช็กแล้วว่าไม่จริง แต่ยังแชร์ ศัตรูเพิ่มขึ้น!', 'ข่าวนี้เช็กแล้วจริง แชร์ได้'] }
+    ] },
   over: 'หมดแรงแล้ว เก่งมาก!', record: 'สถิติใหม่!', time: 'อยู่ได้นาน', next: 'อีก {t} จะได้เหรียญ{m}', top: 'ได้เหรียญทองแล้ว! ลองทำลายสถิติตัวเองดู',
   // หน้าล้างข้อมูล: รายการที่จะหายไป (หัวข้อและปุ่มของหน้านี้ หน้าหยุดพัก และหน้าเลือกพลัง อยู่ใน index.html)
   wipe: { stars: 'ดาว {n} ดวง', medals: 'ผ่านแล้ว {n} ด่าน', saves: 'เกมที่เล่นค้าง', best: 'สถิติศึกพายุดาว {t}' }
@@ -7621,6 +7688,233 @@ const Herd = (() => {
 })();
 </script>
 <script>
+/* ศึกพายุดาว: เหตุการณ์กลางสนามที่ใช้ความรู้ทั้ง 5 ด่าน และโล่ของหัวหน้าฝูง
+   ไม่หยุดเกมมาถาม: ความรู้บอกว่าควรฟาดอะไร เหยียบอะไร วิ่งไปหาใคร; ไม่ทำอะไรเลย = ไม่ได้และไม่เสีย
+   ของแต่ละชิ้นในเหตุการณ์ (it) = { x, z, look, name, text, r + need: ยืนในวงกี่วินาที, hp: ฟาดกี่ครั้ง, good: true ถูก / false ผิด, on: เกิดอะไรขึ้น } */
+function makeWise(S) {
+  const T = THREE, W6 = Content6.wise, TP = W6.topics, $ = i => document.getElementById(i), { P, rnd, pickOne, snd, fx, ui } = S, PI = Math.PI,
+    cl = (v, a, b) => Math.max(a, Math.min(b, v)), clean = s => s.replace(/\*/g, '').replace(/\|/g, '<br>'), dist = o => Math.hypot(o.x - P.x, o.z - P.z);
+  const EV = { gap: 27, first: 26, len: [20, 18, 18, 18, 30], ease: 4, boost: 20,
+    aid: 2 }; // จังหวะเหตุการณ์ (วินาที); aid = พลาดเรื่องเดิมกี่ครั้งภูตแสงจึงชี้
+  const miss = [0, 0, 0, 0, 0], met = [0, 0, 0, 0, 0]; let its = [], ev = null, foe = null, st, askT = 0, bait = [], stack = [];
+
+  // ── ของประกอบฉาก: สร้างครั้งเดียวแล้วหมุนเวียนใช้ ──
+  const model = f => { const g = new T.Group(), o = new T.Group(); f(g);
+    Herd.bake(g, .05).forEach(p => { const m = new T.Mesh(p.geo, p.mat); m.castShadow = false; o.add(m); }); o.visible = false; S.scene.add(o); return o; },
+    many = (n, f) => Array.from({ length: n }, (_, i) => model(g => f(g, i))), C = Clay;
+  const props = {
+    sign: many(3,
+      g => { C.cap(g, .08, 1, '#a86b38', 0, .5, 0); C.puff(g, [[-.85, .9], [.85, .9], [.85, 2], [-.85, 2]], .12, .06, '#fff6df', 0, 0, .05);
+        for (const y of [1.65, 1.4, 1.15]) C.cap(g, .045, .9, '#b9a4e6', 0, y, .2, 0, 0, PI / 2); C.B(g, .09, '#ff5f8f', 0, 1.9, .2); }),
+    gift: many(2, (g, i) => { Cast.giftBox(g, ['#ff8fbd', '#8fd8ff'][i]); }),
+    lens: many(3,
+      g => { C.tor(g, .34, .075, '#f0a000', 0, 1, 0); C.B(g, .3, '#bfeaff', 0, 1, 0, 1, 1, .22); C.cap(g, .075, .42, '#8a5a34', .4, .58, 0, 0, 0, .72); }),
+    news: many(1,
+      g => { C.cap(g, .1, .7, '#7a4fd0', 0, .4, 0); C.puff(g, [[-1, .75], [1, .75], [1, 2.05], [-1, 2.05]], .16, .08, '#ffffff', 0, 0, 0);
+        C.puff(g, [[-.82, 1.62], [.82, 1.62], [.82, 1.9], [-.82, 1.9]], .06, .03, '#e8337a', 0, 0, .12);
+      for (const y of [1.42, 1.2, .98]) C.cap(g, .045, 1.2, '#b7c3da', 0, y, .14, 0, 0, PI / 2); }),
+    lock: many(1,
+      g => { C.tor(g, .3, .085, '#c6d2ea', 0, 1.02, 0); C.puff(g, [[-.46, .25], [.46, .25], [.46, 1], [-.46, 1]], .3, .08, '#ffc22e', 0, 0, 0);
+        C.B(g, .1, '#5a4300', 0, .66, .24); })
+  };
+  const flat = (geo, op, y) => { const m = new T.Mesh(geo.rotateX(-PI / 2), new T.MeshBasicMaterial({ transparent: true, opacity: op, depthWrite: false }));
+    m.position.y = y; m.visible = false; m.renderOrder = 1; S.scene.add(m); return m; },
+    rings = Array.from({ length: 5 },
+      () => [flat(new T.CircleGeometry(1, 40), .3, .018), flat(new T.RingGeometry(.92, 1, 48), .95, .021), flat(new T.CircleGeometry(1, 40), .55, .02)]);
+  const bubble = new T.Mesh(new T.SphereGeometry(1.15, 24, 16),
+    new T.MeshBasicMaterial({ color: '#7fe3ff', transparent: true, opacity: .3, depthWrite: false }));
+  bubble.visible = false; bubble.renderOrder = 6; S.scene.add(bubble);
+  const shield = new T.Mesh(bubble.geometry, new T.MeshBasicMaterial({ color: '#a45cf0', transparent: true, opacity: .42, depthWrite: false }));
+  shield.visible = false; shield.renderOrder = 6; S.scene.add(shield);
+  const tags = Array.from({ length: 6 },
+    () => { const e = document.createElement('div'); e.className = 'sTag'; e.hidden = true; $('sTags').append(e); return e; });
+
+  const say = (s, kind = '', t = 3.6) => { const e = $('sAsk'); e.className = kind; $('sAskT').innerHTML = ui.keyed(s); e.hidden = false; askT = t; };
+  const clear = () => { its = []; bait = []; };
+  const free = () => { const p = Save.progress().passed, l = [0, 1, 2, 3, 4].filter(i => Boot.dev || p.includes(i + 1)); return l.length ? l : [0]; };
+  // ภูตแสงชี้ให้เมื่อพลาดเรื่องเดิมบ่อย หรือเปิดเฉลยในโหมดทดสอบ
+  const guide = k => miss[k] >= EV.aid || !!(Boot.dev && Boot.dev.opt && Boot.dev.opt.ans);
+
+  // ── ผลของการตัดสินใจ ──
+  function mark(k, ok) { st.by[k][ok ? 0 : 1]++; st.total++; if (!ok) { st.streak = 0; miss[k]++; } else { st.right++; st.streak++; miss[k] = 0; } chips(); }
+  function prize(k) { S.boost(TP[k].pal, EV.boost);
+    if (st.streak >= 3) { st.streak = 0; P.big = 1; S.later(1.6, () => { S.say(W6.three, 'good'); snd('perfect'); chips(); }); } }
+  const chips = () => { const n = st.streak; $('sStreak').innerHTML = `${W6.chip} ${[0, 1, 2].map(i => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}`;
+    $('sStreak').hidden = !st.total; };
+  /* จบเหตุการณ์: แสดงว่าอันไหนถูกและเพราะอะไรครู่หนึ่ง โดยเกมเดินต่อ */
+  function close(ok, why) { const k = ev.k; mark(k, ok); its.forEach(o => { o.need = o.hp = 0; o.show = o.good === undefined ? '' : o.good ? 'yes' : 'no'; });
+    ev.end = 3.4; snd(ok ? 'right' : 'wrong');
+    say(`<b>${ok ? W6.yes : W6.no}</b> ${why}`, ok ? 'good' : 'bad'); if (ok) { prize(k); fx.at(P.z).ready(P.x, .8); } }
+  const shower = (x, z, n, v) => {
+    for (let i = 0; i < n; i++) { const a = i * 2.4, r = .28 * Math.sqrt(i + 1); S.gem(x + Math.cos(a) * r, z + Math.sin(a) * r, v); } };
+  const crowd = (x, z, n, id) => {
+    for (let i = 0; i < n && S.live() < S.cap() + 8; i++) { const a = i / n * PI * 2;
+      S.add(id, x + Math.cos(a) * 3.6, z + Math.sin(a) * 3.6, { way: 'walk' }); } };
+  const bank = [[], [], [], [], []],
+    deal = (k, l) => {
+      if (!bank[k].length) { bank[k] = l.map((_, i) => i);
+        for (let i = bank[k].length; --i > 0;) { const j = Math.random() * (i + 1) | 0; [bank[k][i], bank[k][j]] = [bank[k][j], bank[k][i]]; } }
+      return l[bank[k].pop()]; };
+
+  // ── เหตุการณ์ทั้ง 5 ──
+  const at = (x, z) => ({ x: P.x + x, z: P.z + z }), wide = () => cl(S.view.w * .62, 2.9, 5.2), side = () => Math.random() < .5 ? -1 : 1;
+  const START = [
+    k => {
+      const X = wide(), type = Math.random() * 3 | 0, bad = pickOne(Content.bad[type]), a = Math.random() * 12 | 0,
+        b = (a + 1 + (Math.random() * 11 | 0)) % 12, l = [[bad, 1], [Content.ok[a][0], 0], [Content.ok[b][0], 0]].sort(() => Math.random() - .5);
+      l.forEach(([t, w], i) => its.push({ ...at(...[[-X, -.8], [X, -.8], [0, 3.3]][i]), look: 'sign', text: t, hp: 2, good: !!w,
+        on() { const o = this;
+          if (w) { snd('crumple'); fx.at(o.z).pop(o.x, 1.4, 14); shower(o.x, o.z, 6, 2); o.gone = true;
+            close(true, Content.types[type].full); } else close(false, 'ใบไม่เหมาะสมคืออีกใบ เพราะ' + Content.types[type].full); } }));
+      ev.tick = dt => {
+        if ((ev.call = (ev.call || 1.5) - dt) <= 0) { ev.call = 1.5; const o = its.find(o => o.good && !o.gone);
+          if (o && S.live() < S.cap()) { S.add('mushroom', o.x + rnd(-.8, .8), o.z + 1); fx.at(o.z).pop(o.x, 1, 4); } } }; },
+    k => { const X = wide(), s = side(), [n, t] = deal(k, TP[k].list), q = at(-s * X, -.4);
+      for (let i = 0; i < 7; i++) bait.push({ x: q.x + Math.cos(i * .9) * 1.15, z: q.z + Math.sin(i * .9) * 1.15 });
+      its.push({ ...q, look: '#mask', name: n, text: t, r: 1.8, need: .5, good: false,
+        on() { bait = []; this.gone = true; crowd(this.x, this.z, 9, 'mask'); snd('curse'); close(false, TP[k].no); } },
+        { ...at(s * X, .6), look: '+mushroom', name: W6.adult[0], text: W6.adult[1], r: 1.5, need: .9, good: true,
+          on() { P.guard = 1; bait = []; snd('heal'); close(true, TP[k].yes); } }); },
+    k => {
+      const X = wide(), s = side(), t = TP[k], f = deal(k, t.fake), r = pickOne(t.real),
+        win = () => { const o = its.find(o => o.good); shower(o.x, o.z, 9, 2); its.forEach(q => { q.gone = true; fx.at(q.z).pop(q.x, .8, 10); });
+          close(true, t.yes.replace('{w}', f[2])); };
+      its.push({ ...at(-s * X, -.6), look: 'gift', name: f[0], text: f[1], r: 1.25, need: .6, hp: 2, good: false, alt: 1,
+        on(hit) { if (hit) { win(); return; } this.gone = true; fx.at(this.z).pop(this.x, .8, 12); const p = S.lockPal(), n = p ? S.palName(p) : 'ท่าใหญ่';
+          if (!p) P.big = 0; close(false, t.lost.replace('{w}', f[2]).replace('{p}', n)); if (p) ev.then = () => fix(k, p); } },
+        { ...at(s * X, -.6), look: 'gift', name: r[0], text: r[1], r: 1.25, need: .6, hp: 2, good: true,
+          on(hit) { if (hit) { this.gone = true; close(false, t.no.replace('{w}', f[2])); } else win(); } }); },
+    k => { const X = wide(), s = side(), [id, n, thing] = deal(k, TP[k].list), q = at(s * X, -1.9);
+      for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .33 * Math.sqrt(i); bait.push({ x: q.x + Math.cos(a) * r, z: q.z + Math.sin(a) * r }); }
+      its.push({ ...q, look: '', name: thing, text: '', r: 1.45, need: .4, good: false,
+        on() { bait = []; crowd(this.x, this.z, 5, 'mole'); snd('spread'); close(false, TP[k].no); } },
+        { ...at(s * X, 2), look: '+' + id, name: n, text: TP[k].say, r: 1.4, need: 1.8, good: true,
+          on() { bait = []; shower(q.x, q.z, 14, 2); snd('heal'); close(true, TP[k].yes); } }); },
+    k => {
+      const X = wide(), [ok, head, ans] = deal(k, TP[k].list), t = TP[k],
+        n = { ...at(0, -3.3), look: 'news', text: head, r: 1.5, need: .9, hp: 2, news: 1, on(hit) {
+        if (ev.got < 3) { if (hit) { this.hp = 2; say(t.wait); return; } if (!ok) crowd(P.x, P.z, 12, 'cloud'); this.good = !!ok; close(false, t.rash[ok]);
+          return; }
+        if (!!ok === !hit) { this.good = true;
+          if (ok) { S.cheer(); } else { this.gone = true; snd('crumple'); fx.at(this.z).pop(this.x, 1.3, 14); shower(this.x, this.z, 9, 2); }
+          close(true, t.yes[ok]); } else { if (!ok) crowd(P.x, P.z, 12, 'cloud'); this.good = false; close(false, t.no[ok]); } } };
+      ev.got = 0; ev.ok = ok; its.push(n);
+      Content5.lists.check.forEach((c, i) => its.push({ ...at(...[[-X, .2], [X, .2], [0, 3.5]][i]), look: 'lens', name: c, text: '', r: 1.05, need: .05,
+        lens: 1, on() { this.gone = true; ev.got++; snd('gem'); fx.at(this.z).pop(this.x, .8, 8);
+        n.text += `<br><s class="${ok ? 'y' : 'n'}">${c}: ${ans[i]}</s>`;
+        if (ev.got === 3) { say(t.then, '', 99); ev.t = Math.max(ev.t, 14); snd('unlock'); } } })); }
+  ];
+  // เผลอกดกล่องหลอก: บอกผู้ใหญ่ แล้วเปลี่ยนรหัสผ่าน จึงได้พลังคืน (ไม่ทำก็คืนเองใน 35 วินาที)
+  function fix(k, p) { const t = TP[k], X = wide(), s = side(), n = S.palName(p), back = () => { S.unlock(p); clear(); ev = null; st.next = st.t + EV.gap; };
+    ev = { k, t: 35, fix: 1, over: back }; say(t.fix[0].replace('{p}', n), 'bad', 99);
+    its = [{ ...at(-s * X, .4), look: '+mushroom', name: W6.adult[0], text: W6.adult[1], r: 1.5, need: .7, good: true,
+      on() { snd('quest'); this.need = 0; this.good = undefined; say(t.fix[1], '', 99);
+      its.push({ x: this.x + s * 3.6, z: this.z + 1.6, look: 'lock', name: W6.lock, text: '', r: 1.4, need: .9, good: true,
+        on() { snd('unlock'); fx.at(this.z).ready(this.x, .8); back(); say(t.back, 'good'); } }); } }]; }
+
+  function start(k) { clear(); ev = { k, t: EV.len[k], age: 0 }; met[k]++; st.met[k]++; st.last = k; START[k](k);
+    const s = Save.storm().seen, first = !s.includes(k); if (first) Save.stormPut({ seen: [...s, k] });
+    ev.tip = first && k !== 0 && k !== 2 || guide(k); say(first ? TP[k].tell : TP[k].ask, '', 99); snd('quest'); st.ease = EV.ease;
+    its.forEach(o => fx.at(o.z).pop(o.x, .8, 6)); }
+  function pick() { const l = free(), z = Math.floor(st.t / 60); if (z < 5 && l.includes(z) && !st.met[z]) return z;
+    const m = Math.min(...l.map(i => st.met[i])), q = l.filter(i => st.met[i] === m), r = q.filter(i => i !== st.last); return pickOne(r.length ? r : q); }
+
+  // ── โล่ของหัวหน้าฝูง: เหยียบวิธีรับมือที่ตรงกับข้อความ ──
+  const CLASH = [[1, 2], [3, 4, 0], [3, 4, 0], [1, 2, 4], [1, 2, 3]]; // วิธีรับมือของเรื่องอื่นที่ไม่กำกวมเมื่อใช้เป็นตัวหลอก
+  function guard(e) { const l = free(), k = pickOne(l.filter(i => i !== st.lastG).length ? l.filter(i => i !== st.lastG) : l); st.lastG = k;
+    e.guard = { k, text: pickOne(TP[k].shield), on: 0 }; foe = e; }
+  function pads() {
+    const g = foe.guard, X = wide(), no = CLASH[g.k].slice().sort(() => Math.random() - .5).slice(0, 2),
+      l = [g.k, ...no].filter(i => !(g.out || []).includes(i)).sort(() => Math.random() - .5);
+    its = [];
+    l.forEach((i, n) => its.push({ ...at(...[[-X, .7], [X, .7], [0, 3.6]][n]), look: '', name: TP[i].reply, text: '', r: 1.35, need: .45, good: i === g.k,
+      on() { const e = foe, first = !g.out;
+      if (i === g.k) { if (first) { mark(g.k, true); prize(g.k); } e.guard = null; e.st = ''; e.cd = 3; e.stun = 2.4; its = []; foe = null; snd('shatter');
+        fx.at(e.z).ring(e.x, .1, 3.4, '#b98cff', .5, '#b98cff'); fx.pop(e.x, 1.5, 16); say(`<b>${W6.broke}</b>`, 'good', 2.6); return; }
+      if (first) mark(g.k, false); (g.out = g.out || []).push(i); this.gone = true; snd('wrong'); say(`<b>${W6.no}</b> ${W6.guard}`, 'bad', 99);
+      S.mark(P.x, P.z, 2.1, .95, z => { snd('slam'); fx.at(z.z).slam(z.x, 0); if (Math.hypot(P.x - z.x, P.z - z.z) < z.r) S.hurt(z.x, z.z); }); } })); }
+
+  function tick(dt) { st.ease = Math.max(0, st.ease - dt);
+    if (foe) { const g = foe.guard;
+      if (foe.pure || !g) { its = []; foe = null;
+        askT = Math.min(askT, .1); } else if (!g.on) {
+          if (dist(foe) < Math.min(9, S.view.n)) { g.on = 1; g.tip = guide(g.k); pads(); st.ease = 3; snd('block');
+            say(W6.guard, '', 99); } } else if (its.length &&
+            its.every(o => dist(o) > 11)) pads(); }
+    if (ev) { ev.age += dt;
+      if (ev.end) { if ((ev.end -= dt) <= 0) { const f = ev.then; clear(); ev = null; st.next = st.t + EV.gap; if (f) f(); } } else {
+        if (ev.tick) ev.tick(dt); if ((ev.t -= dt) <= 0) { if (ev.over) ev.over(); else { clear(); ev = null; st.next = st.t + EV.gap; } askT = .1; } } }
+    else if (!foe && !S.boss() && st.t >= st.next && S.card() === 0) start(pick());
+    for (const o of its.slice()) { o.age = (o.age || 0) + dt; o.shake = Math.max(0, (o.shake || 0) - dt * 4); if (!o.need || o.gone) continue;
+      o.p = cl((o.p || 0) + (dist(o) < o.r && P.dodge <= 0 ? dt : -dt * 1.5), 0, o.need); if (o.p >= o.need) { o.p = 0; o.on(false); break; } }
+    its = its.filter(o => !o.gone); }
+  // เรียกตอนฟาดหาง: ป้ายและกล่องต้องฟาด 2 ครั้ง กันฟาดโดนโดยไม่ตั้งใจตอนสู้กับศัตรู
+  function swing(r) {
+    for (const o of its.slice()) if (o.hp > 0 && dist(o) < r + .35) { o.shake = 1; snd('block'); fx.at(o.z).pop(o.x, 1, 4);
+      if (--o.hp <= 0) { o.on(true); break; } }
+    its = its.filter(o => !o.gone); }
+
+  // ── วาด ──
+  const goal = () => { if (foe && foe.guard && foe.guard.on) return its.find(o => o.good); if (!ev || ev.end) return null;
+    if (ev.got !== undefined) return ev.got < 3 ? its.find(o => o.lens) : its.find(o => o.news); return its.find(o => o.good); };
+  const tipOn = () => foe ? foe.guard && foe.guard.tip : ev && (ev.tip || ev.fix);
+  function draw(t, put, shade) { for (const k in props) props[k].forEach(m => m.visible = false); const used = {}, tip = tipOn() ? goal() : null; let r = 0;
+    rings.forEach(l => l.forEach(m => m.visible = false));
+    for (const o of its) { const s = Math.min(1, .3 + (o.age || 0) * 4), wob = Math.sin(t * 40) * (o.shake || 0) * .2; o.tip = o === tip;
+      if (o.look && props[o.look]) { const m = props[o.look][used[o.look] = (used[o.look] || 0)]; used[o.look]++;
+        if (m) { m.visible = true; m.position.set(o.x, o.look === 'lens' ? Math.abs(Math.sin(t * 3)) * .2 : 0, o.z);
+          m.rotation.set(-.25, o.look === 'gift' ? .4 : 0, wob); m.scale.setScalar(s * (o.look === 'gift' ? 1.05 : 1)); shade(o.x, o.z, 1.7); } }
+      else if (o.look) { const pure = o.look[0] === '+', big = o.look === '+mushroom' ? 1.35 : 1.1;
+        put(o.look.slice(1), pure || !o.show && o.look === '#mask', o.x, o.look === '#mask' ? .4 + Math.sin(t * 3) * .1 : Math.abs(Math.sin(t * 4)) * .08,
+          o.z, Math.atan2(P.x - o.x, P.z - o.z) * .5, big * s);
+        shade(o.x, o.z, 1.7); }
+      if (o.r && !o.lens && (o.need || o.show) && rings[r]) {
+        const [a, b, c] = rings[r++], col = o.show === 'yes' ? '#2fbf66' : o.show === 'no' ? '#e8337a' : o.tip ? '#ffb400' : '#5b2fb0';
+        for (const m of [a, b, c]) { m.visible = true; m.position.x = o.x; m.position.z = o.z; m.material.color.set(m === a && !o.show ? '#ffffff' : col); }
+        a.scale.setScalar(o.r * s); b.scale.setScalar(o.r * s * (1 + (o.tip ? Math.sin(t * 6) * .05 : 0)));
+        c.scale.setScalar(Math.max(.001, o.r * (o.p || 0) / (o.need || 1))); } }
+    bubble.visible = !!P.guard; if (P.guard) { bubble.position.set(P.x, .75, P.z); bubble.scale.setScalar(1 + Math.sin(t * 4) * .03); }
+    shield.visible = !!(foe && foe.guard);
+    if (shield.visible) { shield.position.set(foe.x, foe.id === 'chief' ? 1.5 : 1, foe.z);
+      shield.scale.setScalar((foe.id === 'chief' ? 1.95 : 1.75) + Math.sin(t * 5) * .05); } }
+  /* ป้ายข้อความเป็น HTML ลอยเหนือของแต่ละชิ้น ถ้าของอยู่นอกจอ ป้ายจะเกาะขอบจอพร้อมลูกศรชี้ทาง */
+  const V = new T.Vector3(); let box = null, boxT = 0;
+  function labels(dt) { const w = innerWidth, h = innerHeight;
+    if ((boxT -= dt) <= 0) { boxT = .15; const r = i => $(i).getBoundingClientRect();
+      box = { mid: r('sMid'), low: r('sLow').top, pow: r('sPow'), left: r('sLeft'), right: r('sRight') }; }
+    const l = its.filter(o => (o.name || o.text) && !o.gone).map(o => [o,
+      o.look === 'sign' || o.look === 'news' ? 2.4 : o.look === '+mushroom' ? 2.3 : o.look ? 1.75 : .2]);
+    if (foe && foe.guard && foe.guard.on) l.push([{ x: foe.x, z: foe.z, text: `“${foe.guard.text}”`, foe: 1 }, foe.id === 'chief' ? 3.4 : 1.9 * foe.s]);
+    stack = [];
+    tags.forEach((e, i) => { const q = l[i]; e.hidden = !q; if (!q) return;
+      const [o, y] = q, bar = o.p > .06 && !o.lens ? 1 : 0, html = (o.name ? `<b>${o.name}</b>` : '') + (o.text ? `<span>${clean(o.text)}</span>` : '');
+      if (e.dataset.v !== html) { e.dataset.v = html; e.innerHTML = html + '<u></u>'; e.w = 0; }
+      const c = 'sTag ' + (o.show || (o.foe ? 'foe' : o.tip ? 'tip' : '')); if (e.className !== c) { e.className = c; e.w = 0; }
+      if (!e.w) { e.w = e.offsetWidth; e.h = e.offsetHeight; }
+      V.set(o.x, y, o.z).project(S.cam);
+      const px = (V.x + 1) / 2 * w, py = (1 - V.y) / 2 * h, x = cl(px, e.w / 2 + (box.pow.height > box.pow.width ? box.pow.right + 6 : 8), w - e.w / 2 - 8);
+      let top = box.mid.bottom + 6;
+      if (x +
+        e.w / 2 < box.mid.left - 6) top = box.left.right > x - e.w / 2 ? box.left.bottom + 6 : 30; else if (x - e.w / 2 > box.mid.right +
+          6) top = box.right.bottom + 8;
+      let b = cl(py, top + e.h, Math.max(top + e.h, box.low - 8));
+      for (const s of stack) if (Math.abs(s.x - x) < (s.w + e.w) / 2 + 4 && b - e.h < s.b + 4 && b > s.b - s.h - 4) b = s.b + e.h + 5;
+      stack.push({ x, b, w: e.w, h: e.h }); const far = Math.hypot(px - x, py - b) > 46;
+      e.style.transform = `translate(${(x - e.w / 2).toFixed(1)}px,${(b - e.h).toFixed(1)}px)`; const u = e.lastChild;
+      u.className = far ? 'ar' : bar ? 'pr' : '';
+      if (far) u.style.transform = `rotate(${Math.atan2(py - b + e.h / 2, px - x).toFixed(2)}rad)`; else { u.style.transform = '';
+        u.style.width = bar ? o.p / o.need * 100 + '%' : ''; } });
+    if (askT > 0 && askT < 90 && (askT -= dt) <= 0) $('sAsk').hidden = true; const f = ev && !ev.end && !ev.fix ? cl(ev.t / EV.len[ev.k], 0, 1) : 0;
+    $('sAskB').style.width = f * 100 + '%'; }
+  return { EV, topics: TP, tick, swing, draw, labels, guard, start, goal, miss, clear, fix,
+    reset(s) {
+      st = Object.assign(s, { by: TP.map(() => [0, 0]), met: [0, 0, 0, 0, 0], total: 0, right: 0, streak: 0, next: EV.first, ease: 0, last: -1, lastG: -1 });
+      clear(); ev = foe = null; askT = 0; $('sAsk').hidden = true; tags.forEach(e => e.hidden = true); chips(); P.guard = 0; },
+    get its() { return its; }, get bait() { return bait; }, get ev() { return ev; }, get foe() { return foe; },
+      get busy() { return !!ev || !!(foe && foe.guard && foe.guard.on); }, open: free };
+}
+</script>
+<script>
 /* โหมดพิเศษ "ศึกพายุดาว": ลานกว้างไม่มีขอบ มองจากมุมสูง ฝูงศัตรูมากขึ้นตามเวลา เก็บผลึกแล้วเลือกพลัง
    แกน x = ซ้ายขวา, z = ลึกเข้าไป (บวก = เข้าหากล้อง); ศัตรูทั้งฝูงวาดด้วย Herd; ข้อความอยู่ใน content6.js
    ทุกตัวเลขความยากอยู่ใน RULE และ KIND */
@@ -7698,7 +7992,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
   const flatGeo = new T.PlaneGeometry(1, 1).rotateX(-PI / 2),
     shade = many(flatGeo, new T.MeshBasicMaterial({ map: Clay.shadowTex(), transparent: true, depthWrite: false }), 124, -1),
     gemM = many(new T.OctahedronGeometry(.2).scale(1, 1.35, 1), new T.MeshStandardMaterial({ roughness: .2, emissive: '#ffffff', emissiveIntensity: .18 }),
-      150),
+      170),
     shotM = many(new T.SphereGeometry(.24, 14, 10), new T.MeshLambertMaterial({ emissive: '#ff3f6a', emissiveIntensity: .55 }), 60),
     starM = many(Clay.star(new T.Group(), .42, '#ffd23f', 0, 0, 0).geometry.clone().rotateX(-PI / 2),
       new T.MeshStandardMaterial({ color: '#ffd23f', roughness: .3, emissive: '#ffb400', emissiveIntensity: .5 }), 4);
@@ -7732,14 +8026,16 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     dx: 0, dz: 1 };
   let E = [], gems = [], shots = [], goos = [], drops = [], pw = {}, st = null, stick = null, zone = 0, mix = 1, view = { w: 11, n: 9, s: 6, k: 1 }, cx = 0,
     cz = 0, card = [], pickT = 0, loaded = false, wantLow = 0;
+  /* ผลจากเหตุการณ์ความรู้ (wise.js): boost = พลังแรงขึ้นกี่วินาที, guest = เพื่อนที่ยังไม่มีแต่มาช่วยชั่วคราว, pw[k].lock = โดนล็อก */
+  let boost = {}, guest = {}; const strong = k => boost[k] > 0 ? 1.5 : 1;
   const lv = k => pw[k] ? pw[k].lv : 0, cap = () => wantLow ? RULE.capLow : RULE.cap, reach = () => 2.05 * (1 + lv('tail') * .22),
     dmg = () => 2 + lv('tail') * .8;
-  const fresh = () => { E = []; gems = []; shots = []; goos = []; drops = []; pw = {};
+  const fresh = () => { E = []; gems = []; shots = []; goos = []; drops = []; pw = {}; boost = {}; guest = {};
     Object.assign(P, { x: 0, z: 0, vx: 0, vz: 0, a: .4, hp: 5, max: 5, inv: 0, fade: 0, dodge: 0, dcd: 0, atk: 0, n: 0,
     next: 0, hurt: 0, big: 0, bigT: 0, dx: 0, dz: 1 }); fx.clear();
       [...zoneA, ...zoneB, ...lane, ...gooM, ...rays, ...jets, ...bolts, ...crowns, ...hearts].forEach(m => m.visible = false);
     st = { t: 0, lv: 1, xp: 0, saved: 0, spawn: .5, rush: RULE.rushEvery, chief: 0, over: 0, stop: 0, calm: 0, heart: 30, tip: 'move', moved: 0, rolled: 0,
-      won: null, best: Save.storm().best, zone: 0, hits: 0 };
+      won: null, best: Save.storm().best, zone: 0, hits: 0, plan: [] }; wise.reset(st); plan();
     card = []; cx = cz = 0; paintZone(0, true); };
 
   // ── ฉากเปลี่ยนทุก 1 นาที: พื้นใหม่ค่อย ๆ ทับพื้นเดิม ของตกแต่งเดิมหดลงแล้วของใหม่ผุดขึ้น ──
@@ -7761,20 +8057,26 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
   function add(id, x, z, o = {}) { const k = KIND[id] || KIND.mushroom, m = st.t / 60, hp = (o.hp || k.hp * RULE.hp(m));
     const e = { id, k, x, z, vx: 0, vz: 0, kx: 0, kz: 0, hp, max: hp, sp: k.sp * rnd(.88, 1.12) * RULE.speed(m), s: .92, r: .5, a: 0,
     t: rnd(0, 6), cd: rnd(1.4, 3), st: '', lit: 0, pure: 0, slow: 0, xp: k.xp, fly: k.fly || 0, way: k.way || 'walk', ...o }; E.push(e); return e; }
+  // แผนฝูงต่อไป: ศัตรูจะออกมาตามนี้จริง กราฟในหน้าเลือกพลังจึงเชื่อได้; ตัวแรกในแผนคือชนิดที่มากที่สุด
+  const pack = () => { const m = st.t / 60; return WAVES[m < 5 ? m | 0 : (st.wave || 0)]; };
+  function plan() { if (st.t >= 300) st.wave = Math.random() * 5 | 0;
+    const l = [...new Set(pack())].filter(i => i !== 'candy').sort(() => Math.random() - .5), n = [11 + (Math.random() * 3 | 0), 5, 3], out = [];
+    l.slice(0, 3).forEach((id, i) => { for (let j = 0; j < n[i]; j++) out.push(id); }); st.most = l[0]; st.plan = out.sort(() => Math.random() - .5); }
   const live = () => E.reduce((n, e) => n + (e.pure ? 0 : 1), 0);
-  function spawn(dt) { const m = st.t / 60, list = WAVES[m < 5 ? m | 0 : (st.wave || 0)]; st.spawn -= dt; if (st.calm > 0) return;
-    if (st.spawn <= 0) { st.spawn = RULE.every(m); if (m >= 5 && Math.random() < .12) st.wave = Math.random() * 5 | 0;
-      if (live() < Math.min(cap(), RULE.alive(m))) { const id = pickOne(list), [x, z] = rim();
+  function spawn(dt) { const m = st.t / 60, list = pack(); st.spawn -= dt; if (st.calm > 0) return;
+    if (st.spawn <= 0) { st.spawn = RULE.every(m); 
+      if (live() < Math.min(cap(), RULE.alive(m))) { if (!st.plan.length) plan();
+        const [x, z] = rim(), id = list.includes('candy') && !wise.busy && Math.random() < .2 ? 'candy' : st.plan.shift();
         if (id === 'candy') candies(Math.min(5, 2 + (m | 0))); else add(id, P.x + x, P.z + z); } }
     // ฝูงล้อมเป็นวง เว้นช่องให้หนีหรือกลิ้งฝ่าออกไปได้
-    if ((st.rush -= dt) <= 0) { st.rush = Math.max(24, RULE.rushEvery - m * 3);
-      const n = Math.min(cap() + 6 - live(), 10 + (m * 2 | 0)), id = pickOne(list.filter(i => i !== 'candy')), a0 = rnd(0, 6.3),
+    if ((st.rush -= dt) <= 0 && wise.busy) st.rush = 6; else if (st.rush <= 0) { st.rush = Math.max(24, RULE.rushEvery - m * 3);
+      const n = Math.min(cap() + 6 - live(), 10 + (m * 2 | 0)), id = st.most, a0 = rnd(0, 6.3),
         r = Math.min(9.5, view.w * 1.1 + 1.5);
       if (n > 5) { say(C6.rush, 'bad'); snd('horn');
         for (let i = 0; i < n; i++) { const a = a0 + i / n * PI * 1.65;
           add(id, P.x + C(a) * r * 1.1, P.z + S(a) * r, { sp: KIND[id].sp * .8, way: 'walk', pop: 0 }); } } }
     const due = st.chief < RULE.chiefs.length ? RULE.chiefs[st.chief] : 330 + (st.chief - RULE.chiefs.length) * RULE.chiefEvery;
-    if (st.t >= due) { chief(st.chief++); } }
+    if (st.t >= due && !wise.busy && !bossE()) { chief(st.chief++); } }
   // ลูกอมกลิ้งเรียงแถวผ่านตัวเรา มีแถบแดงบอกแนวก่อน 1 วินาที
   function candies(n) { const a = rnd(0, 6.3), dx = C(a), dz = S(a), far = Math.max(view.w, view.n) + 3;
     if (lane.some(l => l.t > 0) || bossE() && st.t < 300) return; say(C6.roll, 'bad'); snd('warn');
@@ -7783,10 +8085,12 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       l.position.z = P.z + dx * o; l.rotation.y = Math.atan2(dx, dz); l.scale.set(.9, 1, far * 2); } }
   function chief(n) { const id = CHIEF[n % CHIEF.length], m = st.t / 60, hp = [46, 110][n] || 170 * Math.pow(1.45, n - 2); say(C6.chief, 'bad'); snd('curse');
     const [x, z] = rim();
-    add(id, P.x + x, P.z + z, { boss: 1, hp, sp: 1.7 + m * .06, s: id === 'chief' ? 1.55 : 2.1, r: 1.25, xp: 0, way: 'chief', cd: 2.4, n, fly: 0 }); }
+    add(id, P.x + x, P.z + z, { boss: 1, hp, sp: 1.7 + m * .06, s: id === 'chief' ? 1.55 : 2.1, r: 1.25, xp: 0, way: 'chief', cd: 2.4, n, fly: 0 });
+    wise.guard(E[E.length - 1]); }
   const bossE = () => E.find(e => e.boss && !e.pure);
   /* ศัตรูโดนตี: n = แรง, (kx, kz) = ทิศที่กระเด็น */
-  function hitE(e, n, kx = 0, kz = 0, soft) { if (e.pure) return; e.hp -= n; e.lit = 1; const w = e.boss ? .14 : 1; e.kx += kx * w; e.kz += kz * w;
+  function hitE(e, n, kx = 0, kz = 0, soft) { if (e.pure) return; if (e.guard) n *= .15; e.hp -= n; e.lit = 1; const w = e.boss ? .14 : 1; e.kx += kx * w;
+    e.kz += kz * w;
     if (e.st === 'warn' && !e.boss) { e.st = ''; e.cd = 1.6; }
     if (!soft && fxn < 6) { fxn++; fx.at(e.z).hit(e.x, .8 + e.fly, kx < 0 ? -1 : 1, !!e.boss); } if (e.hp <= 0) cure(e); }
   let fxn = 0, sing = 0;
@@ -7799,7 +8103,9 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
   const gem = (x, z, v) => { if (gems.length > 140) { gems[gems.length - 1].v += v; return; } gems.push({ x, z, v, t: rnd(0, 6), y: .9, go: 0 }); },
     drop = (x, z) => { if (drops.length < hearts.length) drops.push({ x, z, t: 0 }); };
   function shoot(e, a, sp = 4.2) { if (shots.length < 60) shots.push({ x: e.x, z: e.z, vx: S(a) * sp, vz: C(a) * sp, life: 4 }); }
-  function hurt(x, z) { if (P.inv > 0 || P.dodge > 0 || P.bigT > 0 || st.over) return; P.hp--; st.hits++; P.inv = P.fade = RULE.inv(st.t / 60); P.hurt = .3;
+  function hurt(x, z) { if (P.inv > 0 || P.dodge > 0 || P.bigT > 0 || st.over) return;
+    if (P.guard) { P.guard = 0; P.inv = 1.2; snd('shatter'); fx.at(P.z).ring(P.x, .2, 2, '#7fe3ff', .4); say(C6.wise.block, 'good'); return; } P.hp--;
+    st.hits++; P.inv = P.fade = RULE.inv(st.t / 60); P.hurt = .3;
     const d = Math.hypot(P.x - x, P.z - z) || 1;
     P.vx = (P.x - x) / d * 9; P.vz = (P.z - z) / d * 9; fx.at(P.z).hurt(P.x, 0); snd('hurt'); hud.hp();
     E.forEach(e => { const q = Math.hypot(e.x - P.x, e.z - P.z);
@@ -7814,7 +8120,8 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       if (e.pure) { e.pure -= dt; e.x += e.dx * dt * 5; e.z += e.dz * dt * 5; e.a = Math.atan2(e.dx, e.dz); continue; }
       const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || .01; e.x += e.kx * dt; e.z += e.kz * dt; const f = Math.exp(-7 * dt); e.kx *= f;
       e.kz *= f; e.slow = Math.max(0, e.slow - dt);
-      if (st.calm > 0 || st.over) continue; const sp = e.sp * (e.slow > 0 ? .42 : 1); let ux = dx / d, uz = dz / d, go = sp; e.cd -= dt;
+      if (st.calm > 0 || st.over) continue; const sp = e.sp * (e.slow > 0 ? .42 : 1) * (st.ease > 0 ? .4 : 1); let ux = dx / d, uz = dz / d, go = sp;
+      e.cd -= dt;
       if (e.way === 'roll') { if (e.wait > 0) { e.wait -= dt; e.a = Math.atan2(e.dx, e.dz); continue; } ux = e.dx; uz = e.dz;
         if ((e.gone += dt) > 6) { e.dead = true; continue; } }
       if (e.way === 'weave') { const w = S(e.t * 3) * .9; [ux, uz] = [ux * C(w) - uz * S(w), ux * S(w) + uz * C(w)]; }
@@ -7829,6 +8136,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
         if (e.st === 'warn') { go = 0;
           if ((e.tm -= dt) <= 0) { e.st = ''; e.cd = rnd(2.4, 3.8); shoot(e, Math.atan2(dx, dz)); snd('swing'); } } else if (e.cd <= 0 && d < 7.5) {
             e.st = 'warn'; e.tm = .7; } }
+      if (e.stun > 0) { e.stun -= dt; e.a += dt * 5; continue; }
       if (e.way === 'chief') {
         if (e.st === 'slam') go = 0; else if (e.st === 'dash') { ux = e.dx; uz = e.dz; go = 9.5;
           if ((e.tm -= dt) <= 0) e.st = ''; } else if (e.cd <= 0 && d < 8) {
@@ -7885,7 +8193,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       if (!e.pure && d < r + e.r * .8) { hitE(e, n, dx / d * (slam ? 11 : 6.5), dz / d * (slam ? 11 : 6.5)); c++; } }
     // ฟาดลูกพลังของศัตรูให้แตกได้
     for (const q of shots) if (Math.hypot(q.x - P.x, q.z - P.z) < r + .3) { q.life = 0; fx.at(q.z).pop(q.x, .6, 4); }
-    if (c) { snd('hit'); st.stop = slam ? .06 : .03; } }
+    wise.swing(r); if (c) { snd('hit'); st.stop = slam ? .06 : .03; } }
   // ท่าใหญ่: คลื่นดาวกวาดทั้งจอ
   function burst() { P.big = 0; P.bigT = .9; snd('perfect'); snd('slam');
     for (let i = 0; i < 3; i++) { const c = ['#ffb400', '#ff5fa0', '#2fa8f0'][i]; fx.at(P.z).ring(P.x, .06 + i * .02, 5 + i * 3.2, c, .45 + i * .14, c); }
@@ -7901,40 +8209,45 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
   const line = (x, z, a, len, w, f) => { const ux = S(a), uz = C(a);
     for (const e of E) { if (e.pure) continue; const dx = e.x - x, dz = e.z - z, u = dx * ux + dz * uz;
       if (u > -.4 && u < len && Math.abs(dx * uz - dz * ux) < w + e.r) f(e, ux, uz); } };
-  function powers(dt, t) { const tick = (k, s) => { const p = pw[k]; if (!p || (p.t -= dt) > 0) return 0; p.t = s; return p.lv; }; let n;
+  function powers(dt, t) {
+    const tick = (k, s) => { const p = pw[k] || guest[k]; if (!p || p.lock || (p.t -= dt * (boost[k] > 0 ? 1.4 : 1)) > 0) return 0; p.t = s; return p.lv; };
+    let n;
     const any = E.some(e => !e.pure && Math.hypot(e.x - P.x, e.z - P.z) < view.w * 1.1);
     if (!any) { for (const k in pw) if (pw[k].t !== undefined) pw[k].t = Math.max(pw[k].t, .15); }
     if (n = tick('horn', lv('horn') > 2 ? 2.1 : 3.1)) { const r = [0, 3.2, 4.1, 4.5][n]; snd('horn'); friend('horn');
       fx.at(P.z).ring(P.x, .08, r, '#ff7fd0', .5); later(.12, () => fx.at(P.z).ring(P.x, .1, r * .75, '#ffd23f', .45));
       for (const e of E) { const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz) || .01;
-        if (!e.pure && d < r + e.r) hitE(e, [0, 1.6, 3, 3.6][n] * pace(), dx / d * 13, dz / d * 13, true); } }
+        if (!e.pure && d < r + e.r) hitE(e, [0, 1.6, 3, 3.6][n] * pace() * strong('horn'), dx / d * 13, dz / d * 13, true); } }
     if (n = tick('goo', 5)) { friend('goo'); snd('splash');
       for (let i = 0; i < (n > 2 ? 2 : 1); i++) { const e = pickOne(E.filter(q => !q.pure && Math.hypot(q.x - P.x, q.z - P.z) < 6)) || P;
         goos.push({ x: e.x, z: e.z, r: n > 1 ? 2.5 : 1.9, t: 4.6 }); } }
     if (n = tick('jet', 2.9)) { friend('jet'); snd('geyser'); const e = near(E); const a = e ? Math.atan2(e.x - P.x, e.z - P.z) : P.a;
       for (let i = 0; i < (n > 2 ? 2 : 1); i++) { const w = a + i * PI, len = n > 1 ? 9 : 6.8, j = jets[i];
-        Object.assign(j, { t: .55, visible: true, len, n: 2.6 * n }); j.position.set(P.x, .55, P.z); j.rotation.y = w; j.hit = new Set(); j.a = w; } }
+        Object.assign(j, { t: .55, visible: true, len, n: 2.6 * n * strong('jet') }); j.position.set(P.x, .55, P.z); j.rotation.y = w; j.hit = new Set();
+        j.a = w; } }
     if (n = tick('ray', 2)) { friend('ray'); snd('zap'); let e = near(E, true);
       for (let i = 0; i < (n > 2 ? 2 : 1); i++) { const w = i ? near(E) : e; if (!w) break;
         const a = Math.atan2(w.x - P.x, w.z - P.z), g = rays[i], len = view.w * 1.5; Object.assign(g, { t: .3, visible: true, len });
         g.position.set(P.x, .7, P.z); g.rotation.y = a;
       line(P.x, P.z, a, len, .3,
-        (q, ux, uz) => { hitE(q, (n > 1 ? 6.5 : 4) * pace(), ux * 4, uz * 4, true); fx.at(q.z).pop(q.x, .8, 2, ['#ffffff', '#ff7ad0']); }); } }
+        (q, ux, uz) => { hitE(q, (n > 1 ? 6.5 : 4) * pace() * strong('ray'), ux * 4, uz * 4, true); fx.at(q.z).pop(q.x, .8, 2, ['#ffffff', '#ff7ad0']); }); } }
     if (n = tick('bolt', 2.5)) { friend('bolt'); snd('zap'); const l = E.filter(e => !e.pure && Math.hypot(e.x - P.x, e.z - P.z) < view.w * 1.1);
       for (let i = 0; i < n && l.length; i++) { const e = l.splice(Math.random() * l.length | 0, 1)[0], b = bolts[i]; b.t = .3; b.visible = true;
         b.position.set(e.x, 0, e.z); b.scale.x = Math.random() < .5 ? 1 : -1;
       fx.at(e.z).ring(e.x, .06, 1.6, '#fff3a0', .4);
-      for (const q of E) { const d = Math.hypot(q.x - e.x, q.z - e.z); if (!q.pure && d < 1.4 + q.r) hitE(q, 5 * pace(), 0, 0, true); } } }
+      for (const q of E) { const d = Math.hypot(q.x - e.x, q.z - e.z); if (!q.pure && d < 1.4 + q.r) hitE(q, 5 * pace() * strong('bolt'), 0, 0, true); } } }
     // ดาวหมุน
-    n = lv('orbit');
+    n = pw.orbit && pw.orbit.lock ? 0 : lv('orbit');
     for (let i = 0; i < n + 1 && n; i++) { const a = t * 2.7 + i / (n + 1) * PI * 2, x = P.x + C(a) * 2.35, z = P.z + S(a) * 2.35;
       lay(starM, i, x, .65, z, 1, -a * 2);
       for (const e of E) if (!e.pure && (e.star || 0) < st.t && Math.hypot(e.x - x, e.z - z) < e.r + .45) { e.star = st.t + .5;
         hitE(e, (1.3 + n * .5) * pace(), (e.x - P.x) * 2, (e.z - P.z) * 2, true); fx.at(z).pop(x, .7, 2, ['#ffd23f', '#ffffff']); } }
         done(starM, n ? n + 1 : 0);
+    for (const k in boost) if ((boost[k] -= dt) <= 0) { delete boost[k];
+      if (guest[k]) { delete guest[k]; if (!pw[k]) { if (pals[k]) fx.at(pals[k].z).pop(pals[k].x, .6, 6); delete pals[k]; } } hud.powers(); }
     goos = goos.filter(g => { g.t -= dt;
       for (const e of E) if (!e.pure && Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.r * .5) { e.slow = .3;
-        if ((e.goo || 0) < st.t) { e.goo = st.t + .8; hitE(e, 1.1 * pace(), 0, 0, true); } }
+        if ((e.goo || 0) < st.t) { e.goo = st.t + .8; hitE(e, 1.1 * pace() * strong('goo'), 0, 0, true); } }
       return g.t > 0; });
     jets.forEach(j => { if (!(j.t > 0)) return; j.t -= dt; j.position.set(P.x, .55, P.z); const k = 1 - j.t / .55, len = j.len * Math.min(1, k * 2.4);
       line(P.x, P.z, j.a, len, .65,
@@ -7968,7 +8281,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     if (st.lv < 4 && !out.some(k => C6.powers[k] && C6.powers[k].pal)) { const p = all.filter(k => C6.powers[k].pal && !lv(k));
       if (p.length) out[0] = pickOne(p); }
     const ex = Object.keys(C6.extras); while (out.length < 3) { const k = ex.splice(Math.random() * ex.length | 0, 1)[0]; out.push('+' + k); }
-    card = out; pickT = .45; snd('right'); keys.clear(); hud.cards(); ui.open('spick'); if (document.activeElement) document.activeElement.blur(); }
+    card = out; pickT = .45; plan(); snd('right'); keys.clear(); hud.cards(); ui.open('spick'); if (document.activeElement) document.activeElement.blur(); }
   function choose(i) { if (ui.screen !== 'spick' || pickT > 0 || !card[i]) return; const k = card[i]; card = []; snd('unlock');
     if (k === '+heal') P.hp = Math.min(P.max, P.hp + 2); else if (k === '+full') P.big = 1; else if (k === '+calm') st.calm = 4; else {
       const p = pw[k] || (pw[k] = { lv: 0, t: .4 }); p.lv++; if (k === 'life') { P.max++; P.hp = Math.min(P.max, P.hp + 1); } const f = C6.powers[k].pal;
@@ -7995,10 +8308,11 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       if (d > .25) f.a = Math.atan2(dx, dz); else f.a = P.a;
       f.hop = Math.max(0, f.hop - dt * 2); herd.put(f.id, true, f.x, S(f.hop * PI) * 1.1 + Math.abs(S(t * 7 + i)) * .08, f.z, f.a, .27 + f.hop * .08);
       sh(f.x, f.z, .85); }
-    herd.end(); sh(P.x, P.z, 1.35); done(shade, n);
+    wise.draw(t, (id, pure, x, y, z, a, s) => herd.put(id, pure, x, y, z, a, s), sh); herd.end(); sh(P.x, P.z, 1.35); done(shade, n);
     gems.forEach((g, j) => lay(gemM, j, g.x, g.y + S(g.t * 3) * .05, g.z, g.v > 6 ? 1.6 : g.v > 1 ? 1.2 : 1, g.t * 2,
       g.v > 6 ? '#ffd23f' : g.v > 1 ? '#ff7fc8' : '#35c8ff'));
-    done(gemM, gems.length);
+    wise.bait.forEach((g, j) => lay(gemM, gems.length + j, g.x, .45 + S(t * 3 + j) * .06, g.z, 1.5, t * 2 + j, '#ffd23f'));
+    done(gemM, gems.length + wise.bait.length);
     shots.forEach((q, j) => lay(shotM, j, q.x, .6, q.z, 1 + S(t * 20 + j) * .12, 0, '#ff5f8a')); done(shotM, shots.length);
     hearts.forEach((h, j) => { const d = drops[j]; h.visible = !!d && (d.t < 34 || S(d.t * 12) > 0);
       if (d) { h.position.set(d.x, .75 + S(t * 3) * .1, d.z); h.rotation.set(-.6, S(t * 2) * .5, 0); } });
@@ -8037,12 +8351,20 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     full: '<path d="M22 2L7 23h10l-3 15 17-22H20z" fill="#ffc21c" stroke="#c98a00" stroke-width="1.500"/>',
       calm: '<path d="M4 14h20a5 5 0 1 0-5-5M4 22h28a5 5 0 1 1-5 5M4 30h13" stroke="#1fa2e8" stroke-width="4" fill="none" stroke-linecap="round"/>' },
     pic = k => art[k] ? `<img src="${art[k]}" alt="">` : `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[k]}</svg>`;
+  // หน้าเลือกพลัง: กราฟแท่งบอกฝูงต่อไป (นับจากแผนจริง)
+  const chart = () => { const n = {}; st.plan.forEach(i => { n[i] = (n[i] || 0) + 1; }); const l = Object.entries(n).sort((a, b) => b[1] - a[1]);
+    return `<h4>${C6.next1}<small>${C6.nextHow}</small></h4>` +
+      l.map(([id, c]) => `<div><img src="${art[id]}" alt=""><span><b>${C6.foes[id][0]} ${c}</b><small>${C6.foes[id][1]}</small><i style="width:${c / l[0][1] * 100}%"></i></span></div>`).join(''); };
   const hud = {
     hp() { put('sHp', Array.from({ length: P.max }, (_, i) => i < P.hp ? heart : heart.replace('<svg', '<svg class="off"')).join(''));
       $('sHp').classList.toggle('low', P.hp === 1); $('sHp').classList.toggle('many', P.max > 6);
       $('sHp').setAttribute('aria-label', `หัวใจ ${P.hp} จาก ${P.max} ดวง`); },
-    powers() { put('sPow', Object.keys(pw).map(k => `<li style="--c:${C6.powers[k].c}">${pic(k)}<i>${'<b></b>'.repeat(pw[k].lv)}</i></li>`).join('')); },
-    cards() { put('sCards', card.map((k, i) => { const x = k[0] === '+', id = x ? k.slice(1) : k, d = x ? C6.extras[id] : C6.powers[id], n = x ? 0 : lv(id);
+    powers() {
+      put('sPow',
+        [...Object.keys(pw),
+          ...Object.keys(guest).filter(k => !pw[k])].map(k => `<li class="${pw[k] && pw[k].lock ? 'lock' : boost[k] > 0 ? 'up' : ''}" style="--c:${C6.powers[k].c}">${pic(k)}<i>${'<b></b>'.repeat(lv(k))}</i></li>`).join('')); },
+    cards() { put('sNext', chart());
+      put('sCards', card.map((k, i) => { const x = k[0] === '+', id = x ? k.slice(1) : k, d = x ? C6.extras[id] : C6.powers[id], n = x ? 0 : lv(id);
       return `<button data-i="${i}" style="--c:${d.c}"><em>${x ? C6.more : n ? C6.up.replace('{a}', n).replace('{b}', n + 1) : C6.isNew}</em>${pic(id)}<h3>${d.n}</h3><p>${x ? d.t : d.t[n]}</p>${!x && d.q && !n ? `<q>${d.q}</q>` : ''}<kbd class="kb">${i + 1}</kbd></button>`; }).join('')); },
     tick(dt) { put('sTime', mmss(st.t)); put('sBest', st.best ? C6.bestNow.replace('{t}', mmss(st.best)) : '');
       put('sSaved', C6.saved.replace('{n}', st.saved)); $('sXp').style.width = Math.min(100, st.xp / RULE.xp(st.lv) * 100) + '%';
@@ -8057,19 +8379,27 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
       $('sTip').hidden = !tip; if (tip) put('sTip', ui.keyed(tip)); } };
   const MEDN = { gold: 'ทอง', silver: 'เงิน', bronze: 'ทองแดง' };
   function finish() {
-    const sec = Math.floor(st.t), old = Save.storm().best, rec = Save.stormEnd(sec, st.saved), m = medalOf(sec), best = Save.storm().best,
+    const sec = Math.floor(st.t), old = Save.storm().best, rec = Save.stormEnd(sec, st.saved), all5 = st.by.every(b => b[0] > 0),
+      badge = all5 && !Save.storm().badge, m = medalOf(sec), best = Save.storm().best,
       up = MED.slice().reverse().find(q => q[1] > best);
     st.done = true; st.best = best; put('seH', C6.over);
     put('seSum',
       `${m ? ui.medal(m) + `<h3>เหรียญ${MEDN[m]}</h3>` : ''}<p>${C6.time}</p><strong>${mmss(sec)}</strong>${rec && old ? `<b class="rec">${C6.record}</b>` : best > sec ? `<p>${C6.bestNow.replace('{t}', mmss(best))}</p>` : ''}<p>${C6.saved.replace('{n}', st.saved)}</p>`);
-    put('seNext', up ? C6.next.replace('{t}', mmss(up[1] - best)).replace('{m}', MEDN[up[0]]) : C6.top); if (rec) snd('fanfare'); keys.clear();
+    put('seNext', up ? C6.next.replace('{t}', mmss(up[1] - best)).replace('{m}', MEDN[up[0]]) : C6.top); if (badge) Save.stormPut({ badge: true });
+    // รู้ทันกี่ครั้ง และ 5 เรื่อง: กดรูปไปอ่านเรื่องนั้นในสมุดความรู้
+    { const W = C6.wise, open = wise.open();
+      put('seWise',
+        `<p>${st.total ? W.end.replace('{a}', `<b>${st.right}</b>`).replace('{b}', st.total) : W.none}</p>${badge ? `<em>${W.badge}</em>` : ''}<div>${W.topics.map((q, i) => { const [y, n] = st.by[i], on = open.includes(i);
+      return `<button data-i="${i}" class="${!on ? 'off' : n ? 'n' : y ? 'y' : ''}"${on ? '' : ' disabled'}><img src="${art[q.pal]}" alt=""><i>${!on ? '' : n ? '✗' : y ? '✓' : ''}</i><small>${on ? q.n.replace('เหมาะสม', 'เหมาะ\u2060สม') : W.need.replace('{n}', i + 1)}</small></button>`; }).join('')}</div>`); }
+    if (rec || badge) snd('fanfare'); keys.clear();
     ui.open('send'); }
 
   // ── ทีละเฟรม ──
   function step(dt, t) { if (st.done) return; fxn = 0; sing -= dt; if (st.stop > 0) { st.stop -= dt; draw(dt * .15, t); press.clear(); return; }
     if (st.over) { st.over += dt; dt *= .4; if (st.over > 1.5) { finish(); return; } } else { st.t += dt; st.calm = Math.max(0, st.calm - dt); spawn(dt); }
     for (const j of jobs.slice()) if ((j.s -= dt) <= 0) { jobs.splice(jobs.indexOf(j), 1); j.f(); }
-    move(dt); foes(dt, t); for (const z of zones.slice()) if ((z.t += dt) >= z.d) { zones.splice(zones.indexOf(z), 1); z.fn(z); } if (!st.over) powers(dt, t);
+    move(dt); foes(dt, t); for (const z of zones.slice()) if ((z.t += dt) >= z.d) { zones.splice(zones.indexOf(z), 1); z.fn(z); }
+    if (!st.over) { powers(dt, t); wise.tick(dt); }
     loot(dt);
     const z = Math.floor(st.t / 60); if (z !== st.zone) { st.zone = z; paintZone(z % 5); say(z < 5 ? C6.zones[z] : C6.storm); snd('checkpoint'); }
     const m = medalOf(st.t); if (m && m !== st.won) { st.won = m; say(C6.medal[m], 'good'); snd('fanfare'); }
@@ -8080,8 +8410,11 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     const s = new T.Scene(), c = new T.PerspectiveCamera(26, 1, .1, 40), h = Herd.make(s, 1); s.add(new T.HemisphereLight('#ffffff', '#f0c8e6', 2.2));
     const d = new T.DirectionalLight('#fff1d6', 2.2); d.position.set(-3, 5, 6); s.add(d);
     const old = R.getClearColor(new T.Color()), al = R.getClearAlpha(), sh = R.shadowMap.enabled; R.setPixelRatio(1); R.setSize(180, 180, false);
-    for (const [k, p] of Object.entries(C6.powers)) if (p.pal) { herd.load(p.pal, true); h.begin(); h.put(p.pal, true, 0, 0, 0, .25, 1); h.end();
-      const b = new T.Box3(); h.pool[p.pal + '+'].list.forEach(m => { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); });
+    for (const [k, id, pure] of [...Object.entries(C6.powers).filter(q => q[1].pal).map(([k, p]) => [k, p.pal, true]),
+      ...Object.keys(C6.foes).map(k => [k, k, false])]) { herd.load(id, pure);
+      h.begin(); h.put(id, pure, 0, 0, 0, .25, 1); h.end(); const b = new T.Box3();
+      h.pool[id + (pure ? '+' : '')].list.forEach(m => { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); });
+      b.max.y = Math.min(b.max.y, pure ? 9 : 2.1); b.max.x = Math.min(b.max.x, 1.1); b.min.x = Math.max(b.min.x, -1.1);
       const y = (b.min.y + b.max.y) / 2, r = Math.max(b.max.y - b.min.y, (b.max.x - b.min.x) * .86) / 2; s.background = new T.Color('#eef4ff');
       c.position.set(0, y + r * .5, r / Math.tan(13 * PI / 180) * 1.12 + 1); c.lookAt(0, y, 0); R.render(s, c);
       const v = document.createElement('canvas'); v.width = v.height = 180; v.getContext('2d').drawImage(R.domElement, 0, 0, 180, 180);
@@ -8089,20 +8422,31 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     R.setClearColor(old, al); R.shadowMap.enabled = sh; resize();
     fade(.9); R.compile(scene, cam); fade(1); // เตรียมวัสดุแบบจางไว้ก่อน ไม่ให้กระตุกตอนโดนครั้งแรก
   }
-  const api = { RULE, KIND, scene, load, fit, camera, step, choose, finish, medalOf, art,
+  const wise = makeWise({ scene, P, fx, snd, ui, cam, view, rnd, pickOne, add, gem, live, cap, mark, hurt, say, later: (s, f) => later(s, f),
+    boss: () => bossE(), card: () => card.length, palName: k => C6.powers[k].n,
+    boost(k, s) { boost[k] = s; if (!pw[k]) guest[k] = guest[k] || { lv: 1, t: .4 };
+      if (!pals[k]) pals[k] = { id: C6.powers[k].pal, x: P.x, z: P.z, hop: 1, a: 0 }; pals[k].hop = 1; hud.powers(); },
+    // กล่องหลอกล็อกพลังเพื่อนก่อน ถ้ายังไม่มีเพื่อนจึงล็อกดาวหมุน
+    lockPal() { const l = Object.keys(pw).filter(k => C6.powers[k].pal), k = l.length ? pickOne(l) : pw.orbit ? 'orbit' : null;
+      if (k) { pw[k].lock = true; hud.powers(); } return k; },
+      unlock(k) { if (pw[k]) pw[k].lock = false; hud.powers(); },
+    cheer() { for (const k in pals) pals[k].hop = 1; snd('fanfare'); fx.at(P.z).ring(P.x, .1, 11, '#ffd23f', .7, '#ffd23f');
+      E.forEach(e => { if (Math.hypot(e.x - P.x, e.z - P.z) < view.w * 1.3 + 2) hitE(e, e.boss ? 20 : 9 * RULE.hp(st.t / 60), 0, 0, true); }); } });
+  const api = { RULE, wise, plan, KIND, scene, load, fit, camera, step, choose, finish, medalOf, art,
     start() { load(); jobs = []; zones.length = 0; for (const k in pals) delete pals[k]; fresh(); fit(); hud.hp(); hud.powers(); $('sSay').hidden = true;
       keys.clear(); press.clear(); stick = null; ui.open(null); camera(1); draw(.016, 0); ground(.016); hud.tick(0); },
     tick(dt, t, hold) { if (ui.screen === 'spick') pickT -= dt; if (!ui.screen && !hold) step(dt, t); },
-    show(dt) { camera(dt); R.render(scene, cam); },
+    show(dt) { camera(dt); wise.labels(dt); R.render(scene, cam); },
     key(e) { if (ui.screen === 'spick') { const n = /^(?:Digit|Numpad)([123])$/.exec(e.code); if (n && !e.repeat) choose(n[1] - 1); return true; }
       return false; },
     pause(on) { if (st.done || st.over) return; snd('click'); ui.open(on ? 'spause' : null); keys.clear(); press.clear(); },
     quit() { st.over = 2; finish(); }, music: () => ui.screen === 'send' ? 'win' : st.t >= 300 ? 'boss' : ['field', 'candy', 'lake', 'cave', 'sky'][zone],
     low(n) { wantLow = n; }, set stick(v) { stick = v; }, get stick() { return stick; }, P, get st() { return st; }, get E() { return E; },
       get gems() { return gems; }, get shots() { return shots; }, get drops() { return drops; }, get zones() { return zones; }, get lanes() { return lane; },
-    get card() { return card; }, get pw() { return pw; }, get zone() { return zone; }, view, add, chief, candies, hurt,
+    get card() { return card; }, get pw() { return pw; }, get zone() { return zone; }, view, add, hitE, chief, candies, hurt,
       give(k, n = 1) { const p = pw[k] || (pw[k] = { lv: 0, t: .4 }); p.lv = n; if (k === 'life') { P.max = P.hp = 5 + n; hud.hp(); }
         const f = C6.powers[k].pal; if (f) pals[k] = { id: f, x: P.x, z: P.z, hop: 1, a: 0 }; hud.powers(); } };
+  $('seWise').onclick = e => { const b = e.target.closest('button'); if (b) { snd('page'); ui.openBook(+b.dataset.i + 1); } };
   $('sCards').onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); };
   $('spOn').onclick = () => api.pause(false); $('spQuit').onclick = () => api.quit(); $('seAgain').onclick = () => api.start();
   $('spHome').onclick = $('seHome').onclick = () => location.reload();
@@ -8743,7 +9087,7 @@ function makeStorm({ R, ui, cam, keys, press, resize, coarse }) {
     const C6 = Content6, on = Save.stormOpen() || !!Boot.dev, b = Save.storm().best, W6 = C6.wipe,
       mm = s => `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     $('stormT').textContent = C6.name; $('stormS').textContent = on ? b ? C6.best.replace('{t}', mm(b)) : C6.first : C6.lock;
-    $('storm').classList.toggle('shut', !on);
+    $('storm').classList.toggle('shut', !on); $('stormB').toggleAttribute('hidden', !Save.storm().badge);
     $('storm').onclick = $('endStorm').onclick = toStorm;
     // ล้างข้อมูลให้นักเรียนคนใหม่: ปุ่มขึ้นเมื่อเครื่องนี้มีข้อมูลเก่า ล้างแล้วเปลี่ยนเป็นปุ่มเอากลับคืนจนกว่าจะเริ่มเล่น
     const un = Save.canUndo(); $('wipeBtn').hidden = un || !Save.used(); $('wiped').hidden = !un; $('wipeBtn').onclick = () => {
@@ -9400,7 +9744,7 @@ const Bot5 = !window.demo || LEVEL !== 5 ? null : (() => {
 <script>
 /* บอตของโหมดศึกพายุดาว: ดูศัตรูรอบตัวแล้วกดปุ่มเหมือนคน; skill 1 = เล่นเก่ง, 0 = เด็กเพิ่งเล่น (คิดช้า หลบไม่ค่อยทัน) */
 const Bot6 = {
-  make(skill = 1) { let wait = 0, dir = [0, 0], a = 0; const slow = skill ? .1 : .42;
+  make(skill = 1) { let wait = 0, dir = [0, 0], a = 0, ev = null, aim = 0; let goal = null; const slow = skill ? .1 : .42;
     return dt => { const { storm: S, keys, press, ui } = demo; if (!S) return; const P = S.P; keys.clear();
       if (ui.screen === 'spick') { const w = k => k[0] === '+' ? .5 : Content6.powers[k].pal ? 3 : k === 'orbit' || k === 'tail' ? 2.5 : 1, c = S.card;
         let b = 0;
@@ -9417,11 +9761,19 @@ const Bot6 = {
           if (d < m) { m = d; g = q; } }
         if (g) { const d = Math.hypot(g.x - P.x, g.z - P.z) || 1, k = skill ? .9 : 1.4; x += (g.x - P.x) / d * k;
           z += (g.z - P.z) / d * k; } else if (!close) { a += .3; x += Math.cos(a) * .5; z += Math.sin(a) * .5; }
+        // เหตุการณ์ความรู้: คนเก่งทำถูกเสมอ เด็กเข้าไปทำ 8 ใน 10 ครั้ง และถูกราว 7 ใน 10
+        const w = S.wise, id = w.foe || w.ev, r = Math.random(); if (id !== ev) { ev = id; aim = skill || r < .56 ? 1 : r < .8 ? -1 : 0; }
+        goal = !aim ? null : aim > 0 || !w.its.some(o => o.good === false && o.need) ? w.goal() : w.its.find(o => o.good === false && o.need);
+        if (goal) { const d = Math.hypot(goal.x - P.x, goal.z - P.z) || 1, k = d < .5 ? .3 : skill ? 2.6 : 3.4; x += (goal.x - P.x) / d * k;
+          z += (goal.z - P.z) / d * k; }
         dir = [x, z]; if ((skill ? close > 4 : close > 5 && Math.random() < .3) && P.dcd <= 0) press.add('d');
         if (P.big >= 1 && (n > 9 || P.hp < 3) && (skill || Math.random() < .3)) press.add('j'); }
       const [x, z] = dir, q = Math.hypot(x, z) || 1; if (x / q > .38) keys.add('r'); if (x / q < -.38) keys.add('l'); if (z / q > .38) keys.add('n');
       if (z / q < -.38) keys.add('u');
-      if (S.E.some(e => !e.pure && Math.hypot(e.x - P.x, e.z - P.z) < 2.6)) keys.add('a'); }; }
+      // ป้ายไม่เหมาะสมและข่าวปลอมต้องฟาด; อยู่ในวงของข่าวจริงหรือกล่องจริงไม่ฟาด
+      const g = goal && !goal.gone && Math.hypot(goal.x - P.x, goal.z - P.z) < 2.4 && goal,
+        smash = g && g.hp > 0 && (g.look === 'sign' || g.news && !S.wise.ev.ok);
+      if (smash || !(g && g.hp > 0) && S.E.some(e => !e.pure && Math.hypot(e.x - P.x, e.z - P.z) < 2.6)) keys.add('a'); }; }
 };
 </script>
 <script>
@@ -9430,7 +9782,7 @@ const Bot6 = {
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '6.0';
+const VERSION = '7.0'; // 7.0 = เวอร์ชันเต็ม
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
@@ -9524,7 +9876,7 @@ const Dev = !window.demo ? null : (() => {
           Boot.go('lv=' + LEVEL); } else { tries({ n: n + 1, t: Date.now() }); f.value = '';
           say(n + 1 >= 5 ? 'ผิดครบ 5 ครั้ง รอ 1 นาที' : `รหัสไม่ถูก ลองได้อีก ${4 - n} ครั้ง`); f.focus(); } },
         30); }; };
-  let taps = 0, tapT = 0; $('ver').textContent = 'รุ่น ' + VERSION;
+  let taps = 0, tapT = 0; $('ver').textContent = 'รุ่นเต็ม ' + VERSION;
   $('ver').onclick = () => { const t = Date.now(); taps = t - tapT < 1500 ? taps + 1 : 1; tapT = t; if (taps >= 7) { taps = 0; if (!on()) ask(); } };
 
   // ── ไปที่ช่วงไหนก็ได้: สร้างเกมที่เล่นค้างไว้ตรงนั้น แล้วโหลดหน้าใหม่แบบเดียวกับ "เล่นต่อ" ──
@@ -9735,7 +10087,8 @@ const Dev = !window.demo ? null : (() => {
         msg ? `<p${msg.kind ? ` class="${msg.kind}"` : ''}></p>` : '') +
       (tab === 'go' ? row('ด่าน', [...Object.keys(SPOTS).map(k => b(`ด่าน ${k}`, 'lv:' + k, +k === lv)), b('ศึกพายุดาว', 'lv:s', lv === 's')]) +
         (
-          lv === 's' ? row('เริ่มที่นาที', MIN.map(m => b(m ? `นาทีที่ ${m}` : 'ตั้งแต่ต้น', 'storm:' + m))) :
+          lv === 's' ? row('เริ่มที่นาที', MIN.map(m => b(m ? `นาทีที่ ${m}` : 'ตั้งแต่ต้น', 'storm:' + m))) +
+          (D.mode === 'storm' ? row('เรียกเหตุการณ์', [...Content6.wise.topics.map((t, i) => b(t.n, 'event:' + i)), b('หัวหน้าฝูง', 'event:5')]) : '') :
             row(o.self ? 'ให้เกมเล่นเองตั้งแต่ช่วง' : 'ไปเล่นที่ช่วง', SPOTS[lv].map((s, i) => b(s[0], `go:${lv}:${i}`)))) :
         tab === 'help' ? row('ตัวช่วย', CHEAT.map(([k, n]) => b(n, 'opt:' + k, o[k]))) +
           row('ทำเหมือนพลาดมาแล้ว (บอสและคำถาม)', [0, 1, 2, 3, 4].map(n => b(n ? n + ' ครั้ง' : 'ยังไม่พลาด', 'aid:' + n, L.aid.falls === n))) :
@@ -9750,6 +10103,7 @@ const Dev = !window.demo ? null : (() => {
     aid(n) { L.setAid(+n); draw(); },
     self(v) { opt().self = !!+v; opt().tab = 'go'; draw(); }, tab(k) { opt().tab = k; panel.scrollTop = 0; draw(); },
       lv(v) { opt().lv = v === 's' ? v : +v; draw(); }, storm(m) { goStorm(+m); },
+        event(i) { const S = D.storm; if (S.st.over || S.wise.busy) return; if (+i > 4) { S.chief(S.st.chief++); return; } S.wise.start(+i); },
     pause() { D.hold = paused = !paused; draw(); }, me() { stopAuto('ตาคุณเล่นแล้ว'); },
     hide() { opt().hide = true; draw(); },
     kid() { Boot.dev.box = {}; Boot.dev.opt = { hide: true }; Boot.dev.at = null; Boot.go('lv=1'); }, exit() { Boot.dev = null; Boot.go('lv=' + LEVEL); } };
