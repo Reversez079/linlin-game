@@ -3,6 +3,7 @@ function makeVFX(scene) {
   const T = THREE, S = Math.sin, C = Math.cos, PI = Math.PI, rnd = (a, b) => a + Math.random() * (b - a), col = c => new T.Color(c), D = new T.Object3D(),
     tmp = new T.Color();
   const RB = ['#ff5f8a', '#ff9a3c', '#ffd23f', '#4fd98a', '#3fb8ff', '#9a7bff'], ICE = ['#ffffff', '#9ff1ff', '#3fd0ff', '#ffd23f'];
+  let Z = 0; // ความลึกที่วาดเอฟเฟกต์ (0 เสมอในด่านปกติ; โหมดศึกพายุดาวเดินได้ลึกเข้าไปในฉากจึงตั้งผ่าน fx.at)
   class Pool { constructor(geo, mat, n) { this.m = new T.InstancedMesh(geo, mat, n); this.m.frustumCulled = false; this.m.renderOrder = 6;
     this.p = Array.from({ length: n }, () => ({ life: 0 })); this.i = 0;
     for (let i = 0; i < n; i++) { D.scale.setScalar(0); D.updateMatrix(); this.m.setMatrixAt(i, D.matrix); this.m.setColorAt(i, tmp.set('#fff')); }
@@ -12,7 +13,7 @@ function makeVFX(scene) {
         { x: 0, y: 0, z: .3, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, size: .15, rot: rnd(0, 6), spin: rnd(-6, 6), age: 0, life: .6, sx: 1, sy: 1, orbit: 0,
           grow: 0, face: 0, delay: 0 },
         o);
-      p.max = p.life; this.m.setColorAt(i, tmp.set(p.color || '#ffffff')); this.m.instanceColor.needsUpdate = true; }
+      p.z += Z; p.max = p.life; this.m.setColorAt(i, tmp.set(p.color || '#ffffff')); this.m.instanceColor.needsUpdate = true; }
     update(dt) { let any = false;
       this.p.forEach((p, i) => { if (p.life <= 0 && !p.on) return; any = true; if (p.delay > 0) { p.delay -= dt; p.on = 1; return; } p.life -= dt;
         p.age += dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy = p.vy * d - p.g * dt; p.vz *= d; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
@@ -58,7 +59,7 @@ function makeVFX(scene) {
     const m = (free[id] = free[id] || []).pop() ||
       (() => { const q = new T.Mesh(geos[g], mk(kind)); q.renderOrder = 5; q.frustumCulled = false; scene.add(q); return q; })();
     const u = m.material.uniforms; u.c.value.set(o.c || '#fff'); u.b.value.set(o.b || '#ffffff'); u.s.value = o.s === undefined ? rnd(0, 6) : o.s;
-    u.n.value = o.n || 8; u.k.value = 0; m.position.set(o.x, o.y, o.z === undefined ? .4 : o.z); m.rotation.set(...(o.r || [0, 0, 0]));
+    u.n.value = o.n || 8; u.k.value = 0; m.position.set(o.x, o.y, (o.z === undefined ? .4 : o.z) + Z); m.rotation.set(...(o.r || [0, 0, 0]));
     m.scale.set(o.w * (o.flip || 1), o.h || o.w, o.w); m.visible = !o.delay; m.material.depthTest = !!o.r;
     live.push({ m, id, t: -(o.delay || 0), d: o.d || .4, follow: o.follow }); return m; }
   const balls = [];
@@ -77,6 +78,18 @@ function makeVFX(scene) {
         life: (o.life || .5) * rnd(.8, 1.2) }); } };
   const flat = [-PI / 2, 0, 0]; let shake = 0;
   const fx = {
+    at(z) { Z = z; return fx; },
+    // วงแหวนราบบนพื้นและประกายเล็ก ๆ (โหมดศึกพายุดาว)
+    ring(x, y, w, c, d = .45, b = '#ffffff') { sheet('ring', { x, y, z: 0, r: flat, w, d, c, b }); },
+    // ฟาดหางเป็นวงรอบตัว กว้าง w (โหมดศึกพายุดาว)
+    sweep(x, y, w, f, c = '#1fc4ff', c2 = '#8f7bff') {
+      sheet('arc', { geo: 'full', x, y: y + .5, z: 0, r: [-1.5, 0, f > 0 ? 2.2 : .94], w, flip: f, d: .36, c });
+      sheet('arc', { geo: 'full', x, y: y + .56, z: 0, r: [-1.5, 0, f > 0 ? 2.2 : .94], w: w * .78, flip: f, d: .32, c: c2, delay: .03 }); },
+    pop(x, y, n = 5, cols = RB) { fan(P.star, n, { x, y, g: 6, drag: 2, size: .13, life: .5 }, 0, 6.28, 2, 4.5, cols); },
+    love(x, y) {
+      for (let i = 0; i < 2; i++) P.heart.emit({ x: x + rnd(-.3, .3), y: y + .4, vx: rnd(-.6, .6), vy: rnd(1.8, 2.8), drag: .8, spin: rnd(-1, 1),
+        rot: rnd(-.3, .3),
+      size: .17, life: .9, delay: i * .08, color: ['#ff5f8a', '#ff9ac4'][i] }); },
     step(x, y, f) {
       fan(P.dot, 2, { x: x - f * .25, y: y + .1, g: -1, drag: 3, size: .13, life: .4, grow: .6 }, PI * .6, PI * .95, .5, 1.5, ['#ffffff', '#fff3d0']);
       if (Math.random() < .5) P.star.emit({ x: x - f * .3, y: y + .15, vx: -f * 1.2, vy: 1.8, g: 6, size: .07, life: .4, color: '#ffd23f' }); },

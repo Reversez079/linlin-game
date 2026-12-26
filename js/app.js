@@ -7,7 +7,7 @@
   const scene = new T.Scene(), setSun = World.lights(scene), W = World.build(scene), hero = makeLinRig(), fade = makeFade(hero.root), fairy = makeFairy(),
     fx0 = makeVFX(scene),
     fx = Sound.wrap(fx0);
-  scene.add(hero.root, fairy.root); const ui = makeUI(); let mode = 'play';
+  scene.add(hero.root, fairy.root); const ui = makeUI(); let mode = 'play', storm = null;
   const blob = r => {
     const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: Clay.shadowTex(), transparent: true, depthWrite: false }));
     m.rotation.x = -Math.PI / 2; m.scale.setScalar(r); scene.add(m); return m; },
@@ -25,13 +25,21 @@
     map = { KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', Space: 'j', KeyW: 'j', ArrowUp: 'j', KeyJ: 'a', KeyZ: 'a', KeyL: 'd', KeyX: 'd',
       ShiftLeft: 'd', KeyE: 'e' };
   addEventListener('keydown', e => {
-    if (e.code === 'KeyM' && !e.repeat) { Sound.change({ mute: !Sound.set.mute }); return; } if (mode !== 'play') return;
+    if (e.code === 'KeyM' && !e.repeat) { Sound.change({ mute: !Sound.set.mute }); return; } if (mode !== 'play' && mode !== 'storm') return;
     if (e.code === 'Escape' && ui.sub) { ui.back(); return; }
+    if (mode === 'storm') { if (storm.key(e)) return;
+      if (e.code === 'Escape') { if (!e.repeat && ui.screen !== 'send') storm.pause(ui.screen !== 'spause'); return; }
+      const k = { KeyW: 'u', ArrowUp: 'u', KeyS: 'n', ArrowDown: 'n' }[e.code] || map[e.code]; if (!k || ui.screen) return; e.preventDefault();
+      if (demo.drive) return;
+      if (document.activeElement) document.activeElement.blur(); if (!e.repeat) press.add(k); keys.add(k); return; }
     if (e.code === 'Escape' && !e.repeat && ui.screen !== 'title' && ui.screen !== 'end') { pause(ui.screen !== 'pause'); return; } if (ui.screen) return;
     if (ui.talking && ['KeyE', 'Space', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) ui.next(); return; }
     const k = map[e.code]; if (!k) return; e.preventDefault(); if (demo.drive) return; if (document.activeElement) document.activeElement.blur();
     if (!e.repeat) press.add(k); keys.add(k); });
-      addEventListener('keyup', e => keys.delete(map[e.code])); addEventListener('blur', () => keys.clear());
+  addEventListener('keyup',
+    e => { keys.delete(map[e.code]); if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.delete('u');
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.delete('n'); });
+      addEventListener('blur', () => keys.clear());
   // ── ปุ่มบนจอ (โทรศัพท์และแท็บเล็ต) ──
   /* แสดงเมื่อเครื่องใช้นิ้วเป็นหลัก กดคีย์บอร์ดเมื่อไรปุ่มจะหาย และกลับมาเมื่อแตะจออีกครั้ง คอมที่ใช้เมาส์จึงไม่เห็นปุ่มเลย */
   const coarse = matchMedia('(pointer:coarse)'), upright = matchMedia('(orientation:portrait)'), touching = () => document.body.classList.contains('touch'),
@@ -102,6 +110,15 @@
       down('l', left); down('r', !left); };
     mv.onpointerdown = e => { hold(e, mv); on = true; go(e); }; mv.onpointermove = e => { if (on) go(e); };
     mv.onpointerup = mv.onpointercancel = mv.onlostpointercapture = () => { on = false; down('l', false); down('r', false); }; }
+  // ก้านเดินทุกทิศของโหมดศึกพายุดาว: วางนิ้วตรงไหนในวงก็ได้ ทิศ = นิ้วห่างจากกลางวง
+  { const sk = $('stick'), nub = sk.firstElementChild; let on = false;
+    const go = e => {
+      const b = sk.getBoundingClientRect(), r = b.width / 2, x = (e.clientX - b.left - r) / (r * .62), y = (e.clientY - b.top - r) / (r * .62),
+        q = Math.max(1, Math.hypot(x, y));
+      if (demo.drive) return; storm.stick = [x / q, y / q]; nub.style.transform = `translate(${x / q * 62}%,${y / q * 62}%)`; };
+    sk.onpointerdown = e => { hold(e, sk); on = true; go(e); }; sk.onpointermove = e => { if (on) go(e); };
+    sk.onpointerup = sk.onpointercancel = sk.onlostpointercapture = () => { if (!on) return; on = false; if (storm) storm.stick = null;
+      nub.style.transform = ''; }; }
   // เปิดในแนวตั้ง: แนะนำแนวนอนก่อน แต่เลือกเล่นแนวตั้งต่อได้ และไม่ถามซ้ำจนกว่าจะปิดหน้าเกม
   const B0 = document.body.classList, asked = () => touching() && upright.matches && !B0.contains('upok');
   try { if (sessionStorage.getItem('linlin-upright')) B0.add('upok'); } catch (e) { }
@@ -595,17 +612,39 @@
   // ── หน้าจอ ──
   const setMode = m => { mode = m; document.body.dataset.mode = m;
     document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); fx2.clear(); if (dummy) show.remove(dummy.root);
-    if (m === 'show') pick(cur); if (m === 'vfx') { pick('hero'); setV(vf); } if (m !== 'play') menu(); keys.clear(); size(); };
+    if (m === 'show') pick(cur); if (m === 'vfx') { pick('hero'); setV(vf); } if (m !== 'play' && m !== 'storm') menu(); keys.clear(); size();
+    const P6 = { a: 'ฟาด', d: 'กลิ้ง', j: 'ท่าใหญ่' }; if (m === 'storm') for (const k in P6) padB(k).textContent = P6[k]; };
+  /* โหมดพิเศษศึกพายุดาว: อยู่ในหน้าเดียวกัน มีฉากของตัวเอง (storm.js) ออกจากโหมดด้วยการโหลดหน้าใหม่ */
+  const toStorm = () => { if (!Save.stormOpen() && !Boot.dev) { Sound.play('locked'); return; } Save.forget(); ui.open(null); setMode('storm');
+    if (!storm) storm = makeStorm({ R, ui, cam, keys, press, resize: size }); storm.low(low); storm.start(); size(); };
   // เมนูหลัก หยุดเกม และจบด่าน
   /* how: new = เริ่มใหม่, go = เล่นต่อจากที่บันทึก, hunt=ช่วง = เก็บดาว, train=ด่าน = ฝึกปุ่มที่ลานฝึกแล้วไปด่านนั้น
      ถ้ายังอยู่หน้าแรกเริ่มได้เลย ถ้าเล่นไปแล้วให้โหลดหน้าใหม่ ฉากจะได้เริ่มสะอาด (ส่งปลายทางผ่าน Boot ใน save.js) */
-  const go = how => { const [k, v] = how.split('='), s = k === 'go' ? L.saved() : k === 'new' ? null : { [k]: +v }; ui.open(null);
+  const go = how => { const [k, v] = how.split('='), s = k === 'go' ? L.saved() : k === 'new' ? null : { [k]: +v }; Save.forget(); ui.open(null);
     if (k !== 'hunt') Save.last(k === 'train' ? +v : LEVEL); L.start(s); };
-  const jump = (lv, how) => Boot.go(`lv=${lv}&${how}`), travel = (lv, how = 'new') => {
+  const jump = (lv, how) => Save.forget() || Boot.go(`lv=${lv}&${how}`), travel = (lv, how = 'new') => {
     if (how === 'new' && lv > 1 && !Save.trained()) { ui.train(lv, () => travel(1, 'train=' + lv), () => { Save.trained(true); travel(lv); }); return; }
     if (how === 'new') Save.erase(lv); if (ui.atTitle && lv === LEVEL) go(how); else jump(lv, how);
   }, anew = lv => ui.confirm(lv, () => travel(lv));
   ui.setProgress(Save.progress());
+  {
+    const C6 = Content6, on = Save.stormOpen() || !!Boot.dev, b = Save.storm().best, W6 = C6.wipe,
+      mm = s => `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    $('stormT').textContent = C6.name; $('stormS').textContent = on ? b ? C6.best.replace('{t}', mm(b)) : C6.first : C6.lock;
+    $('storm').classList.toggle('shut', !on);
+    $('storm').onclick = $('endStorm').onclick = toStorm;
+    // ล้างข้อมูลให้นักเรียนคนใหม่: ปุ่มขึ้นเมื่อเครื่องนี้มีข้อมูลเก่า ล้างแล้วเปลี่ยนเป็นปุ่มเอากลับคืนจนกว่าจะเริ่มเล่น
+    const un = Save.canUndo(); $('wipeBtn').hidden = un || !Save.used(); $('wiped').hidden = !un; $('wipeBtn').onclick = () => {
+      const n = Object.keys(Save.worlds).reduce((a, l) => a + Save.total(+l).have, 0), p = Save.progress().passed.length,
+        l = [W6.stars.replace('{n}', n), W6.medals.replace('{n}', p)];
+      if (Object.keys(Save.worlds).some(k => Save.busy(+k))) l.push(W6.saves); if (b) l.push(W6.best.replace('{t}', mm(b)));
+      $('wpList').innerHTML = l.map(s => `<li>${s}</li>`).join(''); ui.open('wipe'); };
+    $('undo').onclick = () => { Save.undo(); location.reload(); };
+    const y = $('wpYes'); let tm = 0; const off = () => { clearTimeout(tm); tm = 0; y.classList.remove('on'); },
+      down = e => { if (e.type === 'keydown' && !['Enter', 'Space'].includes(e.code)) return; e.preventDefault(); if (tm) return; y.classList.add('on');
+        tm = setTimeout(() => { off(); Save.wipe(); Sound.play('unlock'); location.reload(); }, 2000); };
+    y.onpointerdown = down; y.onkeydown = down; for (const k of ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur']) y.addEventListener(k, off);
+    y.onclick = e => e.preventDefault(); }
   { const s = L.saved(), on = !!s && !s.done; $('cont').hidden = !on; $('new').hidden = on;
     $('newT').textContent = Save.progress().passed.includes(LEVEL) ? 'เล่นอีกครั้ง' : 'เริ่มเล่น'; }
   $('cont').onclick = () => go('go'); $('new').onclick = () => travel(LEVEL); $('resume').onclick = () => pause(false);
@@ -641,14 +680,15 @@
     css.setProperty('--k', (w < h ? touching() ? cl(m / 620, 1, 1.6) : 1 : cl(Math.min(w / 1366, h / 740), 1, 2.2)).toFixed(3));
     document.body.classList.toggle('side', !touching() && w >= 1180 && h >= 590 && w / h > 1.4); css.setProperty('--pk', cl(m / 560, 1, 1.9).toFixed(3));
     R.setSize(bw, bh, false); cam.aspect = bw / bh; W.tall = mode === 'play' && touching() && upright.matches && cam.aspect < 1.4; cam.fov = W.tall ? TALL : 30;
-    cam.updateProjectionMatrix(); }
+    cam.updateProjectionMatrix(); if (storm && mode === 'storm') storm.fit(); }
   addEventListener('resize', size);
   // แนวตั้งพื้นที่ภาพเล็กลงเพราะแบ่งให้ปุ่ม จึงวัดใหม่ทุกครั้งที่ขนาดเปลี่ยน (รวมถึงหมุนเครื่องกลางเกม)
   let resized = false; new ResizeObserver(() => { if (window.SHOT) size(); else resized = true; }).observe($('stage')); watch(upright, () => keys.clear());
   // ความละเอียด: 0 = สวย 1 = ลดความคม 2 = ลดความคมและปิดเงา
-  const quality = n => { low = n; size(); const sh = n < 2;
+  const quality = n => { low = n; size(); if (storm) storm.low(n); const sh = n < 2;
     if (R.shadowMap.enabled !== sh) { R.shadowMap.enabled = sh;
-      [scene, show].forEach(s => s.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); })); } };
+      [scene, show,
+        storm && storm.scene].forEach(s => s && s.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); })); } };
   $('view').addEventListener('webglcontextlost', () => setTimeout(() => { if (R.getContext().isContextLost()) showFail('stop'); }, 4000));
   let last = 0, T0 = 0;
   function frame(now) { beat(); if (resized) { resized = false; size(); } const el = now - last, raw = Math.min(.04, el / 1000); last = now;
@@ -659,11 +699,17 @@
       if (ui.paused || asked() ||
         D.hold) fx.update(0); else if (D.drive) D.drive(dt * D.tempo); else for (let n = Math.max(1, D.tempo),
           i = 0; i < n; i++) step(dt * Math.min(1, D.tempo), T0 += i ? dt : 0);
-      playCam(raw * Math.max(1, D.tempo)); R.render(scene, cam); } else { if (mode === 'show') showFrame(T0); else vfxFrame(raw, T0); R.render(show, cam); }
+      playCam(raw * Math.max(1, D.tempo));
+      R.render(scene, cam); } else if (mode === 'storm') { Sound.music(D.song || storm.music()); Sound.duck((ui.paused || ui.screen === 'spick') && !D.song);
+      const stay = asked() || D.hold;
+      for (let n = Math.max(1, D.tempo), i = 0; i < n; i++) { if (D.drive && !stay) D.drive(dt);
+        storm.tick(dt * Math.min(1, D.tempo), T0 += i ? dt : 0, stay); }
+      storm.show(dt); } else { if (mode === 'show') showFrame(T0); else vfxFrame(raw, T0); R.render(show, cam); }
     if (D.tick) D.tick(raw); requestAnimationFrame(frame); }
   // tempo hold song drive tick = ช่องสำหรับโหมดทดสอบ (dev.js): ความเร็ว หยุดโลก เพลงที่ลองฟัง ให้บอตเล่น และงานทุกเฟรม
   const D = window.demo = { tempo: 1, hold: false, song: null, drive: null, tick: null, project, World, LEVEL, quality, view, get low() { return low; }, L,
-    ui, hero, get mode() { return mode; }, P, keys, press, mons, W, step, playCam, R, cam, scene, show, pick, showFrame, vfxFrame, setV, VF, setMode, size,
+    ui, hero, get mode() { return mode; }, get storm() { return storm; }, toStorm, P, keys, press, mons, W, step, playCam, R, cam, scene, show, pick,
+      showFrame, vfxFrame, setV, VF, setMode, size,
       fx, waves,
     set st(v) { st = v; }, cx: (v, w) => { cx = v; cy = w || 0; } };
   L.hud(); ui.open('title');
