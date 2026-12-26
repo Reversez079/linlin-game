@@ -103,14 +103,14 @@ module.exports = ({ ready, settle, endTop }) => {
         keys.clear(); set(46.5, 0); run(3); press.add('j'); keys.add('j'); run(20); press.add('j'); let top = 0; P.y = 6; P.vy = 14;
         run(30, () => { top = Math.max(top, P.y); }); keys.clear(); o.ceiling = top < 7.6; run(90);
         // ตกบันได = ลงชั้นล่าง ไม่เสียหัวใจ; ตกแม่น้ำ = เสีย 1 กลับฝั่งเดิมบนชั้นเดิม; พลาด 2 ครั้งช้าลง
-        set(87.7, 10.8); P.inv = 0; P.hp = 5; P.x = 89.25; land(); o.stairFallFree = P.hp === 5 && P.y < .1; set(70.2, 13.5); run(5); P.x = 63.4; P.y = 12.5;
+        set(87.7, 10.8); P.inv = 0; P.hp = 5; P.x = 85.5; land(); o.stairFallFree = P.hp === 5 && P.y < .1; set(70.2, 13.5); run(5); P.x = 63.4; P.y = 12.5;
         P.inv = 0; P.vy = -5; land(); o.riverCosts1 = P.hp === 4 && Math.abs(P.x - 70.2) < 1 && P.y === 13.5; set(53, 13.5); run(5); P.x = 59.3; P.y = 12;
         P.inv = 0; P.vy = -5; land(); run(150); o.eases = W.ease.river; set(34, 27); P.x = 32.9; land();
         o.edgeFallFree = P.hp === 5 && Math.abs(P.y - 13.5) < .1;
         // แท่นลอดได้ เป็นของตัน หรือเป็นขั้นบันไดกับเยลลี่เด้งที่เหยียบแล้วขึ้นเอง
-        o.headroom = w.pads.every(q => { const g = w.topOf(q[0], q[1]); return q[4] || g < -9 || q[1] - g >= 2.6; });
+        o.headroom = w.pads.every(q => { const g = w.topOf(q[0], q[1]); return q[4] || q[5] === 'cloud' || g < -9 || q[1] - g >= 2.6; });
         o.partsHighClear = L.gems.every(g => {
-          const b = w.pads.filter(q => Math.abs(q[0] - g.x) < q[2]).map(q => q[1]).concat(w.topOf(g.x, g.y)).filter(y => y < g.y);
+          const b = w.pads.filter(q => Math.abs(q[0] - g.x) < q[2]).map(q => q[1] + (q[4] ? 2 : 0)).concat(w.topOf(g.x, g.y)).filter(y => y < g.y);
           return g.y - Math.max(...b) < 2.2; });
         return o;
       });

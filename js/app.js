@@ -4,7 +4,8 @@
   const R = new T.WebGLRenderer({ canvas: $('view'), antialias: true, preserveDrawingBuffer: !!window.SHOT }); R.shadowMap.enabled = true;
   R.shadowMap.type = T.PCFSoftShadowMap;
   const TALL = 40; let low = 0, slowF = 0; const cam = new T.PerspectiveCamera(30, 16 / 9, .1, 160);
-  const scene = new T.Scene(), setSun = World.lights(scene), W = World.build(scene), hero = makeLinRig(), fairy = makeFairy(), fx0 = makeVFX(scene),
+  const scene = new T.Scene(), setSun = World.lights(scene), W = World.build(scene), hero = makeLinRig(), fade = makeFade(hero.root), fairy = makeFairy(),
+    fx0 = makeVFX(scene),
     fx = Sound.wrap(fx0);
   scene.add(hero.root, fairy.root); const ui = makeUI(); let mode = 'play';
   const blob = r => {
@@ -15,7 +16,8 @@
     return Object.assign(m,
       { x, y0, home: x, lo, hi, alt: 0, i, up: false, turn: 0, dives: 0, dir: -1, st: i < World.mons.length ? 'idle' : 'pure', extra: i >= World.mons.length,
         hp: id === 'chief' ? 6 : 3, tm: i % 3 * .4, z: i < World.mons.length ? 0 : -1.25, sh: blob(id === 'chief' ? 1.9 : 1.2) }); });
-  const P = { x: 0, y: 0, vx: 0, vy: 0, face: 1, yaw: 1, ground: true, jumps: 0, atk: 0, combo: 0, comboT: 0, dodge: 0, dcd: 0, hurt: 0, inv: 0, safe: 0,
+  const P = { x: 0, y: 0, vx: 0, vy: 0, face: 1, yaw: 1, ground: true, jumps: 0, atk: 0, combo: 0, comboT: 0, dodge: 0, dcd: 0, hurt: 0, inv: 0, fade: 0,
+    safe: 0,
     coy: 0, buf: 0, hold: 0, shoot: 0, stepT: 0, kn: 0, gt: 1.3, on: -1, hp: 5, arm: 0 };
   let slow = 0, stop = 0, hit = new Set();
   const topAt = (x, y = P.y) => World.topOf(x, y); // ด่านที่มีหลายชั้นต้องบอกด้วยว่าอยู่สูงแค่ไหน
@@ -118,7 +120,8 @@
   /* เสียหัวใจ 1 ดวง (หัวใจเกราะรับแทนก่อน) ถ้าหมดให้กลับจุดพัก */
   const harm = () => { if (P.arm) P.arm = 0; else P.hp--; ui.hp(P.hp, P.arm); if (P.hp <= 0) L.faint(); };
   /* โดนโจมตีจากตำแหน่ง x: เสียหัวใจ แล้วไม่โดนซ้ำ 1.5 วินาที */
-  const hurt = x => { if (P.inv > 0 || L.down > 0) return; P.hurt = .35; P.kn = 1.6; P.inv = 1.5; P.di = false; P.vx = (x > P.x ? -1 : 1) * 5; P.vy = 4;
+  const hurt = x => { if (P.inv > 0 || L.down > 0) return; P.hurt = .35; P.kn = 1.6; P.inv = P.fade = 1.5; P.di = false; P.vx = (x > P.x ? -1 : 1) * 5;
+    P.vy = 4;
     P.hold = 0; P.charging = false; fx.hurt(P.x, P.y); harm(); };
   /* หนามผลึก: กลิ้งทะลุไม่ได้ ต้องพุ่งผ่านตอนหนามหด (P.di = อมตะเพราะกำลังกลิ้ง ไม่นับ) โดนแล้วกระเด็นกลับทางเดิม */
   const thorns = () => {
@@ -352,7 +355,7 @@
     if (press.has('e')) L.use = true; W.movePads(dt); { const q = World.pads[P.on]; if (q && q.dx) P.x += q.dx; if (q && q.dy) P.y += q.dy; } P.on = -1;
     guardT -= dt;
     const dir = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0);
-    for (const k of ['dodge', 'dcd', 'hurt', 'kn', 'inv', 'comboT', 'coy', 'buf', 'shoot']) P[k] = Math.max(0, P[k] - dt);
+    for (const k of ['dodge', 'dcd', 'hurt', 'kn', 'inv', 'comboT', 'coy', 'buf', 'shoot', 'fade']) P[k] = Math.max(0, P[k] - dt);
     if (P.atk > 0) P.atk -= dt; else P.kind = 0;
     // กลิ้งบนพื้นจบแล้วหยุดไว ไม่ไถลต่อ
     if (P.dodge > 0) P.rolling = true; else if (P.rolling) { P.rolling = false; if (P.ground) P.vx = dir * P.face > 0 ? P.face * 5.6 : 0; }
@@ -375,13 +378,18 @@
     if (P.dodge > 0) P.vx = P.face * 12; else if (P.atk > 0 || P.shoot > 0) P.vx *= Math.pow(.02, dt); else P.vx += cl(tv - P.vx, -ac * dt, ac * dt);
     if (dir && P.atk <= 0 && P.dodge <= 0 && P.shoot <= 0) P.face = dir;
     if (P.ground) { P.coy = .1; P.jumps = 0; P.ad = false; }
-    if (P.buf > 0 && (P.coy > 0 || P.jumps < 2)) { const first = P.coy > 0; P.vy = first ? 9.6 : 8.6; P.jumps = first ? 1 : 2; P.buf = P.coy = 0;
+    // กระโดดครั้งที่สอง: ชดเชยให้ถึงความสูงเดิมเสมอ แม้กดรีบ (jt = เวลาตั้งแต่กระโดดครั้งแรก, jy = พื้นที่กระโดดขึ้นมา)
+    P.jt = (P.jt || 0) + dt;
+    if (P.buf > 0 && (P.coy > 0 || P.jumps < 2)) { const first = P.coy > 0; if (first) { P.jt = 0; P.jy = P.y; }
+      P.vy = first ? 9.6 : P.jt < .5 && P.y >= P.jy ? Math.max(8.6, Math.sqrt(48 * Math.max(0, 3.35 - (P.y - P.jy)))) : 8.6; P.jumps = first ? 1 : 2;
+      P.buf = P.coy = 0;
       P.ground = false; if (P.dodge > 0) { P.dodge = 0; P.vx = cl(P.vx, -6.5, 6.5); } first ? fx.jump(P.x, P.y) : fx.djump(P.x, P.y); }
     // ลำลม: ลอยอยู่ในลำลมแล้วกด Space ค้าง ลมจะยกตัวขึ้น และร่อนต่อได้เต็มเวลา
     const wd = !P.ground && P.dodge <= 0 && P.hurt <= 0 && keys.has('j') && W.winds.find(w => Math.abs(P.x - w.x) < w.r + .15 && P.y > w.y0 && P.y < w.y1 + .3);
     if (wd) { P.jumps = 2; P.gt = 1.3; P.ad = false; P.vy += (cl((wd.y1 - P.y) * 3, 0, 6) - P.vy) * Math.min(1, dt * 7); Sound.play('wind'); }
     if (P.ground) P.gt = 1.3; P.gl = !!wd || keys.has('j') && P.vy < 0 && !P.ground && P.jumps >= 2 && P.gt > 0; if (P.gl && !wd) P.gt -= dt;
-    if (!keys.has('j') && P.vy > 4 && P.jumps && !P.bounced) P.vy = 4; if (P.vy < 0) P.bounced = false; if (P.dodge <= 0 && !wd) P.vy -= (P.gl ? 5 : 24) * dt;
+    if (!keys.has('j') && P.vy > 4 && P.jumps === 1 && !P.bounced) P.vy = 4; if (P.vy < 0) P.bounced = false;
+    if (P.dodge <= 0 && !wd) P.vy -= (P.gl ? 5 : 24) * dt;
     P.vy = Math.max(P.vy, P.gl ? -1.6 : -15);
     if (P.swim) swim(dt, dir); const ox = P.x; let oy = P.y; const was = P.ground, fv = P.vy; P.x = cl(P.x + P.vx * dt, World.minX, World.maxX); L.walls(ox);
     oy = cliff(ox, oy, dir);
@@ -443,7 +451,8 @@
     P.yaw += ((st === 'idle' || st === 'win' ? .5 : 1.12) * P.face - P.yaw) * Math.min(1, dt * 14); hero.root.position.set(P.x, P.y, 0);
     hero.root.scale.x = P.yaw < 0 ? -1 : 1; hero.spin.rotation.y = Math.abs(P.yaw);
     hero.pose(t, st, P.shoot > 0 ? 1 - P.shoot / .4 : kk, Math.min(1, dt * 22), dt);
-    hero.root.visible = !(P.inv > .47 && P.hurt <= 0 && P.dodge <= 0 && Math.floor(t * 14) % 2);
+    // โดนโจมตี ตกน้ำ หรือเพิ่งกลับมา: ตัวจางลงนุ่ม ๆ 2 ครั้ง ไม่หายไป; โล่ของภูตแสงกันให้ (P.fade = 0) ไม่จาง
+    fade(P.fade > 0 && P.dodge <= 0 ? makeFade.wave(1.5 - P.fade) : 1);
     let sy = topAt(P.x); World.pads.forEach(q => { if (!q.off && Math.abs(P.x - q[0]) < q[2] && P.y >= q[1] - .05) sy = Math.max(sy, q[1]); });
     hs.position.set(P.x, sy + .025, .05); hs.scale.setScalar(1.35 - Math.min(.8, (P.y - sy) * .15));
     const low2 = L.quiet(), [ax, ay] = L.guide ? [L.guide[0], L.guide[1] + S(t * 3) * .1] :
@@ -601,7 +610,8 @@
     if (D.tick) D.tick(raw); requestAnimationFrame(frame); }
   // tempo hold song drive tick = ช่องสำหรับโหมดทดสอบ (dev.js): ความเร็ว หยุดโลก เพลงที่ลองฟัง ให้บอตเล่น และงานทุกเฟรม
   const D = window.demo = { tempo: 1, hold: false, song: null, drive: null, tick: null, project, World, LEVEL, quality, view, get low() { return low; }, L,
-    ui, get mode() { return mode; }, P, keys, press, mons, W, step, playCam, R, cam, scene, show, pick, showFrame, vfxFrame, setV, VF, setMode, size, fx, waves,
+    ui, hero, get mode() { return mode; }, P, keys, press, mons, W, step, playCam, R, cam, scene, show, pick, showFrame, vfxFrame, setV, VF, setMode, size,
+      fx, waves,
     set st(v) { st = v; }, cx: (v, w) => { cx = v; cy = w || 0; } };
   L.hud(); ui.open('title');
   { const h = /lv=(\d)(?:&(new|go|hunt=\d|train=\d))?/.exec(Boot.to);
@@ -610,5 +620,6 @@
   /* #lv=2 เฉย ๆ (ลิงก์ของครู) = เปิดหน้าแรกของด่านนั้น ไม่ลบเกมที่ค้างไว้ */ applyPad(); size(); if (view.gfx === 'low') quality(2); syncOpts();
   window.STARTED = 1; $('boot').hidden = true; if (window.SHOT) document.fonts.load('500 30px Mitr', 'ขอ 0Aa').then(() => { W.refresh(); window.READY = 1; });
   if (!window.SHOT) document.fonts.load('500 30px Mitr', 'ขอ 0Aa').finally(() => { W.refresh(); setMode('play');
+    fade(.9); R.compile(hero.root, cam, scene); fade(1); // เตรียมวัสดุแบบจางไว้ก่อน ไม่ให้กระตุกตอนโดนครั้งแรก
     requestAnimationFrame(n => { last = n; frame(n); }); }); else size();
 })();

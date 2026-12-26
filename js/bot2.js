@@ -21,7 +21,8 @@ const Bot2 = !window.demo ? null : (() => {
       i => { steer(q[0], .15); if (i === 20) keys.delete('j'); if (i === 21 && Math.abs(q[0] - P.x) > 1.4) { press.add('j'); keys.add('j'); }
         return i > 4 && P.ground; }));
     keys.clear(); return ok && (id < 0 || P.on === id); };
-  const follow = function* () { if (!L.wave || !L.wave.stage) return; press.add('e'); need((yield* run(900, () => L.wave && !L.wave.stage)), 'สลับร่างเสร็จ'); };
+  const follow = function* () { if (!L.wave || !L.wave.stage) return; press.add('e');
+    need((yield* run(900, () => L.wave && !L.wave.stage)), 'สลับร่างเสร็จ'); };
   const pickCard = function* (bad) { if (ui.talking) { yield* read(); yield* run(5); } yield* follow(); const b = L.bubbles.find(b => b.on && b.bad === bad);
     need(b, 'หาตัวละคร'); need((yield* walk(b.g.position.x, { fight: false })), 'เดินไปหาตัวละคร'); yield* run(20); yield* tap('a');
     need((yield* run(200, () => ui.talking)), 'ฟาดปุ่มแล้วมีคำอธิบาย'); };
@@ -32,11 +33,12 @@ const Bot2 = !window.demo ? null : (() => {
     *town() { yield* read(); need((yield* walk(6.2)), 'พิ้งค์มาร์ช'); press.add('e'); yield* run(2); need(ui.talking, 'คุยกับแม่'); yield* read();
       yield* at('bounce'); need((yield* bounce(0, 16, 3.9)), 'เด้งขึ้นก้อนเค้ก'); yield* at('parts'); },
     *road() { need((yield* walk(22.6)), 'จุดพักประตูเมือง'); need(L.cp === 1, 'บันทึกจุดพัก'); yield* save(0, 1); need((yield* walk(29)), 'ก่อนก้อนเค้ก');
-      need((yield* hop(31.1, 1.2)), 'ชิ้นส่วนแชท 1'); yield* run(5); need(L.gems[0].got, 'เก็บชิ้น 1'); yield* save(1, 2);
+      need(L.gems[0].got, 'เก็บชิ้น 1'); need((yield* hop(31.1, 1.2)), 'ก้อนเค้ก'); yield* save(1, 2);
       need((yield* bounce(1, 42.3, 3.6)), 'แท่นมาการอง'); yield* run(5); need(L.gems[1].got, 'เก็บชิ้น 2'); need((yield* walk(52.2)), 'ข้ามบ่อช็อกโกแลต');
       yield* save(2, 4); need((yield* run(200, () => !World.pads[World.BONUS].off)), 'มาการองลัดโผล่'); let up = false;
-      for (let k = 0; k < 8 && !up; k++) up = (yield* climb(3, () => walk(59))) && (yield* climb(4)); need(up, 'มาการองคู่'); yield* run(5);
-      need(L.gems[2].got, 'เก็บชิ้น 3'); need((yield* climb(World.BONUS)), 'ทางลัด'); yield* at('order'); yield* walk(70.6, { fight: false });
+      for (let k = 0; k < 8 && !up; k++) { up = yield* climb(3, () => walk(59));
+        if (up) { yield* run(5); need(L.gems[2].got, 'เก็บชิ้น 3'); up = yield* climb(4); } }
+      need(up, 'มาการองคู่'); yield* run(5); need((yield* climb(World.BONUS)), 'ทางลัด'); yield* at('order'); yield* walk(70.6, { fight: false });
       yield* save(4, 5); },
     *order() { need((yield* walk(World.AT.order - 4.3, { stop: () => ui.talking || L.wave })), 'ลานเรียงแชท');
       need(L.wave || (yield* run(60, () => ui.talking)), 'บทพูดเรียงแชท'); yield* read(); yield* run(30);
@@ -47,7 +49,7 @@ const Bot2 = !window.demo ? null : (() => {
       const n0 = L.orderN, h0 = P.hp; yield* pick(2); need(n0 < 2 && L.orderN === n0 && P.hp === h0, 'เลือกผิดไม่เสียอะไร'); need(n0 === 1, 'ใบแรกใส่ให้แล้ว');
       yield* pick(1); yield* pick(2); need((yield* run(300, () => ui.talking)), 'เรียงครบ'); yield* read(); yield* at('climb'); yield* run(120); },
     *stair() { let ok = false;
-      for (let k = 0; k < 8 && !ok; k++) { need((yield* walk(93)), 'ใต้บันได'); ok = (yield* every([5, 6, 7, 8], climb));
+      for (let k = 0; k < 8 && !ok; k++) { need((yield* walk(93)), 'ใต้บันได'); ok = (yield* every(World.STAIR, climb));
         if (ok) { ok = (yield* leap(-1, 83.3)) && P.y > 13.4; } }
       need(ok, 'บันไดลูกกวาด'); yield* at('river'); need(L.cp === 2 || (yield* walk(82.1)) && L.cp === 2, 'จุดพักชั้น 2'); },
     *river() { yield* save(5, 6); let ok = false;

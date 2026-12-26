@@ -723,7 +723,7 @@ const suites = {
 };
 const ready = p => p.waitForFunction('window.READY');
 Object.assign(suites, require('./level2.js')({ ready, settle, endTop }), require('./level3.js')({ ready, settle, endTop }), require('./level4.js')({ ready, settle, endTop }),
-  require('./dev.js')({ ready }));
+  require('./dev.js')({ ready }), require('./aid.js')({ ready, url }));
 (async () => {
   const opt = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
   if (process.env.CHROME) opt.executablePath = process.env.CHROME;

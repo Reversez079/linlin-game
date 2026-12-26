@@ -3,7 +3,7 @@
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '4.3';
+const VERSION = '4.5';
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;
@@ -284,7 +284,8 @@ const Dev = !window.demo ? null : (() => {
         msg ? `<p${msg.kind ? ` class="${msg.kind}"` : ''}></p>` : '') +
       (tab === 'go' ? row('ด่าน', Object.keys(SPOTS).map(k => b(`ด่าน ${k}`, 'lv:' + k, +k === lv))) +
         row(o.self ? 'ให้เกมเล่นเองตั้งแต่ช่วง' : 'ไปเล่นที่ช่วง', SPOTS[lv].map((s, i) => b(s[0], `go:${lv}:${i}`))) :
-        tab === 'help' ? row('ตัวช่วย', CHEAT.map(([k, n]) => b(n, 'opt:' + k, o[k]))) :
+        tab === 'help' ? row('ตัวช่วย', CHEAT.map(([k, n]) => b(n, 'opt:' + k, o[k]))) +
+          row('ทำเหมือนพลาดมาแล้ว (บอสและคำถาม)', [0, 1, 2, 3, 4].map(n => b(n ? n + ' ครั้ง' : 'ยังไม่พลาด', 'aid:' + n, L.aid.falls === n))) :
           row('ตรวจ', [...SEE.map(([k, n]) => b(n, 'opt:' + k, o[k])), b('โจทย์ทั้งหมด', 'texts'), b('เพลงและเสียง', 'music'), b('ลองเป็นเด็กใหม่', 'kid')]));
     if (msg) panel.querySelector('p').textContent = msg.text;
     // แถบเล็กตอนซ่อนแผงระหว่างเกมเล่นเอง
@@ -293,6 +294,7 @@ const Dev = !window.demo ? null : (() => {
   const act = { close, copy, texts, music, report, go: (lv, i) => goTo(+lv, +i),
     opt(k) { const o = opt(); o[k] = !o[k]; if (k === 'calm' && o.calm && !ui.atTitle) noFoes(); draw(); }, pace(v) { opt().pace = D.tempo = +v; draw(); },
     faster() { const k = PACE.findIndex(q => q[0] === (opt().pace || 1)); act.pace(PACE[(k + 1) % PACE.length][0]); },
+    aid(n) { L.setAid(+n); draw(); },
     self(v) { opt().self = !!+v; opt().tab = 'go'; draw(); }, tab(k) { opt().tab = k; panel.scrollTop = 0; draw(); }, lv(v) { opt().lv = +v; draw(); },
     pause() { D.hold = paused = !paused; draw(); }, me() { stopAuto('ตาคุณเล่นแล้ว'); },
     hide() { opt().hide = true; draw(); },
