@@ -297,10 +297,11 @@ const World2 = (() => {
           v.text.split('|').forEach((s, k) => txt(c, s, w / 2, h / 2 + (k - .5) * 74 + 4, 56, '#3d2360')); });
       g.f = f; return g; });
     const healM = heals.map(([x, y]) => {
-      const g = G(p, x, y, 0), k = G(g), hp = [[0, -.5], [-.42, -.1], [-.46, .25], [-.2, .42], [0, .22], [.2, .42], [.46, .25], [.42, -.1]];
+      const g = G(p, x, y - .19, 0), k = G(g), hp = [[0, -.5], [-.42, -.1], [-.46, .25], [-.2, .42], [0, .22], [.2, .42], [.46, .25], [.42, -.1]];
       puff(k, hp.map(q => [q[0] * 1.22, q[1] * 1.2 - .01]), .06, .05, mat('#ffffff', { glow: .3 }), 0, 0, -.12);
       puff(k, hp, .16, .13, mat('#ff1f3d', { rough: .3, glow: .12 }), 0, 0, 0); B(k, .07, '#ffc2cb', -.24, .2, .27, 1.3, 1, .4); Clay.bakeVC(k);
       glow(g, 2.3, '#ff8aa0', 0, 0, -.35, .7); board(g, .9, .5, .52, .56, .4, (c, w, h) => txt(c, '+1', w / 2, h / 2 + 4, 84, '#ffffff', '#c4102c'));
+      g.scale.setScalar(.55);
       return g; });
     // ── ประตูแสงกั้นทาง ──
     const gates = Object.entries(gateX).map(([id, [x, y]]) => { const g = G(p, x, y, 0);

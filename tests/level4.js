@@ -197,7 +197,14 @@ module.exports = ({ ready, settle, endTop }) => {
         // แสงเดินแนวนอนหรือตั้งเท่านั้น และเลี้ยวเฉพาะตรงที่มีกระจก
         o['mirrors' + r] = pts.every((q, i) => !i || q[0] === pts[i - 1][0] || q[1] === pts[i - 1][1]) &&
           pts.slice(1, -1).every(q => L.route.m.some(m => m.x === q[0] && m.y === q[1])) && L.tag.text === Content4.acts[3 + r].name;
+        // กระจกที่ฟาดได้อยู่ระดับตัวทุกบาน, เม็ดแสงวิ่งไปข้างหน้า, หมุนถูกแล้วฟาดซ้ำไม่หมุนกลับ
+        o['low' + r] = L.route.m.every(m => !m.free || m.y < 1.6);
+        const bead = () => L.beads.find(g => g.visible && Math.abs(g.position.y - L.route.m[0].y) < .01);
+        if (r === 2) { let back = 0, moved = 0, x0 = null; run(30, () => { const g = bead(), x = g ? g.position.x : null;
+            if (x !== null && x0 !== null && Math.abs(x - x0) < 1) { if (x > x0) back++; else moved++; } x0 = x; }); o.forward = moved > 5 && !back;
+          const m = L.route.m[0]; set(m.x - .8); press.add('a'); run(24); o.lock = m.a === m.ok; press.add('a'); run(24); o.lock = o.lock && m.a === m.ok; }
         if (r === 2) { set(L.LX + .2); run(420); o.guide = !!L.guide && P.hp === 5 && L.route.on; } Bot4.turn(); run(10); return dark && lit ? n : -1; };
+      o.smallHeart = W.heals.every(h => h.scale.x < .6);
       o.turns = turns(0) === 1 && b.round === 1 && L.score[3] === 1 && turns(1) === 2 && turns(2) === 3 && b.phase !== 'dodge';
       Object.assign(b, { phase: 'dodge', round: 1 }); quiet(1); W.heals.forEach(h => { h.visible = false; }); set(M); P.hp = 1; L.fire('shard');
       run(300, () => L.down > 0); run(140); o.retry = P.hp === 5 && Math.abs(P.x - World4.cps[5][0]) < 1 && b.phase === 'wait' && b.round === 1;

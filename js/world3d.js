@@ -191,8 +191,8 @@ const World1 = (() => {
       glow(g, 2.3, v.col, 0, 0, -.35, .6); puff(g, Clay.rrect(2.15, 2.5, .16), .03, .05, '#fffaf0', 0, .42, -.3, 0, 0, 0, false);
       board(g, 2.1, 1, 0, 1.08, .1, (c, w, h) => { txt(c, `โหวต${v.name}`, w / 2, 54, 76, '#4a2c6e'); txt(c, `${v.n} คน`, w / 2, 144, 84, '#d8326e'); });
       g.f = f; return g; });
-    const healM = heals.map(([x, y]) => { const g = G(p, x, y, 0); fruit(g, 'heart', 1, 0, 0, 0); glow(g, 2.3, '#ff8aa0', 0, 0, -.35, .7);
-      board(g, .9, .5, .52, .56, .4, (c, w, h) => txt(c, '+1', w / 2, h / 2 + 4, 84, '#ffffff', '#c4102c')); return g; });
+    const healM = heals.map(([x, y]) => { const g = G(p, x, y - .19, 0); fruit(g, 'heart', 1, 0, 0, 0); glow(g, 2.3, '#ff8aa0', 0, 0, -.35, .7);
+      board(g, .9, .5, .52, .56, .4, (c, w, h) => txt(c, '+1', w / 2, h / 2 + 4, 84, '#ffffff', '#c4102c')); g.scale.setScalar(.55); return g; });
     // ── ประตูแสงกั้นทาง ──
     const gates = Object.entries(gateX).map(([id, x]) => { const g = G(p, x, 0, 0);
       for (const z of [-1.5, 1.35]) { lathe(g, [[.32, 0], [.24, .2], [.18, 1.4], [.26, 1.6], [0, 1.65]], '#fff1f8', 0, 0, z);

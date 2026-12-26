@@ -179,7 +179,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
       save(); return; }
     boss.hp = 0; boss.phase = 'end'; boss.st = 'pure'; boss.t = 1.6; fx.purify(BX, 0); fx.win(BX - 5, 1); snd('purify'); snd('fanfare'); P.cheer = 3; }
   const berry = (() => { const g = W.heals[0].clone(); scene.add(g); g.visible = false; W.heals.push(g);
-    return { g, set(x) { g.position.set(x, .85, 0); g.visible = true; fx.star(x, .9); } }; })();
+    return { g, set(x) { g.position.set(x, .7, 0); g.visible = true; fx.star(x, .9); } }; })();
   function fire(kind) {
     if (kind === 'wave') { const g = G(scene, BX - 1.8, 0, 0);
       [['#c77dff', .75], ['#ff9a3c', .52], ['#ffe06a', .3]].forEach(([c, r]) => tor(g, r, .1, mat(c, { glow: .4 }), 0, 0, 0, 0, 0, 0, PI));
