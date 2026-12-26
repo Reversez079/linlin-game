@@ -695,12 +695,12 @@
   function frame(now) { beat(); if (resized) { resized = false; size(); } const el = now - last, raw = Math.min(.04, el / 1000); last = now;
     if (el > 30 && el < 400) slowF++; else slowF = Math.max(0, slowF - 1); if (slowF > 50 && low < 2 && view.gfx === 'auto') { slowF = 0; quality(low + 1); }
     if (slow > 0) slow -= raw; $('slow').style.opacity = slow > 0 && mode === 'play' ? 1 : 0; const dt = slow > 0 && mode === 'play' ? raw * .35 : raw;
-    T0 += dt;
+    T0 += dt; let went; // เวลาที่เกมเล่นเองเดินไปจริงในเฟรมนี้ กล้องต้องเดินเท่ากัน ไม่งั้นตัวสั่นบนจอที่เร็วกว่า 60Hz
     if (mode === 'play') { Sound.music(D.song || (ui.atTitle ? 'title' : L.music())); Sound.duck(ui.paused && !D.song);
       if (ui.paused || asked() ||
-        D.hold) fx.update(0); else if (D.drive) D.drive(dt * D.tempo); else for (let n = Math.max(1, D.tempo),
+        D.hold) fx.update(0); else if (D.drive) went = D.drive(dt * D.tempo); else for (let n = Math.max(1, D.tempo),
           i = 0; i < n; i++) step(dt * Math.min(1, D.tempo), T0 += i ? dt : 0);
-      playCam(raw * Math.max(1, D.tempo));
+      playCam(went === undefined ? raw * Math.max(1, D.tempo) : went);
       R.render(scene, cam); } else if (mode === 'storm') { Sound.music(D.song || storm.music()); Sound.duck((ui.paused || ui.screen === 'spick') && !D.song);
       const stay = asked() || D.hold;
       for (let n = Math.max(1, D.tempo), i = 0; i < n; i++) { if (D.drive && !stay) D.drive(dt);

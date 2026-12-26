@@ -27,7 +27,7 @@
 | js/level1.js | `makeLevel1()` ลำดับภารกิจ (`quests`) ใบประกาศ บทลงโทษ บอส จุดพัก บันทึก (localStorage: `linlin-level1` เกมที่เล่นค้าง, `linlin-progress` ด่านที่ผ่านและเหรียญ, `linlin-sound` เสียง) |
 | js/app.js | การควบคุม (คีย์บอร์ดและปุ่มบนจอ) ฟิสิกส์ การต่อสู้ กล้อง หน้าดูตัวละคร/VFX; `window.demo` ไว้ทดสอบ |
 | js/bot.js, js/bot2.js, js/bot3.js, js/bot4.js, js/bot5.js | บอตเล่นทั้งด่านผ่านปุ่ม เขียนเป็น generator: `Bot.x()` เดินรวดเดียวในชุดทดสอบ, `Bot.gen.x()` เล่นให้ดูทีละเฟรมในโหมดทดสอบ; `node tests/play.js fullRun` เลือกรันเฉพาะชุดได้ |
-| js/dev.js, tests/dev.js | โหมดทดสอบสำหรับผู้พัฒนา (ดูหัวข้อด้านล่าง) และชุดทดสอบ `devLock devSpots1-5 devSelf1 devSelf2 devSelf3 devSelf3b devSelf4 devSelf4b devSelf5 devSelf5b devPanelPc phoneDev uprightDev devTools devAuto1-5 realtimeDev phoneChat uprightChat` |
+| js/dev.js, tests/dev.js | โหมดทดสอบสำหรับผู้พัฒนา (ดูหัวข้อด้านล่าง) และชุดทดสอบ `realtimeSmooth devLock devSpots1-5 devSelf1 devSelf2 devSelf3 devSelf3b devSelf4 devSelf4b devSelf5 devSelf5b devPanelPc phoneDev uprightDev devTools devAuto1-5 realtimeDev phoneChat uprightChat` |
 | tests/level3.js | ชุดทดสอบด่าน 3 (`full3 levels3 floors3 foes3 swim3 wrong3 boss3 stars3 extras3 desktop3 phone3 upright3`); play.js ทยอยรันพร้อมกันไม่เกินจำนวนคอร์+1 หน้า |
 | tests/level4.js | ชุดทดสอบด่าน 4 (`full4 levels4 floors4 foes4 rooms4 wrong4 boss4 puzzle4 help4 stars4 extras4 desktop4 phone4 upright4`) |
 | tests/level5.js | ชุดทดสอบด่าน 5 (`full5 levels5 floors5 foes5 tasks5 wrong5 boss5 beam5 allies5 final5 stars5 extras5 desktop5 phone5 upright5`); `final5` = ฉากจบและปุ่มข้าม |
@@ -41,6 +41,9 @@
 โดนโจมตี: `P.inv` = กันโดนซ้ำ 1.5 วิ, `P.fade` = ภาพจางนุ่ม ๆ 2 ครั้ง (`makeFade` ใน aid.js) **ห้ามซ่อนตัวละครสลับกะพริบ** ผู้ใช้ติว่าเหมือนกะพริบตลอดเวลา; โล่ภูตแสงกันให้ตั้งแค่ `P.inv` ตัวจึงไม่จาง มีแค่ฟองทองแตก; ชุดทดสอบ `softHit`
 
 ## โหมดทดสอบสำหรับผู้พัฒนา (js/dev.js)
+- **กล้องต้องเดินด้วยเวลาเท่ากับตัวละครเสมอ**: เกมเล่นเองเดินทีละ 1/60 วิ แต่กล้องเคยเดินทุกเฟรม บนจอ 120Hz ตัวจึงสั่นราว 5 พิกเซลจนเหมือนภาพเบลอ (ผู้ใช้ติ);
+  `D.drive` จึงคืนเวลาที่เดินจริงให้ `playCam`; ชุดทดสอบ `realtimeSmooth` เดินลูปจริงด้วยเวลาจำลอง 60/120/144Hz
+- ป้ายและจดปัญหาบอกจำนวนเฟรมตกใน 5 วินาที (เฟรมที่นานเกิน 1.6 เท่าของปกติ) และระดับความคม: ถ้าผู้ใช้แจ้งว่าภาพเบลอหรือสั่น ดูสองค่านี้ก่อน
 - เข้าทาง: ตั้งค่า > แตะเลขรุ่นล่างสุด 7 ครั้ง > ใส่รหัส (ผิด 5 ครั้งรอ 1 นาที); **ห้ามเขียนรหัสจริงลง repo, ชุดทดสอบ, เอกสาร หรือ commit** เพราะ repo เป็นสาธารณะ ในโค้ดมีเฉพาะค่าแฮช เปลี่ยนด้วย `node tools/dev-code.js รหัสใหม่` แล้ว build ใหม่
 - หัวแผงติดอยู่บนสุด: เลือก `ฉันเล่น` / `เกมเล่นเอง` แล้วกดช่วงไหนก็ได้ (`SPOTS`; บอตเริ่มจากท่าใน `SELF`), ความเร็วถึง x3; ซ่อนแผงแล้วมีแถบเล็ก `#devBar` ไว้พัก เปลี่ยนความเร็ว และรับช่วงเล่นต่อ
 - แท็บ: ไปที่ช่วง, ตัวช่วย, ตรวจ; กรอบชน, อ่านโจทย์ทั้งหมด, ฟังเพลงและเสียง, ลองเป็นเด็กใหม่, จดปัญหา (คัดลอกข้อมูลมาวางในแชท)
