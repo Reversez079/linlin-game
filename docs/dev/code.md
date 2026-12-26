@@ -15,6 +15,7 @@
 | js/signs.js | `Signs()` ป้าย กระดาน และปุ่มแดง ใช้ร่วมทุกด่าน |
 | js/ally.js | `Ally` เพื่อนที่มาช่วยเข้าและออกจากฉากแบบไม่หายวับ ใช้ทุกด่าน (กติกาใน new-level.md) |
 | js/epic.js | `makeEpic()` ฉากอลังการของบอสทุกด่าน: `rays` แสงพุ่ง `tail` หางแสง `flow` เกลียวสายรุ้ง `slow` ภาพช้า `freeze` หยุดแวบ `title` ป้ายชื่อท่าและแถบดำ `look` กล้อง `prep` อุ่นของไว้ตอนโหลด (กติกาใน new-level.md) |
+| js/show.js | `makeShow()` ฉากเปิดตัว ท่าปิดรอบ และฉากชนะของบอสด่าน 1-4: `L.stage.play('intro'/'fin'/'win', จบแล้วทำอะไร)` `stop()` `on` `hidden`; ข้อความอยู่ใน `show` ของ content แต่ละด่าน |
 | js/aid.js | `makeAid()` ตัวช่วยเมื่อไม่ผ่านของบอสและคำถามทุกด่าน ท่าที่ตกจากฟ้า ป้ายบอกกระโดดซ้ำ; `makeGhost()` เงาลิ่นลิ่นที่ทำให้ดู (รายละเอียดใน new-level.md) |
 | js/world3d.js | `World1` พื้น แท่น ฉาก ตำแหน่งศัตรู; `pads` ชนิด `move` (เลื่อน) `lift` (ขึ้นลง) `cloud` (เมฆนิ่ง) `leaf` (ยุบหลังเหยียบ), `beds` หนาม, `winds` ลำลม ขยับโดย `W.movePads(dt)` |
 | js/content.js | ข้อความทั้งหมดของด่าน 1 (ใบประกาศ บทพูด เป้าหมาย การ์ด สมุดความรู้) แก้ที่นี่ที่เดียว แล้วปรับ `docs/bubble-texts.md` ให้ตรงกัน |
@@ -33,7 +34,7 @@
 | tests/level4.js | ชุดทดสอบด่าน 4 (`full4 levels4 floors4 foes4 rooms4 wrong4 boss4 puzzle4 help4 stars4 extras4 desktop4 phone4 upright4`) |
 | tests/level5.js | ชุดทดสอบด่าน 5 (`full5 levels5 floors5 foes5 tasks5 wrong5 boss5 beam5 allies5 final5 stars5 extras5 desktop5 phone5 upright5`); `final5` = ฉากจบและปุ่มข้าม |
 | tests/aid.js | ชุดทดสอบ `seen1-5` (เห็นท่าบอสก่อนโดน) `quizAid1-5` `clumsy1-5` `jumpAny` `jumpCue` `dummy` `runIn` `partsFly` `stairCloud` |
-| tests/epic.js | ชุดทดสอบ `epic1-5`: ฉากอลังการเพิ่มการวาดไม่เกิน 10 ครั้งต่อเฟรม, กำปั้นด่าน 5 แตกให้เห็น, ท่าคู่หูจบเองได้แม้ไม่กด, แถบบนจอกลับมา |
+| tests/epic.js | ชุดทดสอบ `epic1-5`: ฉากเปิดตัว ปิดรอบ ชนะ เล่นครบ ข้ามได้ บอสไม่วาป ไฟกลับเท่าเดิม และเพิ่มการวาดไม่เกิน 10 ครั้งต่อเฟรม, กำปั้นด่าน 5 แตกให้เห็น, ท่าคู่หูจบเองได้แม้ไม่กด, แถบบนจอกลับมา |
 | js/storm.js, js/wise.js, js/herd.js, js/content6.js, js/bot6.js, tests/storm.js | โหมดพิเศษศึกพายุดาว ดู docs/dev/storm.md |
 | tests/level2.js | ชุดทดสอบด่าน 2 (`full2 levels2 floors2 foes2 wrong2 boss2 stars2 extras2 desktop2 phone2 upright2`); `starsClear` ใน play.js ตรวจว่าดาวของทุกด่านไม่ซ้อนแท่น |
 

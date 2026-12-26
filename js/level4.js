@@ -426,8 +426,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
     hit() { go.press(); fx.hit(GOX, 1.2, P.face); snd('press'); snd('shoot'); const [pts, won] = trace();
       Object.assign(route, { fire: 1, len: 0, t: 0, hop: 0, won }); help.path = pts;
       later(legs(pts).reduce((a, b) => a + b, 0) / SPEED + (won ? .1 : .7), won ? solved : missed); } });
-  function solved() { if (!route.on) return; route.done = 1; snd('right'); dragonHit(true);
-    later(2, () => { const w = wave; ui.explain({ ok: true, head: XP.right, by: TX.brag, text: plain(w.text), why: route.why },
+  function solved() { if (!route.on) return; route.done = 1; snd('right'); dragonHit();
+    later(1.3, () => { const w = wave; ui.explain({ ok: true, head: XP.right, by: TX.brag, text: plain(w.text), why: route.why },
       () => { wave = null; wrongN = 0; endRoute(); nextRound(); }); }); }
   function missed() { if (!route.on) return; const why = route.why, bad = firstWrong(); help.n++; help.ask = lead(bad); help.ask = route.m.indexOf(help.ask);
     snd('laugh');
@@ -490,20 +490,20 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
     if (boss.round || aid.falls > 2) berry.set(BX - 13 + Math.random() * 3); }
   function angry() { Object.assign(boss, { phase: 'dodge', st: 'attack', t: 1.4, next: null, plan: aid.plan(PLAN[boss.round]) }); snd('laugh');
     fx.warn(BX - 4, 0); }
-  /* ฉากจบรอบขั้น 4: ถ้ำมืดลงอีก แสงสายรุ้งแตกจากมงกุฎไปทั่วถ้ำ ภาพช้าลง; ชนะแล้วผลึกทั้งถ้ำสว่างไล่กัน */
-  const GEMS = ['#ff8ad0', '#5fd8ff', '#ffd23f', '#ffffff', '#b79bf5'];
-  function blaze(x, y, w, d) { epic.rays(x, y, w, { rb: 1, n: 9, d, s: .5, z: .4 }); epic.title(TX.route.blaze, d); boss.lean = 1; epic.slow(.5, .35);
-    snd('perfect');
-    fx.spray('star', 34, { x, y, z: .5, g: 1.4, drag: 1, size: .17, life: 1.6 }, [3, 10], GEMS, 1.4, 4.9); }
-  function dragonHit(big) { if (big) blaze(...CROWN[boss.round], 17, 1.9);
- boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; crownLook(boss.round + 1); const c = CROWN[boss.round]; fx.gem(c[0], c[1], '#ff8fd0');
+  /* ฉากเปิดตัว ท่าปิดรอบ และฉากชนะอยู่ใน js/show.js: แสงจากกระจกโดนมงกุฎ > อธิบายคำตอบ > ท่าปิดรอบ */
+  const GEMS = ['#ff8ad0', '#5fd8ff', '#ffd23f', '#ffffff', '#b79bf5'],
+    stage = L.stage = makeShow({ scene, P, L, fx, epic, boss, lv: 4, BX, own: 's', TX: TX.show });
+  function dragonHit() { const c = CROWN[boss.round]; epic.rays(c[0], c[1], 9, { rb: 1, n: 9, d: 1.1, s: .5, z: .4 }); snd('perfect');
+    fx.spray('star', 16, { x: c[0], y: c[1], z: .5, g: 1.4, drag: 1, size: .17, life: 1.2 }, [3, 8], GEMS, 1.4, 4.9);
+    boss.flash = .5; boss.st = 'hurt'; boss.hp = 0; crownLook(boss.round + 1); fx.gem(c[0], c[1], '#ff8fd0');
     fx.hit(c[0], c[1], 1, true); fx.hit(BX - 1, 2.2, 1, true); fx.slam(BX - 2, 0); snd('king'); snd('thud'); }
-  function nextRound() { boss.round++;
-    if (boss.round < ROUNDS) { ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); snd('gem'); startRound(); save(); return; }
-    for (let i = 0; i < 12; i++) later(.1 + i * .14, () => { const x = BX + 1 - i * 1.4, y = 1.2 + (i * 2.3) % 4.4; fx.star(x, y); snd('turn' + (1 + i % 6));
-      fx.spray('star', 7, { x, y, z: -.8, g: 1, drag: 1.6, size: .2, life: 1.1 }, [1.5, 4], GEMS); });
-    epic.rays(BX - 6, 3.4, 26, { rb: 1, n: 10, d: 2.2, z: -2.2, glow: 0 }); calmDown(); boss.phase = 'end'; boss.st = 'pure'; boss.t = 2.4; fx.purify(BX, 0);
-    fx.win(BX - 6, 1); snd('purify'); snd('fanfare'); P.cheer = 3; }
+  function nextRound() { boss.round++; calmDown(); crownLook(boss.round); boss.hp = 0; boss.phase = 'show'; if (boss.round < ROUNDS) save();
+    stage.play('fin', () => {
+      if (boss.round < ROUNDS) { ui.toast(say.weak.replace('{n}', ROUNDS - boss.round)); snd('gem'); startRound(); return; }
+      for (let i = 0; i < 12; i++) later(.1 + i * .14,
+        () => { const x = BX + 1 - i * 1.4, y = 1.2 + (i * 2.3) % 4.4; fx.star(x, y); snd('turn' + (1 + i % 6)); });
+      Object.assign(boss, { phase: 'end', st: 'pure', t: 2.5 }); stage.play('win'); fx.purify(BX - 3.4, 0); fx.win(BX - 6, 1); snd('purify'); snd('fanfare');
+      P.cheer = 3; }); }
   const berry = (() => { const g = W.heals[0].clone(); scene.add(g); g.visible = false; W.heals.push(g);
     return { g, set(x) { g.position.set(x, .72, 0); g.visible = true; fx.star(x, .9); } }; })();
   const shard = (x, wait) => { const g = ring(1.1); g.position.x = x; const h = G(g, 0, 11, 0); crystal(h, 1.15, '#c98bff', 0, .75, 0, PI);
@@ -559,7 +559,7 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
     { id: 'boss', gx: LX + 3,
       tick() {
         if (boss.phase === 'wait' && !reg && P.x > LX + 1.6 && P.ground) { boss.phase = 'intro';
-          if (boss.round) startRound(); else ui.talk(say.boss, startRound); } },
+          if (boss.round) startRound(); else stage.play('intro', () => ui.talk(say.boss, startRound)); } },
       done: () => false }
   ];
   function complete() { const q = quests[L.q]; if (!q) return; if (q.apply) q.apply(false); fx.star(P.x, P.y + 1.8); snd('quest'); L.q++; if (!L.over) save(); }
@@ -571,8 +571,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
     reg = World4.reg = regOf(x); L.snap = true; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(Content.say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y);
     snd('spawn');
-    if (boss.phase !== 'done' && at('boss')) { calmDown(); wave = null; timers.length = 0; berry.g.visible = false; aid.back();
-      Object.assign(boss, { phase: 'wait', hp: 1, st: 'idle' }); } };
+    if (boss.phase !== 'done' && at('boss')) { calmDown(); wave = null; timers.length = 0; berry.g.visible = false; aid.back(); stage.stop();
+      boss.round = Math.min(ROUNDS - 1, boss.round); Object.assign(boss, { phase: 'wait', hp: 1, st: 'idle' }); } };
   L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm(); };
   L.miss = () => { };
   L.faint = () => { if (fell.cp !== L.cp) Object.assign(fell, { cp: L.cp, n: 0 }); fell.n++;
@@ -705,14 +705,15 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project, epic }) {
         const v = c && project(c[0], c[1], 0); if (!c) aid.prompt(busy); else ui.prompt(c ? { x: v[0], y: v[1], text: c[2], cue: true } : null); }
     L.use = false;
     // มังกร
-    dragon.root.visible = !reg && P.x > 58;
+    const dv = !reg && P.x > 58; dragon.root.visible = dv && !stage.hidden;
     if (dragon.root.visible) { dragon.root.rotation.y = boss.st === 'pure' ? -.25 : -.6; dragon.root.position.x = BX + (boss.flash > 0 ? S(t * 60) * .15 : 0);
       dragon.tick(t, boss.st); }
     // ช่วงต่อทางแสง: มังกรย่อตัวให้ปากอยู่ระดับกระจกแถวล่าง และฉากหลังหรี่ลง
     low += ((route.on || fly.on ? 1 : 0) - low) * Math.min(1, dt * 9); dragon.root.scale.y = 1.12 * (1 - .21 * low); dragon.root.rotation.z = .105 * low;
-    deep += ((route.done ? 1 : 0) - deep) * Math.min(1, dt * 6); boss.lean = Math.max(0, (boss.lean || 0) - dt * .8);
-    dragon.root.rotation.z -= .16 * S(boss.lean * PI * .5); dim.material.opacity = (.42 + .25 * deep) * low; dim.visible = low > .02;
-    if (boss.st === 'hurt' && boss.flash <= 0 && boss.phase !== 'route') boss.st = 'idle';
+    deep += ((route.done ? 1 : 0) - deep) * Math.min(1, dt * 6);
+    dim.material.opacity = (.42 + .25 * deep) * low; dim.visible = low > .02;
+    if (dv) stage.step(dt, busy);
+    if (boss.st === 'hurt' && boss.flash <= 0 && boss.phase !== 'route' && !stage.on) boss.st = 'idle';
     ui.boss(at('boss') && !['wait', 'intro'].includes(boss.phase) && (!route.on || route.done) && !(wave && wave.boss) ?
       { left: Math.max(0, ROUNDS - boss.round - 1 + boss.hp), stun: 0, shield: false } : null);
     // เป้าหมาย คำใบ้ แถบความคืบหน้า

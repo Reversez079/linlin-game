@@ -525,7 +525,7 @@
     P.st = st;
     if (st === 'run') { P.stepT -= dt; if (P.stepT < 0) { P.stepT = .13; fx.step(P.x, P.y, P.face); } } if (st === 'dodge') fx.roll(P.x, P.y, P.face);
     if (st === 'glide') fx.glide(P.x, P.y, P.face);
-    P.yaw += ((st === 'idle' || st === 'win' ? .5 : 1.12) * P.face - P.yaw) * Math.min(1, dt * 14); hero.root.position.set(P.x, P.y, 0);
+    P.yaw += ((st === 'idle' || st === 'win' ? .5 : 1.12) * P.face - P.yaw) * Math.min(1, dt * 14); hero.root.position.set(P.x, P.y, L.act && L.act.z || 0);
     hero.root.rotation.z = L.act && L.act.rz || 0;
     hero.root.scale.x = P.yaw < 0 ? -1 : 1; hero.spin.rotation.y = Math.abs(P.yaw);
     hero.pose(t, st, L.act ? L.act.k || 0 : P.shoot > 0 ? 1 - P.shoot / .4 : kk, Math.min(1, dt * 22), dt);

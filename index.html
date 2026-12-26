@@ -176,6 +176,10 @@ kbd{font:inherit;display:inline-block;min-width:1.9em;text-align:center;backgrou
 #epic b{position:absolute;left:50%;bottom:19%;transform:translate(-50%,40%) scale(.7);opacity:0;transition:opacity .2s,transform .28s cubic-bezier(.2,1.6,.4,1);
 white-space:nowrap;font:500 calc(30px*var(--k)) Mitr,sans-serif;color:#fff;background:#e8337a;border:4px solid #fff;border-radius:99px;padding:.1em 1em}
 #epic.bars b{bottom:8.5%}#epic.name b{opacity:1;transform:translate(-50%,0)}.touch #epic b{font-size:22px;bottom:auto;top:20%}
+#epic p{position:absolute;left:4%;top:11%;margin:0;color:#fff;transform:translateX(-120%);opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,1.3,.4,1)}
+#epic.card p{transform:none;opacity:1}#epic p *{display:block;width:max-content;font-style:normal;text-decoration:none;line-height:1.25}
+#epic p i{font:500 clamp(13px,1.9vw,22px) Mitr,sans-serif;background:var(--c);padding:.1em .8em;border-radius:.5em;transform:rotate(-2deg)}
+#epic p u{font:600 clamp(26px,5vw,58px) Mitr,sans-serif;-webkit-text-stroke:.2em var(--c);paint-order:stroke fill}
 .ui{transition:opacity .25s}.epic #left,.epic #right,.epic #boss,.epic #low,.epic #banner,.epic #toast,.epic #prompt{opacity:0}.said #hint{opacity:0}
 #slow{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:0;transition:opacity .15s;background:radial-gradient(transparent 45%,#1f7fe0aa)}
 #bar{position:fixed;left:0;right:0;bottom:12px;padding:0 12px}#who,#pose{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:9px}
@@ -395,7 +399,7 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 #opts button{padding:6px 17px;font-size:.88em;background:#f1eaff;box-shadow:0 3px 0 #cbbaf0}
 #opts button[aria-pressed=true]{background:#7a4fd0;box-shadow:0 3px 0 #4a2c8e}
 #turn svg{width:110px;height:110px;animation:turn 2s infinite}@keyframes turn{0%,25%{transform:none}60%,100%{transform:rotate(90deg)}}
-</style></head><body data-mode="play"><div id="stage"><canvas id="view"></canvas><div id="epic" aria-hidden="true"><b></b></div></div>
+</style></head><body data-mode="play"><div id="stage"><canvas id="view"></canvas><div id="epic" aria-hidden="true"><b></b><p><i></i><u></u></p></div></div>
 <div id="slow"></div>
 <div id="left" class="ui play"><div id="hp" role="img"></div><div id="goal" class="pill" hidden></div></div>
 <div id="banner" class="ui play" role="status" hidden></div>
@@ -454,6 +458,7 @@ body,body *{touch-action:none}body .screen,body .screen *,body #who,body #who *{
 <script src="js/aid.js"></script>
 <script src="js/ally.js"></script>
 <script src="js/epic.js"></script>
+<script src="js/show.js"></script>
 <script src="js/level1.js"></script>
 <script src="js/level2.js"></script>
 <script src="js/level3.js"></script>

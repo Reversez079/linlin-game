@@ -370,7 +370,7 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     const b = boss, T5 = team, here = show && !['wait', 'intro'].includes(b.phase), sky5 = b.phase === 'sky' || b.phase === 'combo' && cb.r === 1;
     if (!here) { team.all.forEach(o => o.visible = false); deck.visible = goo.visible = false;
       Object.assign(T5, { cut: true, k: 0, wait: 0 }); gooK = 0; return; }
-    const done = ['done', 'end'].includes(b.phase); T5.byeT += dt;
+    let big5 = null; const done = ['done', 'end'].includes(b.phase); T5.byeT += dt;
     // วาฬส่งลิ่นลิ่นถึงพื้นก่อน แล้วค่อยลา; รอบสุดท้ายอยู่ฉลองต่อ
     if (T5.bye === 1 && !P.ground) T5.byeT = 0; if (T5.bye >= 0 && T5.byeT > (done ? 2 : 1.1)) T5.on = T5.bye = -1;
     // เมฆมาเฉพาะตอนให้เลือกเพื่อน เลือกแล้วรอตัวที่เหลือขึ้นเมฆก่อน แล้วลอยออกนอกจอ ระหว่างสู้ลานต้องโล่ง (ผู้ใช้กำหนด)
@@ -385,13 +385,15 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       else if (T5.up) { if (T5.k > .7) { key = 'pick'; q = [...picks[i].home, picks[i].k, .1]; } }
       else if (on && i === 1 && !sky5 && P.ground && b.phase !== 'dodge') { key = 'land'; q = [P.x + 1.9, PEAK, -1.1, .5, .3]; }
       else if (on && i === 1 && !sky5 && seat.key === 'land') { key = 'land'; q = [seat.now[0], PEAK, -1.1, .5, .3]; }
-      else if (on && i === 1) { key = 'ride'; const a = L.act && L.act.rz || 0;
-        q = [P.x - .1 + 1.62 * S(a), Math.max(PEAK, P.y - 1.62 * C(a)), sky5 ? P.y < PEAK + 1.6 ? -1.1 * ez((PEAK + 1.6 - P.y) / 1.5) : 0 : -1.1, .5, 1]; }
+      else if (on && i === 1) { key = 'ride'; const a = L.act && L.act.rz || 0, W5 = b.phase === 'combo' && cb.t && cb.w5;
+        q = [P.x - .1 + 1.62 * S(a), Math.max(PEAK, P.y - 1.62 * C(a)), sky5 ? P.y < PEAK + 1.6 ? -1.1 * ez((PEAK + 1.6 - P.y) / 1.5) : 0 : -1.1, .5, 1];
+        if (W5) { q = [W5.X, W5.Y, 0, W5.s, 1]; big5 = W5; } }
       else if (on) { key = 'help'; q = [LX + (i ? 1.1 : -.2), PEAK + Math.abs(S(t * 3)) * .08, i ? -1.4 : -2.2, i ? .62 : .55, .7]; }
       // เมฆกับจุดรอนอกจอ สลับกันได้ทันทีเพราะทั้งคู่อยู่นอกจอ
       seat.put(key, q, dt, T5.cut || rest && (key === 'away' && seat.key === 'deck' || key === 'deck' && seat.key === 'away'));
       const sit = key === 'deck' && !seat.moving; m.lite.visible = sit; m.root.visible = !sit && !(key === 'away' && !seat.moving);
-      if (i === 1 && on && L.act && L.act.rz) m.root.rotation.z = L.act.rz;
+      if (i === 1 && big5) { m.root.position.set(big5.X, big5.Y, -.3); m.root.scale.setScalar(big5.s); m.root.rotation.z = big5.a; }
+      else if (i === 1 && on && L.act && L.act.rz) m.root.rotation.z = L.act.rz;
       if (T5.bye === i) m.root.rotation.z = S(t * 13) * .14;
       if (sit) { m.lite.position.copy(m.root.position); m.lite.rotation.copy(m.root.rotation);
         m.lite.scale.copy(m.root.scale); } else if (m.root.visible) m.tick(t + i, 'pure'); });
@@ -446,10 +448,11 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       if (c.r) { P.x = c.x; P.y = c.y + S(t * 2.4) * .12; b.x += (BX - 1.4 - b.x) * Math.min(1, dt * 3); b.y += (1.5 - b.y) * Math.min(1, dt * 2.5);
         c.bx = b.x; c.by = b.y; }
       if (Math.floor(t * 9) !== Math.floor((t - dt) * 9)) fx.charge(P.x, P.y + .8, 1);
-      if (pressed(dt)) { c.t = .001; c.x = P.x; c.y = P.y; epic.title(TX.combo[c.r], 2.5, true); epic.look(MID + .4, c.r ? PEAK + 1.6 : PEAK + .5, .86, 2.2);
+      if (pressed(dt)) { c.t = .001; c.x = P.x; c.y = P.y; epic.title(TX.combo[c.r], 2.5, true);
+        epic.look(MID + .4, c.r ? PEAK + 2.2 : PEAK + .5, c.r ? 1.04 : .86, 2.6);
         snd('fanfare'); }
       return; }
-    const q = c.t += dt, was = q - dt, at = s => was < s && q >= s; if (at(2.7)) { L.act = null; endRound(); return; }
+    const q = c.t += dt, was = q - dt, at = s => was < s && q >= s; if (at(c.r ? 3 : 2.7)) { L.act = null; endRound(); return; }
     if (c.r === 0) { const x0 = c.bx - 5.4, x1 = c.bx - 1.2; // มาดาม: กระโดดลงพื้นเหนียว ดีดตัวขึ้นไปหมุนฟาดหาง
       if (at(.36)) { snd('land'); fx.bounce(x0, PEAK); } if (at(.62)) { snd('jump'); fx.djump(x0, PEAK); }
       if (q < .36) { const k = q / .36; P.x = lerp(c.x, x0, ez(k)); P.y = PEAK + S(k * PI) * 1;
@@ -457,14 +460,29 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       else if (q < .62) { P.x = x0; P.y = PEAK - .14 * S((q - .36) / .26 * PI); Object.assign(A, { st: 'charge', face: 1 }); }
       else if (q < 1.3) { const k = (q - .62) / .68; P.x = lerp(x0, x1, k); P.y = PEAK + 1.3 * k + S(k * PI) * 3.1; A.st = 'dodge'; }
       else hitAndLand(q - 1.3, x1, 1.3, c.bx - 3.8); if (at(1.3)) blast(x1 + .5, PEAK + 1.6, 9, { c: '#ffe08a' }); }
-    else { const ax = MID - 5.2, ay = PEAK + 4.5, x1 = c.bx - 2, y1 = PEAK + 2.5; // วาฬ: พาขึ้นสูงแล้วพุ่งลงมาเป็นดาวตก
-      if (q < 1.25) b.y += (.1 - b.y) * Math.min(1, dt * 4); if (at(.55)) snd('spread');
-      if (q < .55) { const k = ez(q / .55); P.x = lerp(c.x, ax, k); P.y = lerp(c.y, ay, k); A.rz = .3 * S(k * PI); }
-      else if (q < 1.25) { const k = (q - .55) / .7, e = k * k; P.x = lerp(ax, x1, e); P.y = lerp(ay, y1, e); A.rz = -.55 * ez(k * 3);
-        const a = Math.atan2(y1 - ay, x1 - ax);
-        epic.tail(P.x + .6, P.y - .5, a, 9 * ez(k * 1.6), 2.7, { z: -.7 });
-        fx.spray('star', 1, { x: P.x - 1.6, y: P.y, z: .3, g: 2, drag: 1, size: .17, life: .7 }, [.5, 2], STARS); }
-      else hitAndLand(q - 1.25, x1, y1 - PEAK, c.bx - 4.6); if (at(1.25)) blast(x1 + 1.2, PEAK + 1.9, 10, { c: '#c4f4ff' }); if (at(1.95)) sky.on = false; } }
+    /* วาฬ (ผู้ใช้เลือกแบบ ก รุ่น 7.6): พองตัวเป็น 2 เท่า > ถอยเงื้อ > พุ่งลงชนจนราชาแบนกระเด็น > หดกลับ; w5 = ท่าของวาฬ ลิ่นลิ่นยืนบนหัว */
+    else { const SZ = 1.05, X0 = MID - 5, Y0 = PEAK + 1.6, X1 = c.bx - 1.2 - 1.55 * SZ, Y1 = PEAK + .15, w = cb.w5 = cb.w5 || {};
+      if (was < .002) Object.assign(w, { x: P.x, y: P.y - 1.62 });
+      b.y += (.1 - b.y) * Math.min(1, dt * 4); if (at(.1)) snd('charge'); if (at(.9)) snd('spread'); if (at(1.2)) epic.title('', 1.9, true);
+      if (q < .75) { const k = ez(q / .75), z = 1 - (1 - Math.min(1, q / .75)) ** 3; w.s = lerp(.5, SZ, z) + S(cl(q / .75, 0, 1) * PI * 3) * .07 * (1 - k);
+        w.X = lerp(w.x, X0, k); w.Y = lerp(w.y, Y0, k); w.a = .1 * S(k * PI);
+        if (Math.floor(q * 24) !== Math.floor(was * 24)) fx.spray('star', 2, { x: w.X, y: w.Y + w.s * 1.4, z: .8, g: -1, drag: 2, size: .2, life: .7 },
+          [3, 6], STARS); }
+      else if (q < .98) { const k = ez((q - .75) / .23); w.s = SZ; w.X = X0 - .7 * k; w.Y = Y0 + .5 * k; w.a = .22 * k; }
+      else if (q < 1.45) { const k = (q - .98) / .47, e = k * k; w.s = SZ; w.X = lerp(X0 - .7, X1, e); w.Y = lerp(Y0 + .5, Y1, e);
+        w.a = lerp(.22, -.42, ez(k * 2.2)); const a = Math.atan2(Y1 - Y0, X1 - X0) - .05;
+        epic.tail(w.X + 1.2 * SZ, w.Y + 1.1 * SZ, a, 12 * ez(k * 1.8), 4.2 * SZ, { z: -1.2 });
+        fx.spray('star', 2, { x: w.X - SZ, y: w.Y + SZ * (1 + S(q * 60)), z: .6, g: 2, drag: 1, size: .22, life: .7 }, [.5, 2], STARS); }
+      else { const k = cl((q - 1.45) / .35, 0, 1), m = ez((q - 1.95) / .7); w.s = lerp(SZ, .5, m); w.X = lerp(X1 - .9 * S(k * PI * .5), c.bx - 6.2, m);
+        w.Y = Y1 + S(k * PI) * .7 * SZ * .6 + S(m * PI) * 1.2; w.a = lerp(-.42 * (1 - k), 0, m); }
+      const h = 3.24 * w.s, sx = w.X + .1 - h * S(w.a), sy = w.Y + h * C(w.a);
+      if (q < 1.75) { P.x = sx; P.y = sy; A.rz = w.a; A.st = q > .98 ? 'win' : 'idle'; w.px = sx; w.py = sy; }
+      else { const k = cl((q - 1.75) / .7, 0, 1); P.x = lerp(w.px, c.bx - 4.6, ez(k)); P.y = lerp(w.py, PEAK, k * k) + S(k * PI) * 1.1; A.rz = 0;
+        A.st = k < 1 ? 'dodge' : 'win'; }
+      if (q > 1.45) { const v = q - 1.45; b.x = lerp(c.bx, BX + .4, ez(v / .45)); b.y = .1 + S(cl(v / .8, 0, 1) * PI) * 1.5; b.sq = Math.max(0, 1 - v / .5); }
+      if (at(1.45)) { const x = X1 + 1.5 * SZ, y = PEAK + 1.7; blast(x, y, 9 + 3 * SZ, { c: '#c4f4ff' }); fx.splash(x, PEAK); fx.slam(x - 1.4, PEAK);
+        fx.spray('drop', 34, { x, y: PEAK + .6, z: .9, g: 9, drag: .5, size: .26, life: 1.3 }, [5, 12], ['#ffffff', '#bff0ff', '#7fd8ff'], .5, 2.64); }
+          if (at(2.5)) sky.on = false; } }
   // หลังชน: ลิ่นลิ่นเด้งกลับลงพื้นแล้วดีใจ ราชากระเด็นถอยไปขวา
   function hitAndLand(q, x1, h, x2) { const b = boss, k = cl((q - .12) / .62, 0, 1), A = L.act; P.x = lerp(x1, x2, ez(k));
     P.y = PEAK + h * (1 - k * k) + S(k * PI) * .9;
@@ -863,7 +881,8 @@ function makeLevel5({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
       aura.visible = aura.material.opacity > .01;
       king.root.position.set(lerp(b.x, MID + 1, m) + (b.flash > 0 ? S(t * 60) * .15 : 0) + ln * .5, PEAK + lerp(b.y, -.5, m) + S(m * PI) * 1.2,
         lerp(b.z, -13, m));
-      king.root.scale.setScalar(k); king.root.rotation.y = b.st === 'pure' ? -.2 : lerp(-.45, -.1, m); king.root.rotation.z = -.3 * ln;
+      king.root.scale.set(k * (1 + .28 * (b.sq || 0)), k * (1 - .34 * (b.sq || 0)), k); king.root.rotation.y = b.st === 'pure' ? -.2 : lerp(-.45, -.1, m);
+      king.root.rotation.z = -.3 * ln;
       king.tick(t, ln > .35 && b.st !== 'pure' ? 'hurt' : b.st); const K = king.root.position;
       const show = ['wait', 'intro', 'dodge', 'ask', 'fists', 'rest'].includes(b.phase) && b.round < 1 || b.phase === 'dodge';
       fists.forEach((f, i) => { f.g.visible = show && !f.busy && f.hp > 0; if (!f.g.visible) { if (!f.busy) f.k = 0; return; }

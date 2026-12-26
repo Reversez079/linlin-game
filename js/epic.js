@@ -2,7 +2,7 @@
    ขึ้นเฉพาะหลังตีสำเร็จ ตอนที่เด็กไม่ต้องหลบหรืออ่าน; แสงทั้งชุดคือแผ่นเดียว (วาด 1 ครั้ง) ส่วนดาว กลีบดอก ลูกอม ใช้ถังอนุภาคเดิมของ vfx.js
    ทุกชิ้นค่อย ๆ สว่างแล้วค่อย ๆ จาง ห้ามกะพริบ; เครื่องช้า (fx.low) ลดอนุภาคครึ่งหนึ่งและตัดแสงเรือง */
 function makeEpic(scene, fx) {
-  const T = THREE, el = document.getElementById('epic'), name = el.querySelector('b'), prep = []; let warm = 0;
+  const T = THREE, el = document.getElementById('epic'), name = el.querySelector('b'), tagEl = el.querySelector('p'), prep = []; let warm = 0;
   const vs = 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     hue = 'vec3 hue(float h){ return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.)*.75+.25; }',
     mk = (u, body, geo) => { const m = new T.Mesh(geo, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: vs,
@@ -51,11 +51,14 @@ void main(){ ${body} if(gl_FragColor.a<.004) discard;\n#include <colorspace_frag
       flow.rotation.z = Math.atan2(y1 - y0, x1 - x0); flow.scale.set(l, w * 1.5, 1); u.L.value = l / w * 2; u.t.value = clock; u.h.value = h; u.q.value = q; },
     slow(s, rate = .4) { slowT = s; slowTo = rate; },
     freeze(s) { E.hold = Math.max(E.hold, s); },
-    title(s, d = 1.6, bars) { E.name = name.textContent = s || ''; tt = d; el.classList.toggle('name', !!s); el.classList.toggle('bars', !!bars);
+    title(s, d = 1.6, bars) { E.name = s || ''; if (s) name.textContent = s; tt = d; el.classList.toggle('name', !!s); el.classList.toggle('bars', !!bars);
       document.body.classList.toggle('epic', !!bars); document.body.classList.toggle('said', !!s); },
+    // ป้ายชื่อบอสตอนเปิดตัว: { nick, name, col }; ไม่ส่ง = เก็บป้าย
+    card(c) { el.classList.toggle('card', !!c); if (!c) return; el.style.setProperty('--c', c.col); tagEl.children[0].textContent = c.nick;
+      tagEl.children[1].textContent = c.name; },
     look(x, y, zoom, d) { look = [x, y, zoom]; lookT = d; },
     cam(k) { if (lookT <= 0 || !look) return k; const b = k || [0, 15.5, 1.25]; return [look[0], b[1] * look[2], b[2], look[1]]; },
-    clear() { R.t = 9; slowT = lookT = E.hold = 0; if (tt > 0) { tt = 0; E.title('', 0); } },
+    clear() { R.t = 9; slowT = lookT = E.hold = 0; E.card(null); if (tt > 0) { tt = 0; E.title('', 0); } },
     tick(dt) { clock += dt; if (warm < 3 && ++warm) prep.forEach(m => { m.visible = warm < 3; });
       R.t += dt; const k = Math.min(1, R.t / R.d); rays.visible = k < 1 || warm < 3; rays.material.uniforms.k.value = k;
       tail.visible = tailOn || warm < 3; tailOn = false; flow.visible = flowOn || warm < 3; flowOn = false; lookT -= dt;
