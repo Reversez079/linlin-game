@@ -85,6 +85,8 @@ function makeVFX(scene) {
     djump(x, y) { sheet('ring', { x, y: y + .25, z: 0, r: [-1.25, 0, 0], w: 1.25, d: .42, c: '#3fd0ff' });
       sheet('ring', { x, y: y + .1, z: 0, r: [-1.25, 0, 0], w: .85, d: .42, c: '#ffd23f', delay: .07 });
       fan(P.star, 10, { x, y: y + .4, g: 7, drag: 1, size: .14, life: .6 }, PI * 1.05, PI * 1.95, 2, 4, ICE); },
+    shield(x, y) { sheet('ring', { x, y, w: 2, d: .4, c: '#ffd23f', b: '#fff6cf' });
+      fan(P.star, 14, { x, y, g: 5, drag: 2, size: .15, life: .55 }, 0, PI * 2, 2.5, 5, ['#ffd23f', '#fff1b8', '#ffffff']); },
     land(x, y, big) { sheet('ring', { x, y: y + .04, z: .1, r: flat, w: big ? 1.6 : 1.0, d: .36, c: '#ffffff' });
       for (const s of [-1,
         1]) for (let i = 0; i < (big ? 6 :

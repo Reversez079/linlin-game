@@ -1233,6 +1233,8 @@ function makeVFX(scene) {
     djump(x, y) { sheet('ring', { x, y: y + .25, z: 0, r: [-1.25, 0, 0], w: 1.25, d: .42, c: '#3fd0ff' });
       sheet('ring', { x, y: y + .1, z: 0, r: [-1.25, 0, 0], w: .85, d: .42, c: '#ffd23f', delay: .07 });
       fan(P.star, 10, { x, y: y + .4, g: 7, drag: 1, size: .14, life: .6 }, PI * 1.05, PI * 1.95, 2, 4, ICE); },
+    shield(x, y) { sheet('ring', { x, y, w: 2, d: .4, c: '#ffd23f', b: '#fff6cf' });
+      fan(P.star, 14, { x, y, g: 5, drag: 2, size: .15, life: .55 }, 0, PI * 2, 2.5, 5, ['#ffd23f', '#fff1b8', '#ffffff']); },
     land(x, y, big) { sheet('ring', { x, y: y + .04, z: .1, r: flat, w: big ? 1.6 : 1.0, d: .36, c: '#ffffff' });
       for (const s of [-1,
         1]) for (let i = 0; i < (big ? 6 :
@@ -3904,6 +3906,18 @@ function makeGhost(scene) { // เงา = ลิ่นลิ่นแบบโ�
     o.material = m; o.castShadow = o.receiveShadow = false; });
   scene.add(g.root); g.root.visible = false; return g;
 }
+/* จางตัวละครแบบนุ่ม ๆ ตอนโดนโจมตี (ตัวไม่หายไป): เรียก f(ความทึบ 0..1); 1 = ใช้วัสดุจริงตามเดิม
+   วัสดุที่โปร่งอยู่แล้ว (ปาก แสง) ใช้ตัวเดิมแล้วลดความทึบ เพราะภาพข้างในเปลี่ยนตามสีหน้า */
+function makeFade(root) {
+  const M = new Map(), list = []; let was = 1;
+  root.traverse(o => { if (!o.isMesh || !o.material.isMaterial) return; const a = o.material; let e = M.get(a);
+    if (!e) { const b = a.transparent ? a : a.clone(); b.onBeforeCompile = a.onBeforeCompile; b.transparent = true; M.set(a, e = [a, b, a.opacity]); }
+    list.push([o, e]); });
+  return k => { if (k === was) return; was = k; M.forEach(e => { e[1].opacity = e[2] * k; });
+    list.forEach(([o, e]) => { o.material = k < 1 ? e[1] : e[0]; }); };
+}
+// จางลง 2 ครั้งใน .9 วินาที (t = วินาทีหลังโดน)
+makeFade.wave = t => t < .3 || t > 1.2 ? 1 : 1 - .55 * Math.sin((t - .3) / .9 * Math.PI * 2) ** 2;
 function makeAid({ scene, P, fx, ui, project }, tips) {
   const { T, G, tor, mat } = Clay, S = Math.sin, TX = Content.aid, A = { falls: 0, hits: {}, cd: 0, cue: null, tips };
   const worst = () => Object.keys(A.hits).sort((a, b) => A.hits[b] - A.hits[a])[0];
@@ -3920,11 +3934,12 @@ function makeAid({ scene, P, fx, ui, project }, tips) {
     return tips[k] ? tips[k][1] : ''; };
   // ห่อ hurt ของเกม: นับว่าโดนท่าไหน และให้โล่ของภูตแสงรับแทนเมื่อพร้อม
   A.wrap = hurt => (x, kind) => { if (P.inv > 0) return;
-    if (A.falls > 3 && A.cd <= 0) { A.cd = Math.max(2, 8 - (A.falls - 4) * 2); P.inv = 1.2; fx.djump(P.x, P.y + .6); Sound.play('block');
+    if (A.falls > 3 && A.cd <= 0) { A.cd = Math.max(2, 8 - (A.falls - 4) * 2); P.inv = 1.2; P.fade = 0; pop = .3; fx.shield(P.x, P.y + .95);
+      Sound.play('block');
       ui.toast(TX.block, 1.6); return; }
     hurt(x); if (P.inv > 1.4 && kind) A.hits[kind] = (A.hits[kind] || 0) + 1; };
-  const bub = G(scene); { const m = Clay.put(bub, new T.SphereGeometry(1.2, 28, 18),
-    new T.MeshStandardMaterial({ color: '#fff2a8', transparent: true, opacity: .26, roughness: .05, depthWrite: false }), 0, .95, 0);
+  let pop = 0, skin; const bub = G(scene); { const m = Clay.put(bub, new T.SphereGeometry(1.2, 28, 18),
+    skin = new T.MeshStandardMaterial({ color: '#fff2a8', transparent: true, opacity: .26, roughness: .05, depthWrite: false }), 0, .95, 0);
   m.castShadow = m.receiveShadow = false; tor(bub, 1.2, .045, mat('#ffd23f', { glow: .7 }), 0, .95, .1).castShadow = false; bub.visible = false; }
   /* กระโดดครั้งเดียวไม่ถึงแท่นข้างหน้าครบ 2 ครั้ง: บอกให้กดอีกครั้งกลางอากาศ */
   const J = { air: false, y: 0, one: true, miss: 0 };
@@ -3935,8 +3950,10 @@ function makeAid({ scene, P, fx, ui, project }, tips) {
     if (!J.one) { J.miss = 0; return; }
     if (World.pads.some(q => !q.off && !q[4] && q[1] - P.y > 1.95 && q[1] - P.y < 3.2 && Math.abs(q[0] - P.x) < q[2] + 1.2)) J.miss++; };
   // เรียกทุกเฟรม; active = กำลังสู้บอส
-  A.step = (dt, t, active) => { A.cd = Math.max(0, A.cd - dt); jumpStep(); bub.visible = active && A.falls > 3 && A.cd <= 0;
-    if (bub.visible) { bub.position.set(P.x, P.y, .1); bub.scale.setScalar(1 + S(t * 4) * .03); } };
+  A.step = (dt, t, active) => { A.cd = Math.max(0, A.cd - dt); jumpStep(); pop = Math.max(0, pop - dt);
+    bub.visible = active && A.falls > 3 && (A.cd <= 0 || pop > 0);
+    if (bub.visible) { bub.position.set(P.x, P.y, .1); bub.scale.setScalar(pop > 0 ? 1.5 - pop / .3 * .5 : 1 + S(t * 4) * .03);
+      skin.opacity = pop > 0 ? pop / .3 * .5 : .26; } }; // กันได้ = ฟองพองแล้วแตก
   // ป้ายลอยบอกให้กดกระโดดอีกครั้ง (ใช้แทน ui.prompt(null) ของแต่ละด่าน)
   A.prompt = busy => { const c = !busy && A.cue, v = c && project(c[0], c[1], 0); ui.prompt(c ? { x: v[0], y: v[1], text: c[2], cue: 1 } : null); };
   // ── คำถาม: หมายเหตุหลังตอบผิด และภาพทับของใบที่ตัดออก ──
@@ -4244,13 +4261,13 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     if (q.id === 'dash') { Save.trained(true); if (L.train) ui.talk(say.trained.map(([w, t]) => [w, t.replace('{n}', L.train)]), () => L.trained(L.train)); } }
 
   // ── เริ่ม / โหลด / ล้มแล้วเริ่มที่จุดพัก ──
-  L.respawn = () => { P.x = World1.cps[L.cp] + .1; P.y = topAt(P.x); P.vx = P.vy = 0; P.safe = P.x; P.hp = 5; P.inv = 1.5; L.clear();
+  L.respawn = () => { P.x = World1.cps[L.cp] + .1; P.y = topAt(P.x); P.vx = P.vy = 0; P.safe = P.x; P.hp = 5; P.inv = P.fade = 1.5; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y); snd('spawn');
     if (boss.phase !== 'done' && at('boss')) { dropShots(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back();
       Object.assign(boss, { phase: 'wait', thick: 0, hp: HP, stun: 0, st: 'idle', next: null }); } };
   // หมดหัวใจที่ช่วงเดิมครบ 2 ครั้ง ภูตแสงให้หัวใจเกราะเพิ่ม
   const fell = { cp: -1, n: 0 };
-  L.fell = harm => { if (P.x < zones[1] || P.kn > 0) { P.inv = 1.2; return; } P.inv = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm();
+  L.fell = harm => { if (P.x < zones[1] || P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm();
     L.miss(P.x > 133 && P.x < 140 ? 'wind' : ''); };
   // พลาดจุดเดิมครบ 2 ครั้ง: หนามและลมช้าลง และภูตแสงบอกจังหวะ
   const miss = { thorn: 0, wind: 0 };
@@ -4738,12 +4755,12 @@ function makeLevel2({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
 
   // ── เริ่ม / โหลด / ล้มแล้วเริ่มที่จุดพัก ──
   const fell = { cp: -1, n: 0 }; let slips = 0;
-  L.respawn = () => { const [x, y] = World2.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = 1.5; L.clear();
+  L.respawn = () => { const [x, y] = World2.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = P.fade = 1.5; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(Content.say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y);
     snd('spawn');
     if (boss.phase !== 'done' && at('boss')) { calmDown(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back();
       Object.assign(boss, { phase: 'wait', thick: 0, hp: HP, stun: 0, st: 'idle' }); } };
-  L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.river); harm();
+  L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.river); harm();
     if (on(1)) L.miss('river'); };
   // พลาดแม่น้ำครบ 2 ครั้ง: เวเฟอร์ช้าลงและบิสกิตอยู่ได้นานขึ้น
   L.miss = k => { if (k === 'river' && ++slips === 2) { W.ease.river = true; later(1.6, () => { ui.toast(say.ease, 4); snd('unlock'); }); } };
@@ -5265,12 +5282,12 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
 
   // ── เริ่ม / โหลด / ล้มแล้วเริ่มที่จุดพัก ──
   const fell = { cp: -1, n: 0 }; let slips = 0;
-  L.respawn = () => { const [x, y] = World3.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = 1.5; L.clear();
+  L.respawn = () => { const [x, y] = World3.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = P.fade = 1.5; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(Content.say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y);
     snd('spawn');
     if (boss.phase !== 'done' && at('boss')) { calmDown(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back();
       Object.assign(boss, { phase: 'wait', hp: 1, st: 'idle' }); } };
-  L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm(); };
+  L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm(); };
   // โดนเบ็ดหรือเม่นครบ 2 ครั้ง: เบ็ดพักนานขึ้น
   L.miss = k => { if (k === 'hook' && ++slips === 2) { W.ease.hook = true; later(1.6, () => { ui.toast(say.ease, 4); snd('unlock'); }); } };
   L.faint = () => { if (fell.cp !== L.cp) Object.assign(fell, { cp: L.cp, n: 0 }); fell.n++;
@@ -5995,13 +6012,14 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
 
   // ── เริ่ม / โหลด / ล้มแล้วเริ่มที่จุดพัก ──
   const fell = { cp: -1, n: 0 };
-  L.respawn = () => { const [x, y] = World4.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = 1.5;
+  L.respawn = () => { const [x, y] = World4.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = P.fade = 1.5;
     reg = World4.reg = regOf(x); L.snap = true; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(Content.say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y);
     snd('spawn');
     if (boss.phase !== 'done' && at('boss')) { calmDown(); wave = null; timers.length = 0; berry.g.visible = false; aid.back();
       Object.assign(boss, { phase: 'wait', hp: 1, st: 'idle' }); } };
-  L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm(); }; L.miss = () => { };
+  L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm(); };
+  L.miss = () => { };
   L.faint = () => { if (fell.cp !== L.cp) Object.assign(fell, { cp: L.cp, n: 0 }); fell.n++;
     if (at('boss') && !['wait', 'done'].includes(boss.phase)) aid.fall();
     L.down = 1.3; snd('faint'); ui.toast(Content.say.down, 3); };
@@ -6210,7 +6228,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
   const R = new T.WebGLRenderer({ canvas: $('view'), antialias: true, preserveDrawingBuffer: !!window.SHOT }); R.shadowMap.enabled = true;
   R.shadowMap.type = T.PCFSoftShadowMap;
   const TALL = 40; let low = 0, slowF = 0; const cam = new T.PerspectiveCamera(30, 16 / 9, .1, 160);
-  const scene = new T.Scene(), setSun = World.lights(scene), W = World.build(scene), hero = makeLinRig(), fairy = makeFairy(), fx0 = makeVFX(scene),
+  const scene = new T.Scene(), setSun = World.lights(scene), W = World.build(scene), hero = makeLinRig(), fade = makeFade(hero.root), fairy = makeFairy(),
+    fx0 = makeVFX(scene),
     fx = Sound.wrap(fx0);
   scene.add(hero.root, fairy.root); const ui = makeUI(); let mode = 'play';
   const blob = r => {
@@ -6221,7 +6240,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     return Object.assign(m,
       { x, y0, home: x, lo, hi, alt: 0, i, up: false, turn: 0, dives: 0, dir: -1, st: i < World.mons.length ? 'idle' : 'pure', extra: i >= World.mons.length,
         hp: id === 'chief' ? 6 : 3, tm: i % 3 * .4, z: i < World.mons.length ? 0 : -1.25, sh: blob(id === 'chief' ? 1.9 : 1.2) }); });
-  const P = { x: 0, y: 0, vx: 0, vy: 0, face: 1, yaw: 1, ground: true, jumps: 0, atk: 0, combo: 0, comboT: 0, dodge: 0, dcd: 0, hurt: 0, inv: 0, safe: 0,
+  const P = { x: 0, y: 0, vx: 0, vy: 0, face: 1, yaw: 1, ground: true, jumps: 0, atk: 0, combo: 0, comboT: 0, dodge: 0, dcd: 0, hurt: 0, inv: 0, fade: 0,
+    safe: 0,
     coy: 0, buf: 0, hold: 0, shoot: 0, stepT: 0, kn: 0, gt: 1.3, on: -1, hp: 5, arm: 0 };
   let slow = 0, stop = 0, hit = new Set();
   const topAt = (x, y = P.y) => World.topOf(x, y); // ด่านที่มีหลายชั้นต้องบอกด้วยว่าอยู่สูงแค่ไหน
@@ -6324,7 +6344,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
   /* เสียหัวใจ 1 ดวง (หัวใจเกราะรับแทนก่อน) ถ้าหมดให้กลับจุดพัก */
   const harm = () => { if (P.arm) P.arm = 0; else P.hp--; ui.hp(P.hp, P.arm); if (P.hp <= 0) L.faint(); };
   /* โดนโจมตีจากตำแหน่ง x: เสียหัวใจ แล้วไม่โดนซ้ำ 1.5 วินาที */
-  const hurt = x => { if (P.inv > 0 || L.down > 0) return; P.hurt = .35; P.kn = 1.6; P.inv = 1.5; P.di = false; P.vx = (x > P.x ? -1 : 1) * 5; P.vy = 4;
+  const hurt = x => { if (P.inv > 0 || L.down > 0) return; P.hurt = .35; P.kn = 1.6; P.inv = P.fade = 1.5; P.di = false; P.vx = (x > P.x ? -1 : 1) * 5;
+    P.vy = 4;
     P.hold = 0; P.charging = false; fx.hurt(P.x, P.y); harm(); };
   /* หนามผลึก: กลิ้งทะลุไม่ได้ ต้องพุ่งผ่านตอนหนามหด (P.di = อมตะเพราะกำลังกลิ้ง ไม่นับ) โดนแล้วกระเด็นกลับทางเดิม */
   const thorns = () => {
@@ -6558,7 +6579,7 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     if (press.has('e')) L.use = true; W.movePads(dt); { const q = World.pads[P.on]; if (q && q.dx) P.x += q.dx; if (q && q.dy) P.y += q.dy; } P.on = -1;
     guardT -= dt;
     const dir = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0);
-    for (const k of ['dodge', 'dcd', 'hurt', 'kn', 'inv', 'comboT', 'coy', 'buf', 'shoot']) P[k] = Math.max(0, P[k] - dt);
+    for (const k of ['dodge', 'dcd', 'hurt', 'kn', 'inv', 'comboT', 'coy', 'buf', 'shoot', 'fade']) P[k] = Math.max(0, P[k] - dt);
     if (P.atk > 0) P.atk -= dt; else P.kind = 0;
     // กลิ้งบนพื้นจบแล้วหยุดไว ไม่ไถลต่อ
     if (P.dodge > 0) P.rolling = true; else if (P.rolling) { P.rolling = false; if (P.ground) P.vx = dir * P.face > 0 ? P.face * 5.6 : 0; }
@@ -6654,7 +6675,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     P.yaw += ((st === 'idle' || st === 'win' ? .5 : 1.12) * P.face - P.yaw) * Math.min(1, dt * 14); hero.root.position.set(P.x, P.y, 0);
     hero.root.scale.x = P.yaw < 0 ? -1 : 1; hero.spin.rotation.y = Math.abs(P.yaw);
     hero.pose(t, st, P.shoot > 0 ? 1 - P.shoot / .4 : kk, Math.min(1, dt * 22), dt);
-    hero.root.visible = !(P.inv > .47 && P.hurt <= 0 && P.dodge <= 0 && Math.floor(t * 14) % 2);
+    // โดนโจมตี ตกน้ำ หรือเพิ่งกลับมา: ตัวจางลงนุ่ม ๆ 2 ครั้ง ไม่หายไป; โล่ของภูตแสงกันให้ (P.fade = 0) ไม่จาง
+    fade(P.fade > 0 && P.dodge <= 0 ? makeFade.wave(1.5 - P.fade) : 1);
     let sy = topAt(P.x); World.pads.forEach(q => { if (!q.off && Math.abs(P.x - q[0]) < q[2] && P.y >= q[1] - .05) sy = Math.max(sy, q[1]); });
     hs.position.set(P.x, sy + .025, .05); hs.scale.setScalar(1.35 - Math.min(.8, (P.y - sy) * .15));
     const low2 = L.quiet(), [ax, ay] = L.guide ? [L.guide[0], L.guide[1] + S(t * 3) * .1] :
@@ -6812,7 +6834,8 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
     if (D.tick) D.tick(raw); requestAnimationFrame(frame); }
   // tempo hold song drive tick = ช่องสำหรับโหมดทดสอบ (dev.js): ความเร็ว หยุดโลก เพลงที่ลองฟัง ให้บอตเล่น และงานทุกเฟรม
   const D = window.demo = { tempo: 1, hold: false, song: null, drive: null, tick: null, project, World, LEVEL, quality, view, get low() { return low; }, L,
-    ui, get mode() { return mode; }, P, keys, press, mons, W, step, playCam, R, cam, scene, show, pick, showFrame, vfxFrame, setV, VF, setMode, size, fx, waves,
+    ui, hero, get mode() { return mode; }, P, keys, press, mons, W, step, playCam, R, cam, scene, show, pick, showFrame, vfxFrame, setV, VF, setMode, size,
+      fx, waves,
     set st(v) { st = v; }, cx: (v, w) => { cx = v; cy = w || 0; } };
   L.hud(); ui.open('title');
   { const h = /lv=(\d)(?:&(new|go|hunt=\d|train=\d))?/.exec(Boot.to);
@@ -6821,6 +6844,7 @@ function makeLevel4({ scene, W, P, fx, mons, ui, project }) {
   /* #lv=2 เฉย ๆ (ลิงก์ของครู) = เปิดหน้าแรกของด่านนั้น ไม่ลบเกมที่ค้างไว้ */ applyPad(); size(); if (view.gfx === 'low') quality(2); syncOpts();
   window.STARTED = 1; $('boot').hidden = true; if (window.SHOT) document.fonts.load('500 30px Mitr', 'ขอ 0Aa').then(() => { W.refresh(); window.READY = 1; });
   if (!window.SHOT) document.fonts.load('500 30px Mitr', 'ขอ 0Aa').finally(() => { W.refresh(); setMode('play');
+    fade(.9); R.compile(hero.root, cam, scene); fade(1); // เตรียมวัสดุแบบจางไว้ก่อน ไม่ให้กระตุกตอนโดนครั้งแรก
     requestAnimationFrame(n => { last = n; frame(n); }); }); else size();
 })();
 </script>
@@ -7286,7 +7310,7 @@ const Bot4 = !window.demo ? null : (() => {
    ในโค้ดเก็บเฉพาะค่าแฮชของรหัส (LOCK) เปลี่ยนรหัสด้วย `node tools/dev-code.js รหัสใหม่` ห้ามเขียนรหัสจริงไว้ใน repo
    กันเด็กเข้าได้ แต่กันคนที่แก้โค้ดเป็นไม่ได้ เพราะเกมทำงานในเครื่องผู้เล่นทั้งหมด จึงห้ามใส่ความลับไว้ในโหมดนี้
    ดาว เหรียญ และเกมค้างของโหมดนี้อยู่ในกล่องแยก (Boot.dev.box ใน save.js) ไม่ปนกับการเล่นจริง */
-const VERSION = '4.4';
+const VERSION = '4.5';
 const Dev = !window.demo ? null : (() => {
   const LOCK = { salt: 'd59b913f06b5ef59', hash: '5b548ce316b68cfb86e8640a9a42df8e940c49c47b7a59cce77a1fc513eb5007', n: 100000 };
   const D = demo, { P, L, ui, W, mons } = D, $ = i => document.getElementById(i), on = () => !!Boot.dev, opt = () => Boot.dev.opt;

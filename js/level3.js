@@ -346,12 +346,12 @@ function makeLevel3({ scene, W, P, fx, mons, ui, keys, project }) {
 
   // ── เริ่ม / โหลด / ล้มแล้วเริ่มที่จุดพัก ──
   const fell = { cp: -1, n: 0 }; let slips = 0;
-  L.respawn = () => { const [x, y] = World3.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = 1.5; L.clear();
+  L.respawn = () => { const [x, y] = World3.cps[L.cp]; P.x = P.safe = x; P.y = P.safeY = y; P.vx = P.vy = 0; P.hp = 5; P.inv = P.fade = 1.5; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(Content.say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y);
     snd('spawn');
     if (boss.phase !== 'done' && at('boss')) { calmDown(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back();
       Object.assign(boss, { phase: 'wait', hp: 1, st: 'idle' }); } };
-  L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm(); };
+  L.fell = harm => { if (P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm(); };
   // โดนเบ็ดหรือเม่นครบ 2 ครั้ง: เบ็ดพักนานขึ้น
   L.miss = k => { if (k === 'hook' && ++slips === 2) { W.ease.hook = true; later(1.6, () => { ui.toast(say.ease, 4); snd('unlock'); }); } };
   L.faint = () => { if (fell.cp !== L.cp) Object.assign(fell, { cp: L.cp, n: 0 }); fell.n++;

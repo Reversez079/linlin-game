@@ -10,6 +10,18 @@ function makeGhost(scene) { // เงา = ลิ่นลิ่นแบบโ�
     o.material = m; o.castShadow = o.receiveShadow = false; });
   scene.add(g.root); g.root.visible = false; return g;
 }
+/* จางตัวละครแบบนุ่ม ๆ ตอนโดนโจมตี (ตัวไม่หายไป): เรียก f(ความทึบ 0..1); 1 = ใช้วัสดุจริงตามเดิม
+   วัสดุที่โปร่งอยู่แล้ว (ปาก แสง) ใช้ตัวเดิมแล้วลดความทึบ เพราะภาพข้างในเปลี่ยนตามสีหน้า */
+function makeFade(root) {
+  const M = new Map(), list = []; let was = 1;
+  root.traverse(o => { if (!o.isMesh || !o.material.isMaterial) return; const a = o.material; let e = M.get(a);
+    if (!e) { const b = a.transparent ? a : a.clone(); b.onBeforeCompile = a.onBeforeCompile; b.transparent = true; M.set(a, e = [a, b, a.opacity]); }
+    list.push([o, e]); });
+  return k => { if (k === was) return; was = k; M.forEach(e => { e[1].opacity = e[2] * k; });
+    list.forEach(([o, e]) => { o.material = k < 1 ? e[1] : e[0]; }); };
+}
+// จางลง 2 ครั้งใน .9 วินาที (t = วินาทีหลังโดน)
+makeFade.wave = t => t < .3 || t > 1.2 ? 1 : 1 - .55 * Math.sin((t - .3) / .9 * Math.PI * 2) ** 2;
 function makeAid({ scene, P, fx, ui, project }, tips) {
   const { T, G, tor, mat } = Clay, S = Math.sin, TX = Content.aid, A = { falls: 0, hits: {}, cd: 0, cue: null, tips };
   const worst = () => Object.keys(A.hits).sort((a, b) => A.hits[b] - A.hits[a])[0];
@@ -26,11 +38,12 @@ function makeAid({ scene, P, fx, ui, project }, tips) {
     return tips[k] ? tips[k][1] : ''; };
   // ห่อ hurt ของเกม: นับว่าโดนท่าไหน และให้โล่ของภูตแสงรับแทนเมื่อพร้อม
   A.wrap = hurt => (x, kind) => { if (P.inv > 0) return;
-    if (A.falls > 3 && A.cd <= 0) { A.cd = Math.max(2, 8 - (A.falls - 4) * 2); P.inv = 1.2; fx.djump(P.x, P.y + .6); Sound.play('block');
+    if (A.falls > 3 && A.cd <= 0) { A.cd = Math.max(2, 8 - (A.falls - 4) * 2); P.inv = 1.2; P.fade = 0; pop = .3; fx.shield(P.x, P.y + .95);
+      Sound.play('block');
       ui.toast(TX.block, 1.6); return; }
     hurt(x); if (P.inv > 1.4 && kind) A.hits[kind] = (A.hits[kind] || 0) + 1; };
-  const bub = G(scene); { const m = Clay.put(bub, new T.SphereGeometry(1.2, 28, 18),
-    new T.MeshStandardMaterial({ color: '#fff2a8', transparent: true, opacity: .26, roughness: .05, depthWrite: false }), 0, .95, 0);
+  let pop = 0, skin; const bub = G(scene); { const m = Clay.put(bub, new T.SphereGeometry(1.2, 28, 18),
+    skin = new T.MeshStandardMaterial({ color: '#fff2a8', transparent: true, opacity: .26, roughness: .05, depthWrite: false }), 0, .95, 0);
   m.castShadow = m.receiveShadow = false; tor(bub, 1.2, .045, mat('#ffd23f', { glow: .7 }), 0, .95, .1).castShadow = false; bub.visible = false; }
   /* กระโดดครั้งเดียวไม่ถึงแท่นข้างหน้าครบ 2 ครั้ง: บอกให้กดอีกครั้งกลางอากาศ */
   const J = { air: false, y: 0, one: true, miss: 0 };
@@ -41,8 +54,10 @@ function makeAid({ scene, P, fx, ui, project }, tips) {
     if (!J.one) { J.miss = 0; return; }
     if (World.pads.some(q => !q.off && !q[4] && q[1] - P.y > 1.95 && q[1] - P.y < 3.2 && Math.abs(q[0] - P.x) < q[2] + 1.2)) J.miss++; };
   // เรียกทุกเฟรม; active = กำลังสู้บอส
-  A.step = (dt, t, active) => { A.cd = Math.max(0, A.cd - dt); jumpStep(); bub.visible = active && A.falls > 3 && A.cd <= 0;
-    if (bub.visible) { bub.position.set(P.x, P.y, .1); bub.scale.setScalar(1 + S(t * 4) * .03); } };
+  A.step = (dt, t, active) => { A.cd = Math.max(0, A.cd - dt); jumpStep(); pop = Math.max(0, pop - dt);
+    bub.visible = active && A.falls > 3 && (A.cd <= 0 || pop > 0);
+    if (bub.visible) { bub.position.set(P.x, P.y, .1); bub.scale.setScalar(pop > 0 ? 1.5 - pop / .3 * .5 : 1 + S(t * 4) * .03);
+      skin.opacity = pop > 0 ? pop / .3 * .5 : .26; } }; // กันได้ = ฟองพองแล้วแตก
   // ป้ายลอยบอกให้กดกระโดดอีกครั้ง (ใช้แทน ui.prompt(null) ของแต่ละด่าน)
   A.prompt = busy => { const c = !busy && A.cue, v = c && project(c[0], c[1], 0); ui.prompt(c ? { x: v[0], y: v[1], text: c[2], cue: 1 } : null); };
   // ── คำถาม: หมายเหตุหลังตอบผิด และภาพทับของใบที่ตัดออก ──

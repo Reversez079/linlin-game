@@ -83,6 +83,19 @@ module.exports = ({ ready, url }) => {
     const l = [3, 5, 8, 12, 16, 20, 24].flatMap(g => [3, 6, 30].map(h => top(g, h))); o.high = Math.min(...l) > 3.1; o.same = Math.max(...l) < 3.45;
     o.short = top(99, 1) < 1.2; const one = top(99, 40);
     o.single = one > 1.6 && one < 2; if (!o.high || !o.same) console.error(l.map(v => v.toFixed(2)).join()); return o; }); },
+    // โดนโจมตี: ตัวจางนุ่ม ๆ 2 ครั้งแล้วกลับมาเต็ม ไม่หายไปเลย กันโดนซ้ำ 1.5 วิเท่าเดิม; โล่ภูตแสงกันให้ = ไม่จาง ไม่เสียหัวใจ
+    async softHit(p) { await open(p, 1, BOSS[1]); return p.evaluate(go => { const { P, L, hero } = demo, o = {}, b = L.boss; arena(go); let m;
+      hero.root.traverse(q => { if (!m && q.isMesh && !q.material.transparent) m = q; });
+      const strike = () => { b.shots.forEach(s => demo.scene.remove(s.g)); b.shots.length = 0; Object.assign(b, { plan: [], next: null, t: 99 });
+        to(L.lane[0]); P.hp = 5; L.fire('drop');
+        Bot.run(300, () => P.inv > 1); b.shots.forEach(s => demo.scene.remove(s.g)); b.shots.length = 0; const v = [], x = [];
+        const inv = P.inv; for (let i = 0; i < 100; i++) { Bot.run(1); b.t = 99; v.push(m.material.opacity); x.push(hero.root.visible); }
+        return { v, x, inv, dips: v.filter((a, i) => i && i < 99 && a < .5 && a <= v[i - 1] && a < v[i + 1]).length }; };
+      const a = strike(); o.never = a.x.every(Boolean) && Math.min(...a.v) > .4; o.twice = a.dips === 2; o.ends = a.v.slice(75).every(k => k === 1);
+      o.guard = a.inv > 1.4 && P.hp === 4;
+      o.slow = a.v.every((k, i) => !i || Math.abs(k - a.v[i - 1]) < .12); L.setAid(4); const c = strike();
+      o.shield = P.hp === 5 && c.v.every(k => k === 1) && c.x.every(Boolean);
+      return o; }, BOSS[1].go); },
     // ลานฝึก: ป้ายเหนือหุ่นนับจำนวน, ยืนนิ่ง 3 วินาทีมีเงาฟาดให้ดู ขยับแล้วเงาหาย
     async dummy(p) { await open(p, 1, { cp: 0, q: 3 });
       return p.evaluate(() => { const { P, keys } = demo, o = {}, t = () => document.getElementById('prompt'); to(20); P.face = 1; Bot.run(20);

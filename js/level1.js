@@ -281,13 +281,13 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project }) {
     if (q.id === 'dash') { Save.trained(true); if (L.train) ui.talk(say.trained.map(([w, t]) => [w, t.replace('{n}', L.train)]), () => L.trained(L.train)); } }
 
   // ── เริ่ม / โหลด / ล้มแล้วเริ่มที่จุดพัก ──
-  L.respawn = () => { P.x = World1.cps[L.cp] + .1; P.y = topAt(P.x); P.vx = P.vy = 0; P.safe = P.x; P.hp = 5; P.inv = 1.5; L.clear();
+  L.respawn = () => { P.x = World1.cps[L.cp] + .1; P.y = topAt(P.x); P.vx = P.vy = 0; P.safe = P.x; P.hp = 5; P.inv = P.fade = 1.5; L.clear();
     if (fell.n >= 2 && fell.cp === L.cp && !P.arm) { P.arm = 1; ui.toast(say.armor, 3.5); snd('unlock'); } ui.hp(5, P.arm); fx.spawn(P.x, P.y); snd('spawn');
     if (boss.phase !== 'done' && at('boss')) { dropShots(); clearWave(); timers.length = 0; berry.g.visible = false; aid.back();
       Object.assign(boss, { phase: 'wait', thick: 0, hp: HP, stun: 0, st: 'idle', next: null }); } };
   // หมดหัวใจที่ช่วงเดิมครบ 2 ครั้ง ภูตแสงให้หัวใจเกราะเพิ่ม
   const fell = { cp: -1, n: 0 };
-  L.fell = harm => { if (P.x < zones[1] || P.kn > 0) { P.inv = 1.2; return; } P.inv = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm();
+  L.fell = harm => { if (P.x < zones[1] || P.kn > 0) { P.inv = 1.2; return; } P.inv = P.fade = 1.5; fx.hurt(P.x, P.y); snd('hurt'); ui.toast(say.water); harm();
     L.miss(P.x > 133 && P.x < 140 ? 'wind' : ''); };
   // พลาดจุดเดิมครบ 2 ครั้ง: หนามและลมช้าลง และภูตแสงบอกจังหวะ
   const miss = { thorn: 0, wind: 0 };
