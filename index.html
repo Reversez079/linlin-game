@@ -52,6 +52,8 @@ kbd{font:inherit;display:inline-block;min-width:1.9em;text-align:center;backgrou
 @media(orientation:landscape){.touch #banner.wide{font-size:23px;max-width:56vw}}
 #fade{position:absolute;inset:0;top:0;right:0;bottom:0;left:0;background:#fff;opacity:0;pointer-events:none}#fade.on{animation:fade .55s ease-out}@keyframes fade{0%{opacity:1}100%{opacity:0}}
 #banner.wide{font-size:25px;max-width:min(860px,62vw);width:-moz-max-content;width:max-content;white-space:normal;text-align:center;text-wrap:balance}#banner u{text-decoration-color:#ffd23f;text-decoration-thickness:3px;text-underline-offset:4px}
+/* จอคอม: แถบโจทย์ที่ข้อความยาวจนขึ้น 2 บรรทัด ต้องไม่บังหัวใจ */
+@media(min-width:1251px){#banner.wide{max-width:min(860px,62vw,100vw/var(--k) - 580px)}}
 .screen{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;overflow:auto}
 .nb{white-space:nowrap}#title{align-items:flex-start;padding-left:max(5vw,env(safe-area-inset-left))}
 .home{width:440px;display:flex;flex-direction:column;align-items:center;gap:20px}
