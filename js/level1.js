@@ -246,7 +246,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
   const open = id => now => { W.openGate(id, now); if (!now) snd('gate'); }, GX = [181.4, 185, 188.6];
   const gateWave = n => ask(n, GX, 0, () => { gateN = n + 1; save(); if (gateN < 3) introWave(); else ui.talk(say.gateDone); }),
     introWave = () => { if (gateN < 0) gateN = 0; pose(gateN, 0, () => gateWave(gateN)); };
-  let met = false, asked = false;
+  let met = false, asked = false, nag = 0; // nag = เวลาที่บอกซ้ำได้ว่ายังช่วยเพื่อนไม่ครบ
   const quests = [
     { id: 'walk', gx: 4, done: () => P.x > 3.6, apply: () => { W.ring.visible = false; } },
     { id: 'jump', gx: 8.5, done: () => P.x > 7 && P.ground && P.y > 1.2 },
@@ -270,7 +270,9 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     { id: 'village',
       gx: () => { if (!met && nPure() < 1) return npcX.kid;
         const r = folk.filter(m => m.st !== 'pure').sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; return r ? r.x : P.x; },
-      n: () => [nPure(), folk.length], tick() { if (!met && P.x > npcX.kid - 1.2) { met = true; if (nPure() < 1) ui.talk(say.village); } },
+      n: () => [nPure(), folk.length],
+      tick(t) { if (!met && P.x > npcX.kid - 1.2) { met = true; if (nPure() < 1) ui.talk(say.village); }
+        if (nPure() < folk.length && P.x > gateX.village - .7 && keys.has('r') && t > nag) { nag = t + 6; ui.toast(say.notYet, 4); } },
       done: () => nPure() === folk.length, end: () => ui.talk(say.saved), apply: now => { if (now) folk.forEach(m => m.st = 'pure'); open('village')(now); } },
     { id: 'gate', gx: 185, n: () => [Math.max(0, gateN), 3],
       tick() { if (!wave && !spread && !ui.talking && P.x > 180.5) { if (gateN < 0) ui.talk(say.gate, introWave); else if (gateN < 3) introWave(); } },
@@ -356,7 +358,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     dummyT = Math.max(0, dummyT - dt); W.dummy.rotation.z = S(dummyT * 40) * dummyT * .6 - (dummyHp <= 0 ? .0 : 0);
     if (L.down > 0 && (L.down -= dt) <= 0) L.respawn();
     if (!busy) {
-      if (q) { if (q.tick) q.tick(); if (q.done()) complete(); }
+      if (q) { if (q.tick) q.tick(t); if (q.done()) complete(); }
       bossStep(dt, t, aid.wrap(hurt)); spreadStep(dt, t);
       gems.forEach((g, i) => {
         if (!g.got && L.q <= 8 && Math.hypot(g.x - P.x, g.y - P.y - .8) < 1.15) { take(g, i); const v = Content.votes[i]; fx.gem(g.x, g.y, v.col); snd('gem');

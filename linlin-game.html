@@ -52,6 +52,8 @@ kbd{font:inherit;display:inline-block;min-width:1.9em;text-align:center;backgrou
 @media(orientation:landscape){.touch #banner.wide{font-size:23px;max-width:56vw}}
 #fade{position:absolute;inset:0;top:0;right:0;bottom:0;left:0;background:#fff;opacity:0;pointer-events:none}#fade.on{animation:fade .55s ease-out}@keyframes fade{0%{opacity:1}100%{opacity:0}}
 #banner.wide{font-size:25px;max-width:min(860px,62vw);width:-moz-max-content;width:max-content;white-space:normal;text-align:center;text-wrap:balance}#banner u{text-decoration-color:#ffd23f;text-decoration-thickness:3px;text-underline-offset:4px}
+/* จอคอม: แถบโจทย์ที่ข้อความยาวจนขึ้น 2 บรรทัด ต้องไม่บังหัวใจ */
+@media(min-width:1251px){#banner.wide{max-width:min(860px,62vw,100vw/var(--k) - 580px)}}
 .screen{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;overflow:auto}
 .nb{white-space:nowrap}#title{align-items:flex-start;padding-left:max(5vw,env(safe-area-inset-left))}
 .home{width:440px;display:flex;flex-direction:column;align-items:center;gap:20px}
@@ -547,6 +549,7 @@ const Content = {
       ['ภูตแสง', 'ฟาดหางใส่เพื่อคลายคำสาปนะ วงแดงขึ้นเมื่อไร แปลว่ากำลังจะโจมตี'],
       ['ภูตแสง', 'ระวังเห็ดหัวหน้าตัวใหญ่ด้วย มีโล่กันอยู่ด้านหน้า ต้องอ้อมไปตีด้านหลังหรือยิงดาว']],
     saved: [['น้องเห็ด', 'ทุกคนกลับมายิ้มแล้ว ขอบคุณนะลิ่นลิ่น!']],
+    notYet: 'ยังช่วยเพื่อนไม่ครบ ย้อนกลับไปช่วยก่อนนะ', // เดินมาชนประตูท้ายหมู่บ้านก่อนช่วยครบ
     gate: [['ชาวเห็ด', 'แย่แล้ว! มีคนเอาข้อความไม่ดีมาติดปนไว้บนกระดานข่าวของหมู่บ้าน'],
       ['ภูตแสง', 'อ่านให้ดี เดินไปตรงใบที่ไม่เหมาะสม แล้วกด [J] ฟาดปุ่มแดงเพื่อเอาออก']],
     gateDone: [['ชาวเห็ด', 'กระดานข่าวกลับมาดีแล้ว ขอบคุณนะ! ประตูเปิดให้แล้ว']],
@@ -3371,7 +3374,7 @@ const Content4 = {
     { name: 'แอบเข้าเครื่องคนอื่น', what: 'การเข้าเครื่องหรือดูข้อมูลของคนอื่นโดยไม่ได้รับอนุญาต', law: 'มาตรา 5 และ 7' },
     { name: 'ดักข้อมูล', what: 'การดักรับข้อมูลของคนอื่นระหว่างที่กำลังส่ง', law: 'มาตรา 8' },
     { name: 'แก้หรือลบข้อมูล', what: 'การแก้ไข เปลี่ยน หรือทำลายข้อมูลของคนอื่นโดยไม่ได้รับอนุญาต', law: 'มาตรา 9' },
-    { name: 'บอกรหัสผ่านคนอื่น', what: 'การเอาวิธีป้องกันเครื่องของคนอื่น เช่น รหัสผ่าน ไปเปิดเผย จนเขาอาจเสียหาย', law: 'มาตรา 6' },
+    { name: 'เอารหัสคนอื่นไปบอกต่อ', what: 'การเอาวิธีป้องกันเครื่องของคนอื่น เช่น รหัสผ่าน ไปเปิดเผย จนเขาอาจเสียหาย', law: 'มาตรา 6' },
     { name: 'ก่อกวนระบบ', what: 'การทำให้ระบบของคนอื่นช้าลง หยุด หรือใช้งานไม่ได้', law: 'มาตรา 10' },
     { name: 'ละเมิดลิขสิทธิ์', what: 'การเอาผลงานของคนอื่นไปใช้หรือเผยแพร่โดยไม่ได้รับอนุญาต', law: '' }
   ],
@@ -3379,11 +3382,11 @@ const Content4 = {
   /* โจทย์: asks[แบบ] = [ชุดหลัก, ชุดสำรอง]; แบบ 0-2 ถามในโถงหลังกลับจากห้องกุญแจ สายส่ง ภาพผลึก, แบบ 3-5 มังกรพูดอวดเองในบอสรอบ 1-3
      no = ป้ายอื่นที่ขึ้นเป็นตัวเลือก (ลำดับใน acts) */
   asks: [
-    [{ text: 'พี่คนหนึ่ง*เปิดแท็บเล็ตของเพื่อน*มาดูรูป โดยเพื่อนไม่รู้', no: [1, 4] },
+    [{ text: 'พี่คนหนึ่ง*แอบใส่รหัสแท็บเล็ตของเพื่อน* เข้าไปดูรูป โดยเพื่อนไม่รู้', no: [1, 4] },
       { text: 'มีคน*เข้าเกมด้วยชื่อของคนอื่น* โดยไม่ได้ขอเจ้าของ', no: [2, 1] }],
     [{ text: 'แมงมุมแอบอ่านข้อความ *ระหว่างที่กำลังส่ง*ไปหาเพื่อน', no: [2, 0] },
       { text: 'มีคน*แอบรับแชทกลางทาง* ก่อนถึงมือเพื่อนของเรา', no: [4, 2] }],
-    [{ text: 'มีคนเข้าไป*เปลี่ยนคะแนนสอบ*ของเพื่อนในเครื่องครู', no: [0, 1] },
+    [{ text: 'มีคนเข้าไป*เปลี่ยนคะแนนสอบ*ของเพื่อนในเครื่องครู', no: [4, 1] },
       { text: 'มีคน*ลบไฟล์รายงาน*ของเพื่อนทิ้ง โดยไม่ได้ขอ', no: [1, 4] }],
     [{ text: 'ฉันเอา*รหัสผ่านของเพื่อน*ไปติดไว้ในกลุ่มแชท', no: [1, 4] },
       { text: 'ฉันรู้*รหัสเครื่องของครู* แล้วเอาไปบอกทั้งห้อง', no: [2, 1] }],
@@ -3510,7 +3513,7 @@ const Content5 = {
     fixed: 'หยุดรูปได้แล้ว เจ้าของรูปยิ้มออกเลย!', okay: 'รูปนี้ไม่ได้ทำให้ใครอับอาย ปล่อยไปได้',
       miss: 'รูปไปถึงกระดานข่าวแล้ว เจ้าของรูปอายมาก เดี๋ยวรูปจะวนกลับมาอีก',
     end: 'กระดานข่าว',
-      right: 'หยุดรูปได้ครบแล้ว! เอารูปคนอื่นไป<b>ตัดต่อ เติม หรือสร้างขึ้นด้วย AI</b> จนเขาอับอาย<br>ก่อนเผยแพร่ออนไลน์ อาจผิดกฎหมาย (มาตรา 16)' },
+      right: 'หยุดรูปได้ครบแล้ว! เอารูปคนอื่นไป<b>ตัดต่อ เติม หรือสร้างด้วย AI</b><br>แล้วเผยแพร่ออนไลน์จนเขาอับอาย อาจผิดกฎหมาย (มาตรา 16)' },
 
   // ── หอข่าวลือ (มาตรา 14): เมฆ 3 ก้อน ก้อนละ 1 ข้อเช็ก ย้อนหาต้นเรื่อง ──
   rumor: [
@@ -5188,7 +5191,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
   const open = id => now => { W.openGate(id, now); if (!now) snd('gate'); }, GX = [181.4, 185, 188.6];
   const gateWave = n => ask(n, GX, 0, () => { gateN = n + 1; save(); if (gateN < 3) introWave(); else ui.talk(say.gateDone); }),
     introWave = () => { if (gateN < 0) gateN = 0; pose(gateN, 0, () => gateWave(gateN)); };
-  let met = false, asked = false;
+  let met = false, asked = false, nag = 0; // nag = เวลาที่บอกซ้ำได้ว่ายังช่วยเพื่อนไม่ครบ
   const quests = [
     { id: 'walk', gx: 4, done: () => P.x > 3.6, apply: () => { W.ring.visible = false; } },
     { id: 'jump', gx: 8.5, done: () => P.x > 7 && P.ground && P.y > 1.2 },
@@ -5212,7 +5215,9 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     { id: 'village',
       gx: () => { if (!met && nPure() < 1) return npcX.kid;
         const r = folk.filter(m => m.st !== 'pure').sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; return r ? r.x : P.x; },
-      n: () => [nPure(), folk.length], tick() { if (!met && P.x > npcX.kid - 1.2) { met = true; if (nPure() < 1) ui.talk(say.village); } },
+      n: () => [nPure(), folk.length],
+      tick(t) { if (!met && P.x > npcX.kid - 1.2) { met = true; if (nPure() < 1) ui.talk(say.village); }
+        if (nPure() < folk.length && P.x > gateX.village - .7 && keys.has('r') && t > nag) { nag = t + 6; ui.toast(say.notYet, 4); } },
       done: () => nPure() === folk.length, end: () => ui.talk(say.saved), apply: now => { if (now) folk.forEach(m => m.st = 'pure'); open('village')(now); } },
     { id: 'gate', gx: 185, n: () => [Math.max(0, gateN), 3],
       tick() { if (!wave && !spread && !ui.talking && P.x > 180.5) { if (gateN < 0) ui.talk(say.gate, introWave); else if (gateN < 3) introWave(); } },
@@ -5298,7 +5303,7 @@ function makeLevel1({ scene, W, P, fx, mons, ui, topAt, keys, project, epic }) {
     dummyT = Math.max(0, dummyT - dt); W.dummy.rotation.z = S(dummyT * 40) * dummyT * .6 - (dummyHp <= 0 ? .0 : 0);
     if (L.down > 0 && (L.down -= dt) <= 0) L.respawn();
     if (!busy) {
-      if (q) { if (q.tick) q.tick(); if (q.done()) complete(); }
+      if (q) { if (q.tick) q.tick(t); if (q.done()) complete(); }
       bossStep(dt, t, aid.wrap(hurt)); spreadStep(dt, t);
       gems.forEach((g, i) => {
         if (!g.got && L.q <= 8 && Math.hypot(g.x - P.x, g.y - P.y - .8) < 1.15) { take(g, i); const v = Content.votes[i]; fx.gem(g.x, g.y, v.col); snd('gem');
